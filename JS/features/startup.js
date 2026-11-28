@@ -16,13 +16,11 @@ export function initializeStartupCoordinator({
         initialized = true;
 
         windowRef.loadData();
-        windowRef.enforceDailyReset();
+        windowRef.refreshRecurringMissions();
         if (typeof windowRef.refreshDailyChallenge === "function") {
             windowRef.refreshDailyChallenge();
         }
         windowRef.renderMarketplace();
-        windowRef.refreshRecurringMissions();
-        windowRef.checkMissedDeadlines();
         windowRef.renderAchievements();
         windowRef.renderCountdowns();
         windowRef.renderGoals();

@@ -26,7 +26,7 @@ function completeMission(btn) {
     // Mission completion must not depend on unrelated dashboard rendering.
     // Keep daily reset best-effort so a reset/UI error cannot block completion.
     try {
-        window.enforceDailyReset?.();
+        window.checkMissedDeadlines?.();
     } catch (error) {
         console.warn("[StandOut] Daily reset check failed during mission completion:", error);
     }
@@ -70,7 +70,7 @@ function completeMission(btn) {
 
     if (
         deadline &&
-        new Date(deadline).getTime() < Date.now()
+        new Date(deadline).getTime() <= Date.now()
     ) {
 
         /*

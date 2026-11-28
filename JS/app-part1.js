@@ -51,9 +51,7 @@ function closeMusicModal() { return window.StandOutCore?.music?.closeMusicModal(
 // Improvement Points balance is owned by JS/features/economy/points.js.
 // Mission history state is owned by JS/features/missions/history.js.
 // Completed mission count state is owned by the Mission Completion feature.
-window.addEventListener("load", () => {
-    checkMissedDeadlines();
-});
+// The startup coordinator checks deadlines after loading saved missions.
 
 /* =========================================================
    MONTHLY REPORT — PERFORMANCE HISTORY

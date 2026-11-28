@@ -31,16 +31,15 @@ Object.defineProperty(window, "missionHistory", {
 });
 
 function getPerformanceDate() {
-    const istDate = window.getISTDate();
-    return istDate.toISOString().slice(0, 10);
+    return window.getTodayKey();
 }
 
-function recordMissionPerformance(li, status, pointsDelta = 0) {
+function recordMissionPerformance(li, status, pointsDelta = 0, dateOverride) {
     if (!li) return;
     const history = window.missionHistory;
-    const date = li.dataset.repeat !== "none" && li.dataset.repeatKey
+    const date = dateOverride || (li.dataset.repeat !== "none" && li.dataset.repeatKey
         ? li.dataset.repeatKey
-        : getPerformanceDate();
+        : getPerformanceDate());
 
     if (!history[date]) history[date] = { completed: 0, missed: 0, pointsDelta: 0, events: [] };
 

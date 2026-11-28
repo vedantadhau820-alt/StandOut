@@ -49,11 +49,9 @@ assert.deepEqual(calls, [], 'startup must wait for the window load event');
 loadHandler();
 assert.deepEqual(calls, [
     'loadData',
-    'enforceDailyReset',
+    'refreshRecurringMissions',
     'refreshDailyChallenge',
     'renderMarketplace',
-    'refreshRecurringMissions',
-    'checkMissedDeadlines',
     'renderAchievements',
     'renderCountdowns',
     'renderGoals',

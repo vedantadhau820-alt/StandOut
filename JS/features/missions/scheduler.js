@@ -1,4 +1,5 @@
-import { DAILY_IMPROVEMENT_LIMIT, shouldApplyMissionFailurePenalty } from "./progression.js";
+import { shouldApplyMissionFailurePenalty } from "./progression.js";
+import { getTodayKey as dayKey } from "../data/daily-cycle.js";
 
 /**
  * Mission scheduling feature.
@@ -8,69 +9,23 @@ import { DAILY_IMPROVEMENT_LIMIT, shouldApplyMissionFailurePenalty } from "./pro
  * remain the persistence format for backward compatibility.
  */
 
+// Recurrence and the reward counter share the same India Standard Time day.
 function getRepeatKey(date = new Date(), repeat = "daily") {
-    const d = new Date(date);
-
-    if (repeat === "daily") {
-        return [
-            d.getFullYear(),
-            String(d.getMonth() + 1).padStart(2, "0"),
-            String(d.getDate()).padStart(2, "0")
-        ].join("-");
-    }
-
+    const key = dayKey(new Date(date));
+    if (repeat === "daily") return key;
+    if (repeat === "monthly") return key.slice(0, 7);
     if (repeat === "weekly") {
-        const day = d.getDay();
-        d.setDate(d.getDate() - day);
-        return [
-            d.getFullYear(),
-            String(d.getMonth() + 1).padStart(2, "0"),
-            String(d.getDate()).padStart(2, "0")
-        ].join("-");
+        const d = new Date(`${key}T00:00:00Z`);
+        d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+        return d.toISOString().slice(0, 10);
     }
-
-    if (repeat === "monthly") {
-        return [
-            d.getFullYear(),
-            String(d.getMonth() + 1).padStart(2, "0")
-        ].join("-");
-    }
-
     return "once";
 }
 
-function refreshRecurringMissions() {
-    // Process expired deadlines before resetting recurring missions.
-    checkMissedDeadlines();
-
-    const missions = document.querySelectorAll("#mission-list li");
-    const today = new Date();
-    let changed = false;
-
-    missions.forEach(li => {
-        const repeat = li.dataset.repeat || "none";
-        if (repeat === "none") return;
-
-        const currentKey = getRepeatKey(today, repeat);
-        const previousKey = li.dataset.repeatKey;
-
-        // First time this mission is using recurrence.
-        if (!previousKey) {
-            li.dataset.repeatKey = currentKey;
-            changed = true;
-            return;
-        }
-
-        // Same occurrence: do not reset anything.
-        if (previousKey === currentKey) return;
-
-        resetRecurringMission(li, currentKey);
-        changed = true;
-    });
-
-    if (changed && typeof window.saveData === "function") {
-        window.saveData();
-    }
+let missionsLoaded = false;
+function refreshRecurringMissions(now = Date.now()) {
+    missionsLoaded = true;
+    return checkMissedDeadlines(now);
 }
 
 function resetRecurringMission(li, currentKey) {
@@ -99,36 +54,33 @@ function resetRecurringMission(li, currentKey) {
     if (overdueMark) overdueMark.textContent = "";
 
     if (repeat !== "none") {
-        shiftRecurringDeadline(li, repeat);
+        shiftRecurringDeadline(li, repeat, currentKey);
     }
 }
 
-function shiftRecurringDeadline(li, repeat) {
-    if (!li) return;
+function shiftRecurringDeadline(li, repeat, currentKey = getRepeatKey(new Date(), repeat)) {
+    if (!li?.dataset.deadline || repeat === "none") return;
+    const nextDeadline = new Date(li.dataset.deadline);
+    if (Number.isNaN(nextDeadline.getTime())) return;
 
-    const oldDeadline = li.dataset.deadline;
-    if (!oldDeadline) return;
+    const deadlineKey = getRepeatKey(nextDeadline, repeat);
+    // Keep a deadline already in the current or a future occurrence.
+    if (deadlineKey >= currentKey) return;
 
-    const oldDate = new Date(oldDeadline);
-    if (Number.isNaN(oldDate.getTime())) return;
-
-    const nextDeadline = new Date(oldDate);
-
-    if (repeat === "daily") {
-        nextDeadline.setDate(nextDeadline.getDate() + 1);
-    } else if (repeat === "weekly") {
-        nextDeadline.setDate(nextDeadline.getDate() + 7);
+    if (repeat === "daily" || repeat === "weekly") {
+        const days = (Date.parse(`${currentKey}T00:00:00Z`) -
+            Date.parse(`${deadlineKey}T00:00:00Z`)) / 86400000;
+        nextDeadline.setDate(nextDeadline.getDate() + days);
     } else if (repeat === "monthly") {
+        const [year, month] = currentKey.split("-").map(Number);
+        const [oldYear, oldMonth] = deadlineKey.split("-").map(Number);
+        const months = (year - oldYear) * 12 + month - oldMonth;
         const originalDay = nextDeadline.getDate();
-        nextDeadline.setMonth(nextDeadline.getMonth() + 1);
-
-        // Preserve the existing end-of-month behavior (e.g. Jan 31 -> Feb 28).
-        if (nextDeadline.getDate() !== originalDay) {
-            nextDeadline.setDate(0);
-        }
-    } else {
-        return;
-    }
+        nextDeadline.setDate(1);
+        nextDeadline.setMonth(nextDeadline.getMonth() + months);
+        const lastDay = new Date(nextDeadline.getFullYear(), nextDeadline.getMonth() + 1, 0).getDate();
+        nextDeadline.setDate(Math.min(originalDay, lastDay));
+    } else return;
 
     const year = nextDeadline.getFullYear();
     const month = String(nextDeadline.getMonth() + 1).padStart(2, "0");
@@ -152,16 +104,8 @@ function shiftRecurringDeadline(li, repeat) {
     }
 }
 
-function processMissionDeadline(li, now = Date.now()) {
+function processMissionDeadline(li, now = Date.now(), { silent = false } = {}) {
     if (!li) return false;
-
-    // Keep the normal-task eligibility window aligned with the IST daily cycle,
-    // even when the deadline poll runs before the regular reset interval.
-    try {
-        window.enforceDailyReset?.();
-    } catch (error) {
-        console.warn("[StandOut] Daily reset check failed during deadline processing:", error);
-    }
     const deadline = li.dataset.deadline;
     if (!deadline || li.dataset.completed === "true") return false;
 
@@ -172,9 +116,9 @@ function processMissionDeadline(li, now = Date.now()) {
     const overdueSpan = li.querySelector(".overdueMark");
     const missionName = li.querySelector(".mission-text")?.textContent?.trim() || "Mission";
 
-    if (timeLeft > 0 && timeLeft <= 2 * 60 * 60 * 1000 && !li.dataset.warned) {
+    if (!silent && timeLeft > 0 && timeLeft <= 2 * 60 * 60 * 1000 && !li.dataset.warned) {
         li.dataset.warned = "true";
-        window.pushNotification(
+        window.pushNotification?.(
             "Mission Deadline",
             `"${missionName}" is due soon (within 2 hours!)`
         );
@@ -182,20 +126,20 @@ function processMissionDeadline(li, now = Date.now()) {
 
     if (timeLeft > 0) return false;
 
-    if (overdueSpan) {
+    if (overdueSpan && !silent) {
         const overdueBadge = document.createElement("span");
         overdueBadge.className = "overdue-badge";
         overdueBadge.textContent = "Overdue";
         overdueSpan.replaceChildren(overdueBadge);
     }
 
-    if (!li.dataset.overdueNotified) {
+    if (!silent && !li.dataset.overdueNotified) {
         li.dataset.overdueNotified = "true";
-        window.pushNotification("⚠ Mission Overdue", `"${missionName}" is overdue!`);
+        window.pushNotification?.("⚠ Mission Overdue", `"${missionName}" is overdue!`);
     }
 
     if (li.dataset.hardcore === "true") {
-        if (li.dataset.hardcorePunished === "true") return true;
+        if (li.dataset.hardcorePunished === "true" || li.dataset.deducted === "true") return true;
 
         li.dataset.hardcorePunished = "true";
         li.dataset.deducted = "true";
@@ -209,15 +153,20 @@ function processMissionDeadline(li, now = Date.now()) {
         const counter = document.getElementById("missionCounter");
         if (counter) counter.textContent = window.completedMissions;
 
+        window.recordMissionPerformance?.(li, "missed", -pointsLost, performanceKey(li, deadlineTime));
+        window.saveData?.();
         window.renderMarketplace?.(window.currentMarketplaceFilter);
         window.renderMyCards?.();
-        window.showSmartNotification?.("🔥 Hardcore Failed", `-${pointsLost} Improvement Points`);
-        window.saveData?.();
+        if (!silent) window.showSmartNotification?.("🔥 Hardcore Failed", `-${pointsLost} Improvement Points`);
         return true;
     }
 
-    if (!li.dataset.deducted) {
-        const normalDailyCount = Math.max(0, Number(window.dailyImprovementCount) || 0);
+    if (li.dataset.deducted !== "true") {
+        const deadlineDay = dayKey(new Date(deadlineTime));
+        // Never use today's earning allowance for a missed earlier day.
+        const normalDailyCount = deadlineDay === window.lastImprovementDate
+            ? Math.max(0, Number(window.dailyImprovementCount) || 0)
+            : 0;
 
         // Normal missions stop affecting IP after the shared daily reward cap
         // has been reached. Mark the occurrence handled so it cannot be
@@ -228,7 +177,7 @@ function processMissionDeadline(li, now = Date.now()) {
         })) {
             li.dataset.deducted = "true";
             li.dataset.penaltySuppressed = "daily-limit";
-            window.recordMissionPerformance?.(li, "missed", 0);
+            window.recordMissionPerformance?.(li, "missed", 0, performanceKey(li, deadlineTime));
             window.saveData?.();
             window.updateMissionProgressCounters?.();
             return true;
@@ -239,7 +188,7 @@ function processMissionDeadline(li, now = Date.now()) {
         li.dataset.deducted = "true";
 
         const pointsDelta = window.completedMissions - pointsBefore;
-        window.recordMissionPerformance?.(li, "missed", pointsDelta);
+        window.recordMissionPerformance?.(li, "missed", pointsDelta, performanceKey(li, deadlineTime));
 
         const counter = document.getElementById("missionCounter");
         if (counter) counter.textContent = window.completedMissions;
@@ -250,14 +199,63 @@ function processMissionDeadline(li, now = Date.now()) {
     return true;
 }
 
-function checkMissedDeadlines() {
-    document.querySelectorAll("#mission-list li").forEach(li => {
-        processMissionDeadline(li);
-    });
+function performanceKey(li, deadlineTime) {
+    const repeat = li.dataset.repeat || "none";
+    return repeat === "none" ? dayKey(new Date(deadlineTime))
+        : getRepeatKey(new Date(deadlineTime), repeat);
 }
 
-// Keep the existing 30-second deadline polling cadence.
-const deadlineCheckInterval = window.setInterval(checkMissedDeadlines, 30 * 1000);
+function checkMissedDeadlines(now = Date.now()) {
+    const missions = [...document.querySelectorAll("#mission-list li")];
+    const today = dayKey(new Date(now));
+    let changed = false;
+
+    // Settle the saved expired occurrence before clearing any penalty flags
+    // or yesterday's daily earning count. Never manufacture missed tasks for
+    // intervening days when the app was closed.
+    for (const li of missions) {
+        const repeat = li.dataset.repeat || "none";
+        const deadlineTime = li.dataset.deadline ? new Date(li.dataset.deadline).getTime() : NaN;
+        const deadlineDate = Number.isFinite(deadlineTime) ? new Date(deadlineTime) : null;
+        const currentKey = getRepeatKey(new Date(now), repeat);
+        const staleDeadline = deadlineDate && repeat !== "none" &&
+            getRepeatKey(deadlineDate, repeat) < currentKey;
+        const staleOccurrence = repeat !== "none" &&
+            ((li.dataset.repeatKey && li.dataset.repeatKey < currentKey) || staleDeadline);
+
+        if (deadlineDate && deadlineTime <= now && dayKey(deadlineDate) < today) {
+            processMissionDeadline(li, now, { silent: !!staleOccurrence });
+        }
+
+        if (staleOccurrence) {
+            resetRecurringMission(li, currentKey);
+            changed = true;
+        } else if (repeat !== "none" && !li.dataset.repeatKey) {
+            li.dataset.repeatKey = currentKey;
+            changed = true;
+        }
+    }
+    if (changed) window.saveData?.();
+
+    // Reset today's allowance only once prior occurrences are settled.
+    window.enforceDailyReset?.();
+
+    // Check only the refreshed/current occurrence. A newly due task can still
+    // fail today, but yesterday's deadline and flags cannot carry over.
+    for (const li of missions) processMissionDeadline(li, now);
+}
+
+// Run on resume as well as the existing 30-second polling cadence. Startup
+// performs the first check after loading persisted missions.
+function pollWhenLoaded() {
+    if (missionsLoaded && document.readyState === "complete") checkMissedDeadlines();
+}
+const deadlineCheckInterval = window.setInterval(pollWhenLoaded, 30 * 1000);
+window.addEventListener("focus", pollWhenLoaded);
+window.addEventListener("pageshow", pollWhenLoaded);
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) pollWhenLoaded();
+});
 
 export const missionScheduler = Object.freeze({
     getRepeatKey,
