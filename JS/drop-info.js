@@ -22,7 +22,7 @@
     const DROP_DATA = {
 
         name:
-            "THE ETERNAL DHARM",
+            "THE Last Chapter 2026",
 
         description:
             "A new month. A new challenge."
