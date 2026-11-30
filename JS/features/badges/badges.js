@@ -107,6 +107,30 @@ const MONTHLY_BADGES = {
 
     },
 
+    /* -----------------------------------------------------
+       November 2026
+    ----------------------------------------------------- */
+
+    "2026-12": {
+
+        id: "dec-2026",
+
+        title: "The Last Chapter 2026",
+
+        artwork: "badges/dec-2026.png",
+
+        requirements: {
+
+            missions: 67,
+
+            goals: 1,
+
+            activeDays: 15
+
+        }
+
+    },
+
 };
 
 
