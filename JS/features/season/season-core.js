@@ -4,19 +4,19 @@
  */
 export const SEASON = {
 
-        id: "season-03",
+        id: "season-04",
 
-        number: 3,
+        number: 4,
 
-        name: "The Eternal Dharm",
+        name: "The Last Chapter 2026",
 
         /*
          * TESTING START DATE
          * Change back to September 1 for production.
          */
-        start: "2026-11-01T00:00:00+05:30",
+        start: "2026-12-01T00:00:00+05:30",
 
-        end: "2026-11-30T23:59:59+05:30",
+        end: "2026-12-31T23:59:59+05:30",
 
         maxLevel: 20,
 
@@ -31,26 +31,26 @@ export const SEASON = {
 
             5: {
                 type: "improvement-points",
-                amount: 180,
-                title: "100 Improvement Points"
+                amount: 150,
+                title: "150 Improvement Points"
             },
 
             10: {
                 type: "improvement-points",
                 amount: 250,
-                title: "200 Improvement Points"
+                title: "250 Improvement Points"
             },
 
             15: {
                 type: "card",
-                id: "season_03_card",
-                title: "Jatayu"
+                id: "season_04_card",
+                title: "Level 15 Card"
             },
 
             20: {
                 type: "exclusive-card",
-                id: "season_03_exclusive_card",
-                title: "Sita Maa"
+                id: "season_04_exclusive_card",
+                title: "Level 20 Card"
             }
 
         }
