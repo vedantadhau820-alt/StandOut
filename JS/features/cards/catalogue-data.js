@@ -73,6 +73,10 @@ const builtInCardCatalog = [
    { id: "Rama", title: "Shri Ram", grade: "w", quote: "Only Those Who DO Not Believe In Their Own Abilities Are Tested.", cost: 250, image: "Images/Rama.gif", limited: true, expiresAt: "2026-11-30T23:29:30Z" },
    { id: "Ravana", title: "Ravan", grade: "w", quote: "No Force In The Universe Can Break My Will, I Bow Only To My Own Principles.", cost: 230, image: "Images/Ravana.gif", limited: true, expiresAt: "2026-11-30T23:29:30Z" },
    { id: "Raje", title: "Raje", grade: "w", quote: "Dharmo Rakshati Rakshitah.", cost: 50, image: "Images/Raje.jpeg", limited: true, expiresAt: "2026-11-08T23:29:30Z", specialCard: true, specialPower: "discount" },
+   { id: "Doom", title: "Doctor Doom", grade: "w", quote: "Hell Answers To Me, As I Am Doom.", cost: 200, image: "Images/doom.gif", limited: true, expiresAt: "2026-12-31T23:29:30Z" },
+   { id: "Loki", title: "God Of Stories", grade: "w", quote: "I Know What Kind Of God I Need To Be.", cost: 200, image: "Images/loki.jpeg", limited: true, expiresAt: "2026-12-31T23:29:30Z"},
+   { id: "Panchayat", title: "Panchayat", grade: "w", quote: "Ayy Sasur !", cost: 200, image: "Images/panchayat.jpeg", limited: true, expiresAt: "2026-12-30T23:29:31Z" },
+   
    
    { id: "season_01_card", title: "The Ascension", quote: "You don't rise by chance. You rise by choice.", grade: "A", cost: 0, image: "assets/cards/season-01-ascension.png", limited: true, expiresAt: "2026-09-30T23:29:30Z", season: "season-01", seasonReward: true},
    { id: "season_01_exclusive_card", title: "Beyond Limits", quote: "The limit was never the wall. It was the belief.", grade: "S", cost: 0, image: "assets/cards/season-01-beyond-limits.png", limited: true, expiresAt: "2026-09-30T23:29:30Z", season: "season-01", seasonReward: true},
@@ -80,6 +84,8 @@ const builtInCardCatalog = [
    { id: "season_02_exclusive_card", title: "The Cursed Awakening", quote: "A Different World Lies Within.", grade: "S", cost: 0, image: "assets/cards/season-02-the-cursed-awakening.png", limited: true, expiresAt: "2026-10-31T23:29:30Z", season: "season-02", seasonReward: true},
    { id: "season_03_card", title: "Jatayu", quote: "Always Follow Your Dharma, Even If Death Standing Against You.", grade: "S", cost: 0, image: "assets/cards/season-03-Jatayu.jpeg", limited: true, expiresAt: "2026-11-30T23:29:30Z", season: "season-03", seasonReward: true},
    { id: "season_03_exclusive_card", title: "Sita Maa", quote: "Never Lose Hope.", grade: "S", cost: 0, image: "assets/cards/season-03-Sitamaa.jpeg", limited: true, expiresAt: "2026-11-30T23:29:30Z", season: "season-03", seasonReward: true},
+   { id: "season_04_card", title: "Level 15 Card", quote: "Ye naya hindustan hai, ye ghar me ghusega bhi aur marega bhi.", grade: "S", cost: 0, image: "assets/cards/season-03-dhurandhar.jpeg", limited: true, expiresAt: "2026-12-31T23:29:30Z", season: "season-04", seasonReward: true},
+   { id: "season_04_exclusive_card", title: "Level 20 Card", quote: "The Goated Cinema Year.", grade: "S", cost: 0, image: "assets/cards/season-03-2026.jpeg", limited: true, expiresAt: "2026-12-31T23:29:30Z", season: "season-04", seasonReward: true},
    
 ];
 
