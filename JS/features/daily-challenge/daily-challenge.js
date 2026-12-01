@@ -26,127 +26,197 @@ export const dailyChallenge = (() => {
 
     const CHALLENGES = [
 
-        "Do 20 pushups.",
+    "Pick a random interesting topic and learn about it.",
 
-        "Write down 5 things you're grateful for.",
+    "Write down 5 things you're grateful for.",
 
-        "Read 10 pages of a book.",
+    "Read 3 pages of a book.",
 
-        "Drink 2 liters of water today.",
+    "Learn about a historical event you knew nothing about.",
 
-        "Work for 25 minutes without checking your phone.",
+    "Take 5 interesting photographs.",
 
-        "Walk for 30 minutes.",
+    "Choose a belief you have and explore an argument against it.",
 
-        "Write down your thoughts in 500 words.",
+    "Spend 15 minutes learning a new skill.",
 
-        "Don't drink any sugary beverages today.",
+    "Design a movie poster for a movie that doesn't exist.",
 
-        "Meditate for 10 minutes.",
+    "Explain a complicated concept using only simple words.",
 
-        "Clean your room for 20 minutes.",
+    "Imagine your life in 2050 and describe it.",
 
-        "Learn 10 new words.",
+    "Sketch anything you like for 10 minutes.",
 
-        "Do 30 squats.",
+    "Solve a logic puzzle without searching for the answer.",
 
-        "Call or message someone you care about.",
+    "Call or message someone you care about.",
 
-        "Read for 30 minutes without checking your phone.",
+    "Find an interesting question online and try answering it before reading other answers.",
 
-        "Spend 20 minutes organizing your workspace.",
+    "Meditate for 10 minutes.",
 
-        "Don't eat processed food today.",
+    "Discover a country you know little about and explore its culture.",
 
-        "Hold a plank for 60 seconds.",
+    "Clean your room for 15 minutes.",
 
-        "Write down 3 things that made you happy today.",
+    "Draw something from memory and compare it with the real object.",
 
-        "Spend 30 minutes doing something creative.",
+    "Spend 30 minutes on a hobby.",
 
-        "Take at least 5,000 steps today.",
+    "Learn the science behind something you use every day.",
 
-        "Plan tomorrow before going to sleep.",
+    "Make a 30-second cinematic video using your phone.",
 
-        "Go outside and spend 20 minutes in fresh air.",
+    "Ask someone about the most valuable lesson they have learned in life.",
 
-        "Read one complete chapter of a book.",
+    "Take a relaxing walk.",
 
-        "Do 50 jumping jacks.",
+    "Learn about a philosopher and examine one of their ideas.",
 
-        "Keep your phone away for 2 hours.",
+    "Learn one useful shortcut or feature in an app you regularly use.",
 
-        "Write a 200-word summary of what you read today.",
+    "Write down 3 things that made you happy today.",
 
-        "Spend 15 minutes sitting quietly without your phone.",
+    "Listen to a genre of music you've never explored before.",
 
-        "Complete one important task before opening social media.",
+    "Listen to a song and imagine a movie scene that would perfectly fit it.",
 
-        "Eat at least two servings of fruit today.",
+    "Create a simple game with your own rules.",
 
-        "Do 20 lunges.",
+    "Learn 5 interesting new words.",
 
-        "Spend 30 minutes learning something new.",
+    "Imagine an alternate version of a famous historical event.",
 
-        "Compliment someone sincerely.",
+    "Make something creative without using the internet for inspiration.",
 
-        "Write down your top 3 priorities for today.",
+    "Compliment someone sincerely.",
 
-        "Stretch for 15 minutes.",
+    "Learn how a technology you frequently use actually works.",
 
-        "Don't eat junk food today.",
+    "Take an ordinary object and photograph it from three creative angles.",
 
-        "Take 20 slow, deep breaths.",
+    "Write down your top 3 priorities for today.",
 
-        "Write down 5 interesting things you learned today.",
+    "Choose a movie scene and analyze why it works so well.",
 
-        "Spend 20 minutes outside without using your phone.",
+    "Spend 30 minutes without using any screens.",
 
-        "Do a 15-minute full-body workout.",
+    "Learn to introduce yourself in a new language.",
 
-        "Write down everything you need to accomplish tomorrow.",
+    "Create an advertisement for an ordinary household object.",
 
-        "Spend 30 minutes reading instead of scrolling.",
+    "Solve a riddle or brain teaser you've never attempted before.",
 
-        "Organize one drawer, shelf, or cupboard.",
+    "Give a three-minute speech on a random topic without preparation.",
 
-        "Teach someone one thing you learned recently.",
+    "Find a mathematical concept and discover its real-world applications.",
 
-        "Keep your phone away while working for 60 minutes.",
+    "Pick a random word and speak about it for two minutes without preparation.",
 
-        "Spend 20 minutes doing any physical activity.",
+    "Write a short story with an unexpected ending in just 100 words.",
 
-        "Write down 10 things you want to experience in your lifetime.",
+    "Learn an interesting psychological concept and find a real-life example of it.",
 
-        "Turn off unnecessary notifications for the day.",
+    "Research an invention and imagine how the world would look without it.",
 
-        "Go one full day without ordering junk food.",
+    "Create something inspired by a random word.",
 
-        "Write down one thing you learned from a recent mistake.",
+    "Find something you disagree with in an article and explain why.",
 
-        "Spend 10 minutes focusing only on your breathing.",
+    "Watch a short educational video and explain what you learned from memory.",
 
-        "Read for 20 minutes before going to sleep.",
+    "Imagine an alternative ending to a movie, book, or series you've experienced.",
 
-        "Spend 30 minutes without using any screens.",
+    "Learn one interesting fact about space, science, or nature.",
 
-        "Take 5 photographs of interesting things around you.",
+    "Explore a subject completely unrelated to your usual interests.",
 
-        "Write down 5 things you appreciate about your life.",
+    "Invent a new festival and imagine how people would celebrate it.",
 
-        "Spend 20 minutes organizing your digital files.",
+    "Create a visual mind map connecting five unrelated subjects.",
 
-        "Go one hour without social media.",
+    "Pick an unfinished personal project and make one meaningful improvement.",
 
-        "Spend 30 minutes on a hobby.",
+    "Find a common myth or misconception and investigate whether it is true.",
 
-        "Do something kind for someone today.",
+    "Teach someone one thing you learned recently.",
 
-        "Eat one meal without using your phone.",
+    "Identify something that wastes your time and design a better system for it.",
 
-        "Write 500 words about something you're interested in."
+    "Think of three original questions that could start an interesting conversation.",
 
-    ];
+    "Work for 25 minutes without checking your phone.",
+
+    "Spend 10 minutes doing some gentle stretching.",
+
+    "Spend 15 minutes organizing your workspace.",
+
+    "Plan tomorrow before going to sleep.",
+
+    "Go outside and spend 20 minutes in fresh air.",
+
+    "Read one complete chapter of a book.",
+
+    "Keep your phone away for one hour.",
+
+    "Summarize something you learned today in your own words.",
+
+    "Spend 15 minutes sitting quietly without your phone.",
+
+    "Complete one important task before opening social media.",
+
+    "Spend 20 minutes learning something new.",
+
+    "Take 10 slow, deep breaths.",
+
+    "Write down 3 interesting things you learned today.",
+
+    "Spend 20 minutes outside without using your phone.",
+
+    "Spend 15 minutes doing a physical activity you enjoy.",
+
+    "Spend 20 minutes reading instead of scrolling.",
+
+    "Organize one drawer, shelf, or cupboard.",
+
+    "Think of 3 things you want to experience in your lifetime.",
+
+    "Turn off unnecessary notifications for the day.",
+
+    "Write down one thing you learned from a recent mistake.",
+
+    "Spend 10 minutes focusing on your breathing.",
+
+    "Read for 10 minutes before going to sleep.",
+
+    "Spend 10 minutes organizing your digital files.",
+
+    "Go one hour without social media.",
+
+    "Do something kind for someone today.",
+
+    "Eat one meal without using your phone.",
+
+    "Record a two-minute video explaining something you are passionate about.",
+
+    "Turn a boring everyday incident into an interesting story.",
+
+    "Combine two unrelated ideas to create something unique.",
+
+    "Invent a fictional character with a unique personality.",
+
+    "Create a comic strip using only four panels.",
+
+    "Invent a fictional civilization with its own traditions and culture.",
+
+    "Write a mystery story using only 10 sentences.",
+
+    "Write a conversation between your present self and your future self.",
+
+    "Spend 15 minutes expressing your thoughts in a journal."
+
+];
 
 
     /* =====================================================
