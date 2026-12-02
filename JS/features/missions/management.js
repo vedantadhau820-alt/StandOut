@@ -84,7 +84,7 @@ function addMission() {
 
     li.dataset.repeat = repeat;
 
-    li.dataset.repeatKey = getRepeatKey(new Date(), repeat);
+    li.dataset.repeatKey = getRepeatKey(deadline ? new Date(deadline) : new Date(), repeat);
 
 
     /* =====================================================
@@ -291,14 +291,6 @@ function updateMission() {
 
     }
 
-    /*
-       If recurrence was changed,
-       start a fresh occurrence.
-    */
-
-    li.dataset.repeatKey = getRepeatKey(new Date(), newRepeat);
-
-
     /* =====================================================
        UPDATE DEADLINE
     ===================================================== */
@@ -358,6 +350,11 @@ function updateMission() {
         delete li.dataset.warned;
     }
 
+
+    // Use the effective deadline, including an unchanged Hardcore deadline.
+    li.dataset.repeatKey = getRepeatKey(
+        li.dataset.deadline ? new Date(li.dataset.deadline) : new Date(), newRepeat
+    );
 
     saveData();
 

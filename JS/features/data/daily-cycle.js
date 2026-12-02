@@ -54,8 +54,8 @@ Object.defineProperties(window, {
     }
 });
 
-export function enforceDailyReset() {
-    const today = getTodayKey();
+export function enforceDailyReset(date = new Date()) {
+    const today = getTodayKey(date);
     if (window.lastImprovementDate !== today) {
         window.dailyImprovementCount = 0;
         window.lastImprovementDate = today;
