@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v2.8.2 beta";
+const CACHE_NAME = "standout-v2.8.3-beta";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -40,9 +40,6 @@ const APP_SHELL = [
   "/standout-guide.html",
   "/drop-info.html",
 
-  // well-known
-  "/.well-known/assetlinks.json",
-
   // CSS
   "/CSS/index-embedded.css",
   "/CSS/legacy-profile.css",
@@ -81,6 +78,7 @@ const APP_SHELL = [
   "/JS/features/cards/custom-cards.js",
   "/JS/features/cards/marketplace.js",
   "/JS/features/momentum/momentum.js",
+  "/JS/features/momentum/normalization.js",
   "/JS/features/sound/sound.js",
   "/JS/features/welcome-intro.js",
   "/JS/features/monthly-drop.js",
@@ -202,11 +200,7 @@ const BACKGROUND_ASSETS = [
   "/badges/aug-2026.png",
   "/badges/sep-2026.png",
   "/badges/oct-2026.png",
-  "/badges/nov-2026.png",
-
-  // Assets
-  "/assets/cards/season-01-ascension",
-  "/assets/cards/season-01-beyond-limits"
+  "/badges/nov-2026.png"
 ];
 
 
@@ -240,20 +234,28 @@ self.addEventListener("install", event => {
 
     broadcast({ type: "STANDOUT_UPDATE_START", total });
 
-    // Cache each shell asset independently so one optional/missing asset does
-    // not prevent the rest of the application from being updated.
-    await Promise.all(APP_SHELL.map(async path => {
+    // Do not activate an incomplete application shell.
+    const results = await Promise.allSettled(APP_SHELL.map(async path => {
       try {
         const assetURL = resolveAppURL(path);
         const response = await fetch(assetURL, { cache: "no-cache" });
-        if (response.ok) await appCache.put(assetURL, response.clone());
-        else console.warn("⚠️ Shell file unavailable:", path, response.status);
-      } catch (error) {
-        console.warn("⚠️ Shell cache failed:", path, error);
+        if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+        const contentType = response.headers.get("content-type") || "";
+        if (/\.(js|css|json)$/.test(path) && contentType.includes("text/html")) {
+          throw new Error(`${path}: unexpected HTML response`);
+        }
+        await appCache.put(assetURL, response);
       } finally {
         reportProgress();
       }
     }));
+    const failures = results.filter(result => result.status === "rejected");
+    if (failures.length) {
+      const message = failures.map(result => String(result.reason)).join("; ");
+      await caches.delete(CACHE_NAME);
+      broadcast({ type: "STANDOUT_UPDATE_FAILED", message });
+      throw new Error(message);
+    }
 
     // Third-party fonts are part of the same visible download progress.
     for (const url of FONT_AWESOME_FILES) {
@@ -294,7 +296,7 @@ self.addEventListener("install", event => {
    MESSAGE
 =========================== */
 self.addEventListener("message", event => {
-  if (event.data === "SKIP_WAITING") self.skipWaiting();
+  if (event.data === "SKIP_WAITING") event.waitUntil(self.skipWaiting());
 });
 
 
@@ -314,12 +316,10 @@ self.addEventListener("activate", event => {
         key === BACKGROUND_CACHE ||
         key === WELCOME_CACHE
       ) return Promise.resolve();
-      return caches.delete(key);
+      return key.startsWith("standout-") ? caches.delete(key) : Promise.resolve();
     }));
 
-    cacheBackgroundAssets().catch(error => {
-      console.warn("Background asset caching failed:", error);
-    });
+
 
     // Claim first so the new worker controls existing StandOut tabs.
     await self.clients.claim();
@@ -341,248 +341,45 @@ self.addEventListener("activate", event => {
    FETCH → CACHE STRATEGY
 ========================================================= */
 
-self.addEventListener(
-  "fetch",
-  event => {
-
-    const url =
-      event.request.url;
-
-    const pathname =
-      resolveAppPath(new URL(url).pathname);
-
-
-    /* =====================================================
-       FONT AWESOME
-       BACKGROUND
-       WELCOME VIDEO
-    ===================================================== */
-
-    if (
-      FONT_AWESOME_FILES.includes(url) ||
-      BACKGROUND_ASSETS.includes(pathname) ||
-      WELCOME_ASSETS.includes(pathname)
-    ) {
-
-      event.respondWith(
-
-        (async () => {
-
-          const cached =
-            await caches.match(
-              event.request
-            );
-
-
-          if (cached) {
-
-            return cached;
-
-          }
-
-
-          try {
-
-            const response =
-              await fetch(
-                event.request
-              );
-
-
-            return response;
-
-          } catch (error) {
-
-            console.warn(
-              "Offline asset unavailable:",
-              event.request.url
-            );
-
-            throw error;
-
-          }
-
-        })()
-
-      );
-
-
-      return;
-
-    }
-
-
-    /* =====================================================
-       APP REQUESTS
-
-       1. Use cached version first.
-       2. If not cached, try network.
-       3. Cache successful same-origin GET requests.
-       4. If offline navigation fails, return index.html.
-    ===================================================== */
-
-    event.respondWith(
-
-      (async () => {
-
-        const cached =
-          await caches.match(
-            event.request
-          );
-
-
-        if (cached) {
-
-          return cached;
-
-        }
-
-
-        try {
-
-          const response =
-            await fetch(
-              event.request
-            );
-
-
-          /*
-           * Runtime-cache successful
-           * same-origin GET requests.
-           */
-
-          if (
-            event.request.method === "GET" &&
-            new URL(
-              event.request.url
-            ).origin === self.location.origin &&
-            response.ok
-          ) {
-
-            const runtimeCache =
-              await caches.open(
-                CACHE_NAME
-              );
-
-
-            await runtimeCache.put(
-              event.request,
-              response.clone()
-            );
-
-          }
-
-
-          return response;
-
-        } catch (error) {
-
-          /*
-           * Only navigation requests should
-           * fall back to index.html.
-           */
-
-          if (
-            event.request.mode === "navigate"
-          ) {
-
-            const offlinePage =
-              await caches.match(
-                resolveAppURL("/index.html")
-              );
-
-
-            if (offlinePage) {
-
-              return offlinePage;
-
-            }
-
-          }
-
-
-          throw error;
-
-        }
-
-      })()
-
-    );
-
-  }
-);
-
-
-/* =========================================================
-   CACHE BACKGROUND ASSETS
-========================================================= */
-
-async function cacheBackgroundAssets() {
-
-  const cache =
-    await caches.open(
-      BACKGROUND_CACHE
-    );
-
-
-  for (
-    const url of BACKGROUND_ASSETS
-  ) {
-
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || request.headers.has("range")) return;
+  const inScope = url.origin === self.location.origin &&
+    url.pathname.startsWith(APP_SCOPE_PATH);
+  const pathname = resolveAppPath(url.pathname);
+  const isFont = FONT_AWESOME_FILES.includes(url.href);
+  if (!inScope && !isFont) return;
+  // Never cache API responses or authenticated data as static assets.
+  if (inScope && (pathname === "/api" || pathname.startsWith("/api/"))) return;
+  const isBackground = inScope && BACKGROUND_ASSETS.includes(pathname);
+  const isWelcome = inScope && WELCOME_ASSETS.includes(pathname);
+  const isShell = inScope && APP_SHELL.includes(pathname);
+  const isStatic = inScope && /\.(?:png|jpe?g|webp|gif|svg|ico|mp3|mp4|webm|woff2?)$/i.test(pathname);
+  if (!isFont && !isBackground && !isWelcome && !isShell && !isStatic && request.mode !== "navigate") return;
+  const cacheName = isFont ? FONT_AWESOME_CACHE : isWelcome ? WELCOME_CACHE :
+    (isBackground || (isStatic && !isShell)) ? BACKGROUND_CACHE : CACHE_NAME;
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName);
+    const cached = await cache.match(request);
+    if (cached) return cached;
     try {
-
-      const assetURL = resolveAppURL(url);
-      const existing =
-        await cache.match(
-          assetURL
-        );
-
-
-      if (existing) {
-
-        console.log(
-          "Already cached:",
-          url
-        );
-
-        continue;
-
+      const response = await fetch(request);
+      if (response.ok && response.status !== 206 && !response.redirected &&
+          (isFont || isBackground || isWelcome || isShell || isStatic) &&
+          !/no-store|private/i.test(response.headers.get("cache-control") || "") &&
+          !(request.mode !== "navigate" && (response.headers.get("content-type") || "").includes("text/html"))) {
+        try { await cache.put(request, response.clone()); }
+        catch (error) { console.warn("Runtime cache write failed:", error); }
       }
-
-
-      const response =
-        await fetch(
-          assetURL
-        );
-
-
-      if (
-        response.ok
-      ) {
-
-        await cache.put(
-          assetURL,
-          response.clone()
-        );
-
-
-        console.log(
-          "✅ Background cached:",
-          url
-        );
-
-      }
-
+      return response;
     } catch (error) {
-
-      console.warn(
-        "⚠️ Background cache failed:",
-        url,
-        error
-      );
-
+      if (request.mode === "navigate") {
+        const appCache = await caches.open(CACHE_NAME);
+        const offlinePage = await appCache.match(resolveAppURL("/index.html"));
+        if (offlinePage) return offlinePage;
+      }
+      throw error;
     }
-
-  }
-
-        }
+  })());
+});
