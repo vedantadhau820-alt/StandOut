@@ -1,4 +1,3 @@
-import {normalizeIntro} from "./profile-media.js";
 /** Read-only StandOut statistics and independent Legacy Profile preferences. */
 export const PROFILE_KEY = 'standoutLegacyProfileV1';
 export const THEMES = ['classic','emerald','gold','violet'];
@@ -72,7 +71,7 @@ export function normalizeProfile(raw,ownedIds=[],pinnedIds=[]) {
     const p=record(raw), owned=new Set(ownedIds);
     const clean=(v,max,fallback='')=>typeof v==='string'?v.trim().slice(0,max):fallback;
     const selected=Array.isArray(p.featured)?p.featured:pinnedIds;
-    return {...normalizeIntro(p),name:clean(p.name,36)||'StandOut Player',title:clean(p.title,64)||'The Explorer',bio:clean(p.bio,180),banner:THEMES.includes(p.banner)?p.banner:'classic',frame:THEMES.includes(p.frame)?p.frame:'classic',avatar:owned.has(p.avatar)?p.avatar:'',featured:[...new Set(Array.isArray(selected)?selected.filter(id=>owned.has(id)):[])].slice(0,3)};
+    return {name:clean(p.name,36)||'StandOut Player',title:clean(p.title,64)||'The Explorer',bio:clean(p.bio,180),banner:THEMES.includes(p.banner)?p.banner:'classic',frame:THEMES.includes(p.frame)?p.frame:'classic',avatar:owned.has(p.avatar)?p.avatar:'',featured:[...new Set(Array.isArray(selected)?selected.filter(id=>owned.has(id)):[])].slice(0,3)};
 }
 export function profileStats(data) {
     const rows=historyRows(data.history);

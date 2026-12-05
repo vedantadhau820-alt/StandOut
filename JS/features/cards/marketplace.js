@@ -1,4 +1,3 @@
-import {loadMediaStyle} from "../legacy/profile-media.js";
 import { cardCatalogue } from "./catalogue.js";
 import { points } from "../economy/points.js";
 
@@ -565,120 +564,8 @@ function createCardElement(card, { owned = false, canBuy = false, mintDate = "" 
     }
 
     cardElement.appendChild(body);
-    if (owned) bindOwnedCardPreview(cardElement,card,mintDate);
 
     return cardElement;
-}
-
-
-/* Read-only, enlarged collection card. Existing purchase/pin actions remain separate. */
-function bindOwnedCardPreview(element,card,mintDate) {
-    element.classList.add("so-card-preview-trigger");
-    element.tabIndex = 0;
-    element.setAttribute("role", "group");
-    element.setAttribute("aria-label", `View ${card.title || "card"} details. Press Enter.`);
-    element.addEventListener("click", event => {
-        if (event.target.closest("button,a,input,select,textarea,[role=button]")) return;
-        openOwnedCardPreview(card,mintDate,element);
-    });
-    element.addEventListener("keydown", event => {
-        if (event.target !== element || !["Enter"," "].includes(event.key)) return;
-        event.preventDefault();
-        openOwnedCardPreview(card,mintDate,element);
-    });
-}
-
-function openOwnedCardPreview(card, mintDate, trigger) {
-    if (!trigger?.isConnected) return;
-    loadMediaStyle();
-    const old = document.getElementById("soOwnedCardPreview");
-    if (old?.open) old.close();
-    const make = (tag, cls, text) => {
-        const el = document.createElement(tag);
-        if (cls) el.className = cls;
-        if (text !== undefined) el.textContent = text;
-        return el;
-    };
-    const dlg = make("dialog", "so-card-preview-dialog so-blackhole-reveal");
-    dlg.id = "soOwnedCardPreview";
-    dlg.setAttribute("aria-label", `${card.title || "Card"} — tap anywhere or press Escape to close`);
-    const content = make("div", "so-bh-content");
-    const label = make("div", "so-bh-label", "YOUR COLLECTION");
-    const stage = make("div", "so-bh-stage");
-    const vortex = make("div", "so-bh-vortex");
-    vortex.setAttribute("aria-hidden", "true");
-    vortex.append(make("div", "so-bh-disc"), make("div", "so-bh-disc so-bh-disc-inner"), make("div", "so-bh-core"));
-    const frame = make("div", "so-bh-card");
-    const art = make("img", "so-bh-art");
-    const source = trigger.querySelector("img")?.getAttribute("src");
-    art.alt = String(card.title || "Card artwork");
-    art.draggable = false;
-    if (source) art.src = source; else art.hidden = true;
-    frame.append(art);
-    // Copy the visible, original badge's appearance, including any theme overrides.
-    const badgeProperties = ["background", "color", "border", "border-radius", "box-shadow", "padding", "font-family", "font-size", "font-weight", "font-style", "line-height", "letter-spacing", "text-transform", "text-shadow"];
-    for (const badge of trigger.querySelectorAll(".grade-badge,.limited-badge,.season-owned-card-badge,.season-special-badge")) {
-        const computed = getComputedStyle(badge);
-        if (computed.display === "none" || computed.visibility === "hidden") continue;
-        const copy = make("span", `so-bh-badge ${badge.className}`, badge.textContent);
-        for (const property of badgeProperties) copy.style.setProperty(property, computed.getPropertyValue(property), "important");
-        const left = badge.matches(".limited-badge,.season-owned-card-badge");
-        copy.style.setProperty("left", left ? "10px" : "auto", "important");
-        copy.style.setProperty("right", left ? "auto" : "10px", "important");
-        frame.append(copy);
-    }
-    stage.append(vortex, frame);
-    const details = make("div", "so-bh-details");
-    details.append(make("div", "so-bh-earned", "YOU EARNED THIS"));
-    details.append(make("h2", "so-bh-title", String(card.title || trigger.querySelector("h3")?.textContent || "Untitled card")));
-    const quote = String(card.quote || trigger.querySelector(".card-quote,.season-owned-card-body p")?.textContent || "").trim();
-    if (quote) details.append(make("p", "so-bh-quote", quote));
-    for (const node of trigger.querySelectorAll(".special-card-power,.special-card-status")) {
-        if (node.textContent.trim()) details.append(make("p", "so-bh-extra", node.textContent.trim()));
-    }
-    const meta = make("div", "so-bh-meta");
-    meta.append(make("span", "", `Minted on ${mintDate || "Unknown"}`));
-    if (card.cost !== undefined && card.cost !== null && Number.isFinite(Number(card.cost))) meta.append(make("span", "", `Card Cost ${Number(card.cost)} IP`));
-    details.append(meta);
-    const hint = make("div", "so-bh-hint", "Tap Anywhere To Close");
-    content.append(label, stage, details, hint);
-    dlg.append(content);
-    document.body.append(dlg);
-    function fit() {
-        if (!dlg.open) return;
-        const vw = window.visualViewport?.width || innerWidth;
-        const vh = window.visualViewport?.height || innerHeight;
-        const padding = 24;
-        content.style.width = `${Math.min(vw - 28, 460)}px`;
-        // Reserve room for the complete outside text. Long custom descriptions
-        // scale down before artwork is reduced; no text clamping or scrolling.
-        let textScale = 1;
-        details.style.setProperty("--bh-text-scale", "1");
-        const available = vh - padding - label.offsetHeight - hint.offsetHeight - 32;
-        while (details.offsetHeight > available * .50 && textScale > .45) {
-            textScale -= .05;
-            details.style.setProperty("--bh-text-scale", String(textScale));
-        }
-        const remaining = Math.max(20, available - details.offsetHeight);
-        const height = Math.min(remaining, vh * .65, 620, (Math.min(vw - 40, 410)) * 1.5);
-        stage.style.height = `${height}px`;
-        frame.style.width = `${height * 2 / 3}px`;
-    }
-    dlg.addEventListener("click", () => dlg.close());
-    dlg.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); dlg.close(); }
-    });
-    dlg.addEventListener("close", () => {
-        window.removeEventListener("resize", fit);
-        window.visualViewport?.removeEventListener("resize", fit);
-        dlg.remove();
-        if (trigger.isConnected) trigger.focus({preventScroll: true});
-    }, {once:true});
-    dlg.showModal();
-    fit();
-    window.addEventListener("resize", fit);
-    window.visualViewport?.addEventListener("resize", fit);
-    document.fonts?.ready.then(fit);
 }
 
 function renderMarketplace(filterGrade = "ALL") {
@@ -1146,7 +1033,6 @@ function renderMyCards() {
 
             art.append(body);
             div.append(art);
-            bindOwnedCardPreview(div,card,mintedAt);
 
             seasonContainer.appendChild(
                 div
@@ -1238,7 +1124,6 @@ function closeMintedCard() {
 }
 
 function initializeCardMarketplace() {
-    loadMediaStyle();
     lastSpecialCardCheckDate = getISTTodayKey();
     if (!window.__standoutSpecialCardClockStarted) {
         window.__standoutSpecialCardClockStarted = true;
