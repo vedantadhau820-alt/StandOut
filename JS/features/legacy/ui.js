@@ -1,3 +1,4 @@
+import {loadMediaStyle,playSavedIntro,saveLocalClip,getLocalClip,clearLocalClip,stopProfileIntro} from "./profile-media.js";
 import {readFocus,stats as focusStats,duration as focusDuration,dayKey as focusDayKey} from '../focus/model.js';
 import {PROFILE_KEY,THEMES,TITLES,MONTHS,record,list,num,dateKey,wrapped,years,ownedCatalogue,normalizeProfile,profileStats} from './model.js';
 
@@ -17,7 +18,7 @@ function safeImage(value){if(typeof value!=='string'||!value||value.length>2_000
 function image(source,alt,cls=''){const url=safeImage(source);if(!url)return el('span',`${cls} so-legacy-art-fallback`,'✦');const img=el('img',cls);img.src=url;img.alt=alt;img.loading='lazy';img.addEventListener('error',()=>img.replaceWith(el('span',`${cls} so-legacy-art-fallback`,'✦')),{once:true});return img;}
 const themeName=v=>v[0].toUpperCase()+v.slice(1);
 let dialog,content,heading,mode='profile',year=null,slide=0,editing=false,returnFocus=null;
-function open(next){if(!dialog)return;mode=next;editing=false;slide=0;year=null;if(!dialog.open){returnFocus=document.activeElement;dialog.showModal();}render();dialog.scrollTop=0;}
+function open(next){if(!dialog)return;mode=next;editing=false;slide=0;year=null;if(!dialog.open){returnFocus=document.activeElement;dialog.showModal();}render();dialog.scrollTop=0;if(next==='profile')void playSavedIntro(read(PROFILE_KEY,{}),content.firstElementChild);}
 function render(){const data=snapshot();heading.textContent=mode==='profile'?'Legacy Profile':'StandOut Wrapped';content.replaceChildren();if(mode==='profile')renderProfile(data);else renderWrapped(data);}
 function renderProfile(data){
  const owned=ownedCatalogue(data.cards,data.catalogue),ids=owned.map(c=>c.id),p=normalizeProfile(read(PROFILE_KEY,{}),ids,read('pinnedCards',[])),stats=profileStats(data),byId=new Map(owned.map(c=>[c.id,c]));
@@ -27,7 +28,9 @@ function renderProfile(data){
  const avatar=add(el('div',`so-profile-avatar so-frame-${p.frame}`),image(byId.get(p.avatar)?.image||'icon.jpeg','Profile avatar'));
  add(identity,avatar,add(el('div','so-profile-name'),el('span','so-legacy-kicker','STANDOUT / LEGACY'),el('h2','',p.name),el('p','so-profile-title',p.title)));
  add(banner,el('div','so-profile-orb'),identity,el('p','so-profile-bio',p.bio||'Every journey leaves a legacy.'),el('span','so-profile-since',stats.firstYear?`Records since ${stats.firstYear}`:'Your journey starts here'));
+ if(p.introClip!=='none')banner.append(button('Replay intro',()=>void playSavedIntro(p,banner),'so-legacy-btn so-profile-replay'));
  add(content,banner,add(el('div','so-legacy-row'),button('Edit profile',()=>{editing=true;render();},'so-legacy-btn primary'),button('View Wrapped ↗',()=>open('wrapped'))));
+ content.append(button('Profile intro video',()=>{editing=true;render();$('soProfileIntroEditor')?.scrollIntoView({block:'center'});},'so-legacy-btn so-full-width'));
  content.append(button('✦  Open Trophy Room',()=>import('../personalization/trophy.js').then(m=>m.openTrophyRoom()).catch(()=>window.customAlert?.('Could not open Trophy Room.')),'so-legacy-btn so-full-width so-trophy-entry'));
  add(content,add(el('div','so-legacy-stats'),stat('Improvement Points',fmt(data.balance)),stat('Cards owned',fmt(stats.cards)),stat('Achievements',fmt(stats.achievements.length)),stat('Badges',fmt(stats.badges.length)),stat('Goals achieved',fmt(stats.goals)),stat('Masteries',fmt(stats.masteries))));
  const gallery=el('div','so-profile-cards');
@@ -49,11 +52,26 @@ function renderEditor(p,owned,stats){
  add(form,el('h3','','Customize your legacy'),field('Display name',name),field('Title',title),field('Bio',bio),add(el('div','so-legacy-grid2'),field('Banner style',banner),field('Avatar frame',frame)),field('Avatar',avatar));
  const preview=el('div',`so-editor-preview so-banner-${p.banner}`);const previewAvatar=add(el('div',`so-profile-avatar so-frame-${p.frame}`),image(owned.find(c=>c.id===p.avatar)?.image||'icon.jpeg','Avatar preview'));add(preview,previewAvatar,el('span','','Banner & frame preview'));form.append(preview);
  banner.addEventListener('change',()=>preview.className=`so-editor-preview so-banner-${banner.value}`);frame.addEventListener('change',()=>previewAvatar.className=`so-profile-avatar so-frame-${frame.value}`);avatar.addEventListener('change',()=>previewAvatar.replaceChildren(image(owned.find(c=>c.id===avatar.value)?.image||'icon.jpeg','Avatar preview')));
+
+ loadMediaStyle();
+ const intro=select([['none','No intro'],['welcome','StandOut welcome'],['custom','My video']],p.introClip,'Profile intro');
+ const videoFile=el('input','so-legacy-input so-intro-file');videoFile.type='file';videoFile.accept='video/mp4,video/webm,.mp4,.webm';videoFile.id='soProfileVideoFile';videoFile.setAttribute('aria-label','Choose profile video');
+ const fileLabel=field('Upload your video (MP4 / WebM, up to 30 MB)',videoFile);
+ const videoStatus=note('Choose a video, then save your profile.');videoStatus.setAttribute('role','status');
+ videoFile.addEventListener('change',()=>{if(videoFile.files?.[0]){intro.value='custom';videoStatus.textContent=`Selected: ${videoFile.files[0].name}. Save profile to apply.`;}});
+ let removeOnSave=false;
+ const removeVideo=button('Remove saved video',()=>{removeOnSave=true;videoFile.value='';intro.value='none';videoStatus.textContent='Video will be removed when you save.';});
+ videoFile.addEventListener('change',()=>{if(videoFile.files?.[0])removeOnSave=false;});
+ void getLocalClip().then(clip=>{if(clip?.name&&form.isConnected&&!videoFile.files?.length&&!removeOnSave)videoStatus.textContent=`Saved video: ${clip.name}`;}).catch(()=>{if(form.isConnected)videoStatus.textContent='Video storage unavailable. Try reopening StandOut.';});
+ const introPanel=el('div','so-intro-editor');introPanel.id='soProfileIntroEditor';
+ add(introPanel,el('h3','','Profile intro'),field('Play on profile open',intro),fileLabel,videoStatus,note('Saved offline on this device. Custom videos are not included in normal backups.'),removeVideo);
+ form.append(introPanel);
+
  const chosen=new Set(p.featured),grid=el('div','so-editor-cards'),countLabel=note(`${chosen.size} / 3 selected`);countLabel.setAttribute('aria-live','polite');
  for(const c of owned){const check=el('input');check.type='checkbox';check.checked=chosen.has(c.id);check.addEventListener('change',()=>{if(check.checked&&chosen.size>=3){check.checked=false;countLabel.textContent='Choose at most 3 cards.';return;}if(check.checked)chosen.add(c.id);else chosen.delete(c.id);countLabel.textContent=`${chosen.size} / 3 selected`;});add(grid,add(el('label','so-editor-card'),image(c.image,'','so-editor-card-img'),add(el('span'),check,el('span','',c.title||c.id))));}
  add(form,el('h3','','Featured cards'),countLabel,owned.length?grid:note('No owned cards yet.'));
  const msg=note('');msg.setAttribute('role','status');const save=el('button','so-legacy-btn primary','Save profile');save.type='submit';add(form,msg,add(el('div','so-legacy-row'),button('Cancel',()=>{editing=false;render();}),save));
- form.addEventListener('submit',e=>{e.preventDefault();const latest=snapshot(),ids=ownedCatalogue(latest.cards,latest.catalogue).map(c=>c.id);const next=normalizeProfile({name:name.value,title:title.value,bio:bio.value,banner:banner.value,frame:frame.value,avatar:avatar.value,featured:[...chosen]},ids);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next));editing=false;render();}catch{msg.textContent='Could not save your profile. Please check available storage.';}});
+ form.addEventListener('submit',async e=>{e.preventDefault();if(save.disabled)return;save.disabled=true;save.textContent='Saving…';try{if(intro.value==='custom'){if(videoFile.files?.[0])await saveLocalClip(videoFile.files[0]);else if(removeOnSave||!(await getLocalClip())?.blob)throw new Error('Choose a video first.');}else if(removeOnSave)await clearLocalClip();const latest=snapshot(),ids=ownedCatalogue(latest.cards,latest.catalogue).map(c=>c.id);const next=normalizeProfile({name:name.value,title:title.value,bio:bio.value,banner:banner.value,frame:frame.value,avatar:avatar.value,featured:[...chosen],introClip:intro.value},ids);localStorage.setItem(PROFILE_KEY,JSON.stringify(next));editing=false;render();}catch(error){msg.textContent=error?.message||'Could not save your profile.';}finally{save.disabled=false;save.textContent='Save profile';}});
  content.append(form);
 }
 function slidesFor(w){return [
@@ -85,7 +103,7 @@ function init(){
  if($('soLegacyDialog'))return;
  const trigger=$('monthlyBadgeNavBt'),counters=$('missionProgressCounters');if(!trigger||!counters)return;
  dialog=el('dialog','so-legacy-dialog');dialog.id='soLegacyDialog';dialog.setAttribute('aria-labelledby','soLegacyHeading');heading=el('h2','','Legacy Profile');heading.id='soLegacyHeading';const close=button('×',()=>dialog.close(),'so-legacy-close');close.setAttribute('aria-label','Close');content=el('div','so-legacy-content');add(dialog,add(el('div','so-legacy-top'),add(el('div'),el('span','so-legacy-kicker','STAND OUT'),heading),close),content);document.body.append(dialog);
- dialog.addEventListener('close',()=>{content.replaceChildren();if(returnFocus instanceof HTMLElement)returnFocus.focus();});
+ dialog.addEventListener('close',()=>{stopProfileIntro();content.replaceChildren();if(returnFocus instanceof HTMLElement)returnFocus.focus();});
  // The old logo ID intentionally stays unchanged. Its existing badge button is separate.
  trigger.setAttribute('role','button');trigger.tabIndex=0;trigger.setAttribute('aria-label','Open Legacy Profile');trigger.setAttribute('aria-haspopup','dialog');trigger.addEventListener('click',()=>open('profile'));trigger.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open('profile');}});
  const current=Number(dateKey(new Date()).slice(0,4));const banner=button('',()=>open('wrapped'),'so-wrapped-shortcut');banner.id='soWrappedShortcut';banner.setAttribute('aria-haspopup','dialog');add(banner,el('span','so-wrapped-icon','✦'),add(el('span','so-wrapped-copy'),el('strong','','StandOut Wrapped'),el('small','',`Your ${current} story, in review`)),el('span','so-wrapped-arrow','›'));counters.after(banner);

@@ -1,0 +1,54 @@
+/* Owned-card preview: simple mint layout, theme-aware black-hole reveal. */
+.so-card-preview-trigger{cursor:zoom-in}
+.so-card-preview-trigger:focus-visible{outline:2px solid var(--premium-accent,#83b9ff);outline-offset:3px}
+dialog.so-blackhole-reveal{position:fixed!important;inset:0!important;margin:0!important;padding:0!important;width:100vw!important;height:100dvh!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;overflow:hidden!important;box-sizing:border-box;overscroll-behavior:none;isolation:isolate;--bh-accent:var(--so-button,var(--premium-accent,#6c8bd8));--bh-bg:var(--so-bg,#090b14);background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--bh-accent) 13%,#050507),color-mix(in srgb,var(--bh-bg) 42%,#030305) 55%,#030305 100%)!important;box-shadow:none!important;color:#fff!important;cursor:zoom-out;font-family:inherit}
+.so-blackhole-reveal[open]{display:grid!important;place-items:center}
+.so-blackhole-reveal::backdrop{background:#030305}
+.so-bh-content{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;box-sizing:border-box;padding:0;max-width:calc(100vw - 28px);isolation:isolate}
+.so-bh-label,.so-bh-earned{font-size:11px;font-weight:700;letter-spacing:.20em;line-height:1.3;color:#ffffff88}
+.so-bh-label{animation:so-bh-text .5s .22s both}
+.so-bh-stage{position:relative;display:flex;justify-content:center;align-items:center;width:100%;flex:none;isolation:isolate;perspective:1100px}
+.so-bh-vortex{position:absolute;z-index:-1;left:50%;top:50%;width:min(150vw,820px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;animation:so-bh-vortex-arrive 1.4s cubic-bezier(.17,.8,.3,1) both}
+.so-bh-disc{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0deg,color-mix(in srgb,var(--bh-accent) 8%,transparent) 30deg,color-mix(in srgb,var(--bh-accent) 60%,transparent) 69deg,transparent 100deg,transparent 164deg,color-mix(in srgb,var(--bh-accent) 12%,transparent) 204deg,color-mix(in srgb,var(--bh-accent) 74%,transparent) 245deg,transparent 288deg);mask-image:radial-gradient(ellipse,transparent 0 35%,#0005 43%,#000 54%,#0009 62%,transparent 78%);filter:blur(7px);animation:so-bh-spin 13s linear infinite;box-shadow:none}
+.so-bh-disc-inner{inset:9%;filter:blur(2px);opacity:.62;mask-image:radial-gradient(ellipse,transparent 0 37%,#000 48%,transparent 53%,#000 61%,transparent 69%);animation-duration:9s;animation-direction:reverse}
+.so-bh-core{position:absolute;inset:29%;border-radius:50%;background:#020204;box-shadow:0 0 22px 7px color-mix(in srgb,var(--bh-accent) 22%,transparent),0 0 72px 24px color-mix(in srgb,var(--bh-accent) 14%,transparent);opacity:.74}
+.so-bh-card{height:100%;width:auto;aspect-ratio:2/3;position:relative;flex:none;border-radius:18px;overflow:hidden;background:#12141a;box-shadow:0 16px 36px #0009;transform-origin:center;animation:so-bh-emerge 1.15s cubic-bezier(.15,.73,.19,1) .12s both;isolation:isolate}
+.so-bh-art{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;object-fit:cover!important;object-position:center!important;opacity:1!important;filter:none!important;transform:none!important}
+.so-bh-art[hidden]{display:none!important}
+.so-bh-badge{position:absolute!important;top:10px!important;z-index:3!important;display:inline-flex!important;align-items:center!important;max-width:calc(100% - 20px)!important;white-space:nowrap!important;width:max-content!important;height:auto!important;transform:none!important;animation:none!important}
+.so-bh-details{--bh-text-scale:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:calc(5px * var(--bh-text-scale));margin-top:7px;color:#fff;animation:so-bh-text .55s .70s both;overflow-wrap:anywhere;min-width:0;box-sizing:border-box}
+.so-bh-details .so-bh-earned{font-size:calc(11px * var(--bh-text-scale));color:#ffffffa0}
+.so-bh-details .so-bh-title{font-family:inherit;font-weight:700;font-size:calc(24px * var(--bh-text-scale))!important;line-height:1.18!important;color:#fff!important;margin:0!important;padding:0!important}
+.so-bh-details .so-bh-quote,.so-bh-details .so-bh-extra{font-family:inherit;font-size:calc(13px * var(--bh-text-scale))!important;line-height:1.4!important;color:#ffffffa6!important;margin:0!important;padding:0!important;text-align:center}
+.so-bh-details :is(.so-bh-title,.so-bh-quote,.so-bh-extra){display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;max-height:none!important;max-width:100%!important}
+.so-bh-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 14px;font-size:calc(10px * var(--bh-text-scale));line-height:1.4;color:#ffffff76;margin-top:2px}
+.so-bh-hint{font-size:10px;line-height:1.3;letter-spacing:.07em;color:#ffffff70;margin-top:5px;animation:so-bh-text .5s 1s both}
+@keyframes so-bh-spin{to{transform:rotate(360deg)}}
+@keyframes so-bh-vortex-arrive{0%{opacity:0;transform:translate(-50%,-50%) scale(.08) rotate(-75deg)}35%{opacity:1}100%{opacity:.85;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes so-bh-emerge{0%{opacity:0;transform:scale(.045) rotate(-110deg) rotateY(-65deg);filter:blur(12px)}35%{opacity:.8;filter:blur(3px)}75%{transform:scale(1.025) rotate(0) rotateY(0);filter:blur(0)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes so-bh-text{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.so-bh-card,.so-bh-vortex,.so-bh-disc,.so-bh-label,.so-bh-details,.so-bh-hint{animation:none!important}}
+
+/* Profile intro follows the original welcome video's full-screen black stage. */
+dialog.so-profile-intro-dialog{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;box-shadow:none!important;overflow:hidden!important;box-sizing:border-box;overscroll-behavior:none}
+.so-profile-intro-dialog::backdrop{background:#000}
+.so-profile-intro-video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;background:#000;border:0;border-radius:0;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.so-profile-intro-video.is-playing{opacity:1}
+.so-profile-intro-hit{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;cursor:pointer;touch-action:manipulation;outline:none}
+.so-profile-intro-hit:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.so-media-btn{border:1px solid #a0b4d23b;border-radius:8px;padding:8px 12px;color:inherit;background:#1b2330;font:inherit;cursor:pointer}
+.so-intro-editor{display:grid;gap:10px}
+.so-intro-file{max-width:100%;width:100%;box-sizing:border-box}
+.so-intro-file::file-selector-button{border:1px solid #ffffff30;background:#ffffff12;color:inherit;border-radius:6px;padding:8px;margin-right:8px;cursor:pointer}
+.so-media-status{font-size:12px;color:#9aa9bb;text-align:center;margin:0;line-height:1.4}
+.so-media-status:empty{display:none}
+.so-media-share{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;color:inherit}
+.so-legacy-editor [hidden]{display:none!important}
+.so-profile-replay{margin-top:12px;align-self:flex-start}
+@media(prefers-reduced-motion:reduce){.so-profile-intro-video{transition:none}}
+
+/* Same restrained skip hint as the original Welcome video. */
+.so-profile-intro-skip-hint{position:absolute;z-index:2;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);color:rgba(255,255,255,.38);font-size:11px;letter-spacing:.08em;line-height:1.4;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #000;opacity:1;animation:so-profile-skip-in .5s ease 1.2s both}
+@keyframes so-profile-skip-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.so-profile-intro-skip-hint{animation:none}}
+
