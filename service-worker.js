@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v3.5.6-classic-cards-direct-rewards";
+const CACHE_NAME = "standout-v2.8";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
