@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="CSS/notifications.css">
     <link rel="stylesheet" href="CSS/premium-ui.css">
 
+    <link rel="stylesheet" href="CSS/skill-tree.css">
 </head>
 
 <body>
@@ -282,9 +283,8 @@
   ============================ -->
     <section id="skillset">
         <div id="mastery-list"></div>
-        <h2>Skillset</h2>
-        <div id="skill-list"></div>
-        <!--<button class="skill-level" onclick="increaseSkillXP('Grade', 50)">+50 XP</button>-->
+        <div id="skill-tree-root"></div>
+        <div id="skill-list" hidden aria-hidden="true"></div>
     </section>
 
     <!-- =====================================================
@@ -2458,6 +2458,7 @@
     <script type="module" src="JS/features/legacy/ui.js"></script>
     <script type="module" src="JS/features/personalization/theme.js"></script>
     <script type="module" src="JS/features/focus/ui.js"></script>
+    <script type="module" src="JS/features/skill-tree.js"></script>
 </body>
 
 </html>

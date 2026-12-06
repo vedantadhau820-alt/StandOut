@@ -1,0 +1,131 @@
+/* Scope all visuals to the tree; inherit the active StandOut palette. */
+#skill-tree-root { --st-accent:var(--premium-accent,var(--so-button,#60a5fa)); --st-text:var(--premium-text,var(--so-text,#f5f7fb)); --st-panel:var(--premium-surface,var(--so-panel,#111827)); --st-muted:color-mix(in srgb,var(--st-text) 65%,transparent); --st-line:color-mix(in srgb,var(--st-text) 13%,transparent); --st-tint:color-mix(in srgb,var(--st-accent) 12%,transparent); margin:16px 0 24px; color:var(--st-text); }
+#skill-tree-root .st-panel { background:var(--st-panel); border:1px solid var(--st-line); border-radius:9px; padding:clamp(14px,3vw,24px); }
+#skill-tree-root .st-head,#skill-tree-root .st-detail-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+#skill-tree-root .st-eyebrow { font-size:10px; letter-spacing:.16em; font-weight:700; color:var(--st-accent); }
+#skill-tree-root .st-title { font-size:clamp(23px,5vw,30px); margin:5px 0; letter-spacing:-.04em; }
+#skill-tree-root .st-muted,#skill-tree-root .st-foot { font-size:12px; line-height:1.6; color:var(--st-muted); margin:8px 0 14px; }
+#skill-tree-root button { font:inherit; cursor:pointer; box-shadow:none; text-transform:none; transform:none; color:var(--st-text); }
+#skill-tree-root button:focus-visible { outline:2px solid var(--st-accent); outline-offset:3px; }
+#skill-tree-root .st-action,#skill-tree-root .st-starter { border:1px solid var(--st-line); background:var(--st-tint); color:var(--st-accent); border-radius:6px; padding:10px 13px; font-size:12px; font-weight:650; min-height:44px; white-space:nowrap; }
+#skill-tree-root .st-starter { width:100%; margin-top:14px; white-space:normal; }
+#skill-tree-root .st-diagram { padding:22px 0 18px; }
+#skill-tree-root .st-origin { display:grid; place-items:center; width:42px; height:42px; margin:0 auto 20px; border:1px solid var(--st-accent); border-radius:8px; color:var(--st-accent); background:var(--st-tint); position:relative; }
+#skill-tree-root .st-origin:after { content:''; position:absolute; width:1px; height:20px; background:var(--st-line); top:100%; }
+#skill-tree-root .st-branches { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr)); gap:8px; border-top:1px solid var(--st-line); padding-top:12px; }
+#skill-tree-root .st-branch { display:grid; justify-items:center; align-content:start; gap:5px; min-width:0; padding:12px 6px; border:1px solid var(--st-line); border-radius:6px; background:transparent; }
+#skill-tree-root .st-branch[aria-pressed=true] { background:var(--st-tint); border-color:var(--st-accent); }
+#skill-tree-root .st-branch-icon { color:var(--st-accent); font-size:23px; line-height:1; } #skill-tree-root .st-branch-name { font-size:12px; font-weight:650; overflow-wrap:anywhere; max-width:100%; } #skill-tree-root small { color:var(--st-muted); font-size:11px; }
+#skill-tree-root .st-detail { border-top:1px solid var(--st-line); padding-top:16px; } #skill-tree-root .st-detail h3 { margin:0; font-size:17px; overflow-wrap:anywhere; min-width:0; } #skill-tree-root .st-accent { color:var(--st-accent); white-space:nowrap; font-size:13px; }
+#skill-tree-root .st-track { height:4px; background:var(--st-line); overflow:hidden; border-radius:4px; } #skill-tree-root .st-fill { height:100%; background:var(--st-accent); }
+#skill-tree-root .st-nodes { list-style:none; padding:15px 0 0; margin:0; display:grid; gap:0; } #skill-tree-root .st-node { display:flex; align-items:center; gap:12px; position:relative; padding:0 0 17px; } #skill-tree-root .st-node:not(:last-child):before { content:''; position:absolute; left:16px; top:34px; bottom:0; width:1px; background:var(--st-line); } #skill-tree-root .st-node.is-unlocked:not(:last-child):before { background:var(--st-accent); opacity:.5; }
+#skill-tree-root .st-node-mark { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border:1px solid var(--st-line); border-radius:50%; color:var(--st-muted); } #skill-tree-root .is-unlocked .st-node-mark,#skill-tree-root .is-next .st-node-mark { border-color:var(--st-accent); color:var(--st-accent); background:var(--st-tint); } #skill-tree-root .st-node>div { display:grid; gap:3px; } #skill-tree-root .st-node strong { font-size:13px; } #skill-tree-root .st-empty { padding:24px 0 6px; } #skill-tree-root .st-foot { margin-bottom:0; }
+
+/* Skill details open in a theme-aware, top-layer popup. */
+#skill-tree-root .st-dialog { position:fixed; inset:0; margin:auto; width:min(440px,calc(100% - 28px)); max-height:calc(100dvh - 32px); max-width:none; box-sizing:border-box; padding:0; border:1px solid var(--st-line); border-radius:10px; background:var(--st-panel); color:var(--st-text); overflow:auto; overscroll-behavior:contain; box-shadow:0 18px 70px #0006; }
+#skill-tree-root .st-dialog::backdrop { background:rgba(0,0,0,.55); backdrop-filter:blur(4px); }
+#skill-tree-root .st-dialog .st-detail { border:0; padding:clamp(16px,4vw,24px); }
+#skill-tree-root .st-dialog-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+#skill-tree-root .st-close { display:grid; place-items:center; width:44px; height:44px; padding:0; font-size:26px; line-height:1; border:1px solid var(--st-line); border-radius:6px; background:transparent; }
+#skill-tree-root .st-dialog .st-node:last-child { padding-bottom:0; }
+#skill-tree-root .st-dialog .st-nodes { padding-top:18px; }
+@media (prefers-reduced-motion:no-preference) { #skill-tree-root .st-dialog[open] { animation:st-dialog-enter .16s ease-out; } @keyframes st-dialog-enter { from { opacity:0; transform:translateY(6px) scale(.985); } to { opacity:1; transform:none; } } }
+
+/* Keep the saved skill records available to mission linking, not visible. */
+#skillset #skill-list { display:none !important; }
+#skill-tree-root .st-dialog { width:min(540px,calc(100% - 28px)); }
+#skill-tree-root .st-dialog .st-nodes { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; }
+#skill-tree-root .st-dialog .st-node { padding:0; gap:8px; min-width:0; }
+#skill-tree-root .st-dialog .st-node:before { display:none; }
+#skill-tree-root .st-dialog .st-node-mark { width:28px; height:28px; flex-basis:28px; }
+#skill-tree-root .st-dialog .st-node strong { font-size:12px; overflow-wrap:anywhere; }
+#skill-tree-root .st-dialog .st-node small { font-size:10px; }
+#skill-tree-root .st-remove-area { border-top:1px solid var(--st-line); margin-top:18px; padding-top:12px; display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+#skill-tree-root .st-remove-area p { flex-basis:100%; margin:0; }
+#skill-tree-root .st-remove { background:transparent; border:1px solid var(--st-line); border-radius:6px; padding:10px 13px; font-size:12px; min-height:44px; }
+
+#skill-list[hidden], #skillset #skill-list { display:none !important; }
+#skill-tree-root .st-branches { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+#skill-tree-root .st-branch { padding:16px 12px; }
+#skill-tree-root .st-view { color:var(--st-accent); font-size:11px; margin-top:5px; }
+#skill-tree-root .st-remove-area { justify-content:flex-start; align-items:center; }
+#skill-tree-root .st-remove { display:inline-flex; align-items:center; gap:8px; background:transparent; border:0; border-radius:4px; color:var(--st-muted); padding:8px 0; font-size:12px; min-height:44px; width:auto; }
+#skill-tree-root .st-remove:hover,#skill-tree-root .st-remove:focus-visible { color:var(--st-accent); }
+#skill-tree-root .st-remove-icon { display:grid; place-items:center; width:19px; height:19px; border:1px solid currentColor; border-radius:50%; font-size:15px; line-height:1; }
+#skill-tree-root .st-confirm { color:var(--st-accent); padding-inline:10px; }
+#skill-tree-root, #skill-tree-root *, #skillset { scrollbar-width:none; }
+#skill-tree-root::-webkit-scrollbar, #skill-tree-root *::-webkit-scrollbar, #skillset::-webkit-scrollbar { display:none; width:0; height:0; }
+/* Expandable branch list: no native selection or aggregate dashboard. */
+#skill-tree-root .st-branch { width:100%; box-sizing:border-box; grid-template-columns:30px minmax(0,1fr) auto; align-items:center; justify-items:start; text-align:left; gap:6px 10px; padding:12px; background:var(--st-tint); }
+#skill-tree-root .st-branch-icon { grid-row:span 2; }
+#skill-tree-root .st-branch-name { font-size:14px; }
+#skill-tree-root .st-branch small { grid-column:3; grid-row:1; text-align:right; }
+#skill-tree-root .st-view { grid-column:2 / -1; margin:0; }
+#skill-tree-root .st-expand { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; min-height:44px; margin-top:8px; padding:8px 12px; background:transparent; border:0; color:var(--st-accent); font-size:12px; }
+#skill-tree-root .st-chevron { font-size:20px; line-height:1; }
+
+/* Refined Skill Tree expand button */
+#skill-tree-root .st-expand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 10px 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--st-accent);
+    font-size: 12px;
+    font-weight: 500;
+    transition: opacity 0.2s ease;
+}
+
+/* Replace Unicode arrow with a clean chevron */
+#skill-tree-root .st-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    font-size: 0;
+    line-height: 0;
+    color: inherit;
+}
+
+#skill-tree-root .st-chevron::before {
+    content: "";
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.25s ease;
+}
+
+/* Expanded state */
+#skill-tree-root .st-expand[aria-expanded="true"]
+.st-chevron::before {
+    transform: translateY(2px) rotate(225deg);
+}
+
+@media (hover: hover) {
+    #skill-tree-root .st-expand:hover {
+        opacity: 0.7;
+        background: transparent;
+    }
+}
+
+#skill-tree-root .st-expand:active {
+    opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #skill-tree-root .st-chevron::before {
+        transition: none;
+    }
+}
