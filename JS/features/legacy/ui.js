@@ -27,6 +27,7 @@ function renderProfile(data){
  add(identity,avatar,add(el('div','so-profile-name'),el('span','so-legacy-kicker','STANDOUT / LEGACY'),el('h2','',p.name),el('p','so-profile-title',p.title)));
  add(banner,el('div','so-profile-orb'),identity,el('p','so-profile-bio',p.bio||'Every journey leaves a legacy.'),el('span','so-profile-since',stats.firstYear?`Records since ${stats.firstYear}`:'Your journey starts here'));
  add(content,banner,add(el('div','so-legacy-row'),button('Edit profile',()=>{editing=true;render();},'so-legacy-btn primary'),button('View Wrapped ↗',()=>open('wrapped'))));
+ content.append(button('✦  Open Trophy Room',()=>import('../personalization/trophy.js').then(m=>m.openTrophyRoom()).catch(()=>window.customAlert?.('Could not open Trophy Room.')),'so-legacy-btn so-full-width so-trophy-entry'));
  add(content,add(el('div','so-legacy-stats'),stat('Improvement Points',fmt(data.balance)),stat('Cards owned',fmt(stats.cards)),stat('Achievements',fmt(stats.achievements.length)),stat('Badges',fmt(stats.badges.length)),stat('Goals achieved',fmt(stats.goals)),stat('Masteries',fmt(stats.masteries))));
  const gallery=el('div','so-profile-cards');
  for(const id of p.featured){const c=byId.get(id);if(c)add(gallery,add(el('div','so-profile-card'),image(c.image,String(c.title||id),'so-profile-card-art'),el('strong','',c.title||id),el('small','',`Grade ${String(c.grade||'—').toUpperCase()}`)));}

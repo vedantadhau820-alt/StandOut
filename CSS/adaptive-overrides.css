@@ -1,0 +1,405 @@
+/* Opt-in theme overrides generated from the original app stylesheets. Original mode has no matching selectors. */
+/* base */
+html[data-so-theme]{background:var(--so-bg);}
+:where(html[data-so-theme]) body{background:var(--so-bg);}
+html[data-so-theme],
+:where(html[data-so-theme]) body{background:var(--so-bg);}
+:where(html[data-so-theme]) header{background:var(--so-panel);}
+:where(html[data-so-theme]) header h1{color:var(--so-text);}
+:where(html[data-so-theme]) .top-navbar{background:color-mix(in srgb,var(--so-bg) 88.00%,transparent);}
+:where(html[data-so-theme]) .nav-left span{color:var(--so-text);}
+:where(html[data-so-theme]) .nav-right .nav-img{box-shadow:0 0 0 3px color-mix(in srgb,var(--so-text) 4.50%,transparent);}
+:where(html[data-so-theme]) .nav-right .nav-img:active{box-shadow:0 0 0 3px color-mix(in srgb,var(--so-text) 10.00%,transparent);}
+:where(html[data-so-theme]) .nav-right button:active{background:color-mix(in srgb,var(--so-button) 8.00%,transparent);}
+:where(html[data-so-theme]) .bottom-nav{background:color-mix(in srgb,var(--so-bg) 92.00%,transparent);}
+:where(html[data-so-theme]) .bottom-nav button.active{color:var(--so-text);background:color-mix(in srgb,var(--so-button) 6.50%,transparent);}
+:where(html[data-so-theme]) .bottom-nav button.active::before{background:var(--so-button);}
+:where(html[data-so-theme]) body{background:var(--so-bg);}
+:where(html[data-so-theme]) #customBackgroundOverlay{background:var(--so-bg);}
+:where(html[data-so-theme]) .account-setting-card{background:var(--so-panel);}
+:where(html[data-so-theme]) .background-action-btn{background:var(--so-panel);}
+:where(html[data-so-theme]) .background-action-btn:hover{background:var(--so-panel);border-color:var(--so-text);}
+:where(html[data-so-theme]) .background-action-btn.secondary:hover{background:var(--so-panel);}
+:where(html[data-so-theme]) .background-control-header span:last-child{color:var(--so-text);}
+:where(html[data-so-theme]) .background-control input[type="range"]::-webkit-slider-thumb{background:var(--so-button);box-shadow:0 0 0 1px color-mix(in srgb,var(--so-text) 25.00%,transparent);}
+:where(html[data-so-theme]) .background-control input[type="range"]::-moz-range-thumb{background:var(--so-button);}
+:where(html[data-so-theme]) .other-service-btn > i:first-child{color:var(--so-text);}
+:where(html[data-so-theme]) .other-service-btn:hover{background:color-mix(in srgb,var(--so-button) 8.00%,transparent);border-color:var(--so-text);}
+:where(html[data-so-theme]) .other-service-btn:focus-visible{outline:2px solid var(--so-text);}
+/* buttons */
+:where(html[data-so-theme]) .plus-btn{background:var(--so-button);}
+:where(html[data-so-theme]) .plus-btn:hover{background:var(--so-button);}
+:where(html[data-so-theme]) .plus-btn2{background:var(--so-button);}
+:where(html[data-so-theme]) .complete-btn{color:var(--so-text);}
+:where(html[data-so-theme]) .complete-btn:hover{color:var(--so-text);}
+:where(html[data-so-theme]) .buy-btn{background:var(--so-panel);border:1px solid var(--so-text);color:var(--so-text);}
+:where(html[data-so-theme]) .buy-btn:hover{background:var(--so-button);}
+:where(html[data-so-theme]) .modal-content button,
+:where(html[data-so-theme]) .alert-content button,
+:where(html[data-so-theme]) .confirm-content button{background:var(--so-button);}
+:where(html[data-so-theme]) .cheat-confirm{background:var(--so-button);}
+:where(html[data-so-theme]) .cheat-confirm:hover{background:var(--so-button);}
+:where(html[data-so-theme]) .cheat-cancel{background:var(--so-panel);}
+:where(html[data-so-theme]) .goal-achieved{background:linear-gradient(145deg, var(--so-panel), var(--so-bg));}
+:where(html[data-so-theme]) .skill-level{background:var(--so-button);box-shadow:0 0 0px color-mix(in srgb,var(--so-text) 50.00%,transparent);}
+/* components */
+:where(html[data-so-theme]) ul li{background:var(--so-panel);}
+:where(html[data-so-theme]) ul li:hover{background:var(--so-panel);}
+:where(html[data-so-theme]) .skill,
+:where(html[data-so-theme]) .goal{background:var(--so-panel);}
+:where(html[data-so-theme]) .skill:hover,
+:where(html[data-so-theme]) .goal:hover{background:var(--so-panel);}
+:where(html[data-so-theme]) .complete-btn{border:1px solid color-mix(in srgb,var(--so-text) 14.00%,transparent);background:color-mix(in srgb,var(--so-button) 5.50%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .complete-btn:hover{background:color-mix(in srgb,var(--so-button) 10.00%,transparent);border-color:color-mix(in srgb,var(--so-text) 25.00%,transparent);}
+:where(html[data-so-theme]) .remove-btn:active,
+:where(html[data-so-theme]) .remove-btn2:active{color:var(--so-text);background:color-mix(in srgb,var(--so-button) 8.00%,transparent);}
+:where(html[data-so-theme]) .progress{background:var(--so-panel);}
+:where(html[data-so-theme]) .progress-bar{background:var(--so-button);}
+:where(html[data-so-theme]) .flex-card{background:var(--so-panel);}
+:where(html[data-so-theme]) .buy-btn{background:var(--so-panel);border:1px solid var(--so-text);color:var(--so-text);}
+:where(html[data-so-theme]) .buy-btn:hover{background:var(--so-button);}
+:where(html[data-so-theme]) #ownedCards .flex-card.owned{border-color:var(--so-text);}
+:where(html[data-so-theme]) .card-filters button{background:var(--so-panel);}
+:where(html[data-so-theme]) .card-filters button:hover{color:var(--so-text);border-color:var(--so-text);background:var(--so-panel);}
+:where(html[data-so-theme]) .card-filters button.active{color:var(--so-text);border-color:var(--so-text);background:var(--so-panel);}
+:where(html[data-so-theme]) #mintReveal{background:color-mix(in srgb,var(--so-bg) 94.00%,transparent);}
+:where(html[data-so-theme]) #ownedCards .flex-card.owned .card-body{background:linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.08) 20%,
+        color-mix(in srgb,var(--so-bg) 55.00%,transparent) 65%,
+        color-mix(in srgb,var(--so-bg) 82.00%,transparent) 100%
+    );}
+:where(html[data-so-theme]) .custom-confirm-overlay{background:color-mix(in srgb,var(--so-bg) 68.00%,transparent);}
+:where(html[data-so-theme]) .custom-confirm-card{background:var(--so-panel);}
+:where(html[data-so-theme]) .flex-card.special-card,
+:where(html[data-so-theme]) .season-owned-card.special-card{border-color:color-mix(in srgb,var(--so-text) 72.00%,transparent);}
+:where(html[data-so-theme]) .special-card-badge{border:1px solid color-mix(in srgb,var(--so-text) 65.00%,transparent);background:color-mix(in srgb,var(--so-panel) 92.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .special-card-status{color:var(--so-text);}
+:where(html[data-so-theme]) .flex-card .special-activate-btn,
+:where(html[data-so-theme]) .season-owned-card .special-activate-btn{border:1px solid var(--so-text);background:color-mix(in srgb,var(--so-button) 14.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .flex-card .special-activate-btn:hover,
+:where(html[data-so-theme]) .season-owned-card .special-activate-btn:hover{background:var(--so-button);}
+:where(html[data-so-theme]) .special-discount-banner{border:1px solid color-mix(in srgb,var(--so-text) 55.00%,transparent);background:color-mix(in srgb,var(--so-button) 12.00%,transparent);}
+:where(html[data-so-theme]) .special-activate-btn.is-pinned,
+:where(html[data-so-theme]) .special-active-btn.is-pinned{outline:2px solid color-mix(in srgb,var(--so-text) 75.00%,transparent);}
+:where(html[data-so-theme]) .flex-card.special-card{background:var(--so-bg);border:1px solid color-mix(in srgb,var(--so-text) 55.00%,transparent);}
+:where(html[data-so-theme]) .flex-card.special-card .card-body{background:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.18) 18%, color-mix(in srgb,var(--so-bg) 78.00%,transparent) 66%, color-mix(in srgb,var(--so-bg) 94.00%,transparent) 100%);}
+:where(html[data-so-theme]) .flex-card.special-card .special-activate-btn{border-color:var(--so-text);background:color-mix(in srgb,var(--so-button) 92.00%,transparent);}
+:where(html[data-so-theme]) #ownedCards .flex-card.owned{background:var(--so-bg);}
+:where(html[data-so-theme]) #ownedCards .flex-card.owned::after{background:linear-gradient(to bottom, rgba(0,0,0,0) 35%, rgba(0,0,0,.08) 45%, color-mix(in srgb,var(--so-bg) 55.00%,transparent) 72%, color-mix(in srgb,var(--so-bg) 92.00%,transparent) 100%);}
+:where(html[data-so-theme]) #ownedCards .flex-card.owned .buy-btn.is-pinned{background:var(--so-button);border-color:var(--so-text);}
+:where(html[data-so-theme]) .flex-card{background:var(--so-bg);}
+:where(html[data-so-theme]) .flex-card .card-body{background:linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0,0,0,.18) 18%,
+        color-mix(in srgb,var(--so-bg) 78.00%,transparent) 66%,
+        color-mix(in srgb,var(--so-bg) 94.00%,transparent) 100%
+    );}
+:where(html[data-so-theme]) .card-grid .flex-card .buy-btn{background:var(--so-panel);border:1px solid var(--so-text);color:var(--so-text);}
+:where(html[data-so-theme]) .card-grid .flex-card .buy-btn:hover{background:var(--so-button);}
+:where(html[data-so-theme]) .buy-shield-points-btn{border:1px solid color-mix(in srgb,var(--so-text) 55.00%,transparent);background:color-mix(in srgb,var(--so-button) 10.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .buy-shield-points-btn:hover{background:var(--so-button);}
+/* account */
+:where(html[data-so-theme]) .achievement-tile{background:var(--so-panel);}
+:where(html[data-so-theme]) .achievement-tile:hover{background:var(--so-panel);}
+:where(html[data-so-theme]) .achievement-icon{color:var(--so-text);}
+:where(html[data-so-theme]) .achievement-popup{background:var(--so-panel);color:var(--so-text);}
+:where(html[data-so-theme]) a{color:var(--so-text);}
+:where(html[data-so-theme]) .sound-setting-row{background:var(--so-bg);}
+:where(html[data-so-theme]) .sound-setting-row select{background:var(--so-panel);}
+:where(html[data-so-theme]) .create-custom-card-btn{background:var(--so-bg);}
+:where(html[data-so-theme]) .create-custom-card-btn:hover{background:var(--so-panel);}
+:where(html[data-so-theme]) .custom-card-modal{background:color-mix(in srgb,var(--so-bg) 72.00%,transparent);}
+:where(html[data-so-theme]) .custom-card-modal-content{background:var(--so-bg);}
+:where(html[data-so-theme]) .custom-card-field input,
+:where(html[data-so-theme]) .custom-card-field textarea,
+:where(html[data-so-theme]) .custom-card-field select{background:var(--so-panel);}
+:where(html[data-so-theme]) .custom-card-image-picker{background:var(--so-bg);}
+:where(html[data-so-theme]) .custom-card-limited-row{background:var(--so-bg);}
+:where(html[data-so-theme]) .custom-card-manager-image{background:var(--so-bg);}
+/* timer */
+html[data-so-theme]{--timer-bg:var(--so-bg);--timer-surface:var(--so-panel);--timer-surface-2:var(--so-panel);--timer-accent:var(--so-text);}
+/* features */
+:where(html[data-so-theme]) .goal{background:var(--so-panel);}
+:where(html[data-so-theme]) .goal:hover{border-color:var(--so-text);box-shadow:0 6px 18px color-mix(in srgb,var(--so-text) 15.00%,transparent);}
+:where(html[data-so-theme]) .goal-achieved{background:linear-gradient(145deg, var(--so-panel), var(--so-panel));}
+:where(html[data-so-theme]) .goal button:first-of-type{background:var(--so-button);}
+:where(html[data-so-theme]) .goal button:first-of-type:hover{background:var(--so-button);}
+:where(html[data-so-theme]) .goal button:last-of-type{background:var(--so-panel);}
+:where(html[data-so-theme]) .timer-bar-container{background:var(--so-panel);}
+:where(html[data-so-theme]) .timer-bar{background:var(--so-button);}
+:where(html[data-so-theme]) .popup{background:color-mix(in srgb,var(--so-bg) 78.00%,transparent);}
+:where(html[data-so-theme]) .popup-content{background:linear-gradient(
+            145deg,
+            var(--so-panel),
+            var(--so-bg)
+        );border:1px solid color-mix(in srgb,var(--so-text) 35.00%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--so-text) 5.00%,transparent),
+        0 20px 70px rgba(0, 0, 0, 0.65),
+        0 0 45px color-mix(in srgb,var(--so-text) 15.00%,transparent);}
+:where(html[data-so-theme]) .popup-icon{background:linear-gradient(
+            145deg,
+            var(--so-button),
+            var(--so-button)
+        );border:1px solid color-mix(in srgb,var(--so-text) 50.00%,transparent);box-shadow:0 0 25px color-mix(in srgb,var(--so-text) 45.00%,transparent);}
+:where(html[data-so-theme]) .popup-divider{background:var(--so-button);box-shadow:0 0 10px color-mix(in srgb,var(--so-text) 50.00%,transparent);}
+:where(html[data-so-theme]) #motivationQuote{color:var(--so-text);}
+:where(html[data-so-theme]) .popup-content button{border:1px solid color-mix(in srgb,var(--so-text) 25.00%,transparent);background:linear-gradient(
+            135deg,
+            var(--so-button),
+            var(--so-button)
+        );box-shadow:0 6px 20px color-mix(in srgb,var(--so-text) 25.00%,transparent);}
+:where(html[data-so-theme]) .popup-content button:hover{box-shadow:0 9px 28px color-mix(in srgb,var(--so-text) 40.00%,transparent);}
+:where(html[data-so-theme]) .achievement-popup{background:var(--so-panel);border:1px solid color-mix(in srgb,var(--so-text) 35.00%,transparent);box-shadow:0 10px 30px rgba(0, 0, 0, 0.35),
+        0 0 0 1px color-mix(in srgb,var(--so-text) 6.00%,transparent);}
+:where(html[data-so-theme]) .achievement-popup h3{color:var(--so-text);}
+:where(html[data-so-theme]) .achievement-tile{background:var(--so-panel);}
+:where(html[data-so-theme]) .achievement-icon{color:var(--so-text);}
+:where(html[data-so-theme]) .modal,
+:where(html[data-so-theme]) .alert-modal,
+:where(html[data-so-theme]) .confirm-modal{background:color-mix(in srgb,var(--so-bg) 70.00%,transparent);}
+:where(html[data-so-theme]) .modal-content,
+:where(html[data-so-theme]) .alert-content,
+:where(html[data-so-theme]) .confirm-content{background:var(--so-panel);}
+:where(html[data-so-theme]) .modal-content h3,
+:where(html[data-so-theme]) .alert-content h3,
+:where(html[data-so-theme]) .confirm-content h3{color:var(--so-text);}
+:where(html[data-so-theme]) .modal-content input,
+:where(html[data-so-theme]) .modal-content select{background:var(--so-panel);}
+:where(html[data-so-theme]) #notificationDrawer{background:var(--so-bg);}
+:where(html[data-so-theme]) .notification-eyebrow{color:var(--so-text);}
+:where(html[data-so-theme]) .notification-clear-btn{background:var(--so-panel);}
+:where(html[data-so-theme]) .notification-clear-btn:hover{background:var(--so-panel);}
+:where(html[data-so-theme]) .notification-card{background:var(--so-panel);}
+:where(html[data-so-theme]) .notification-card:hover{background:var(--so-panel);}
+:where(html[data-so-theme]) .cheat-modal{background:color-mix(in srgb,var(--so-bg) 75.00%,transparent);}
+:where(html[data-so-theme]) .cheat-box{background:var(--so-panel);box-shadow:0 0 25px color-mix(in srgb,var(--so-text) 35.00%,transparent);}
+:where(html[data-so-theme]) .cheat-title{color:var(--so-text);}
+:where(html[data-so-theme]) .cheat-input{background:var(--so-panel);}
+:where(html[data-so-theme]) .goal-achieve-btn{background:var(--so-button);border-color:var(--so-text) !important;}
+:where(html[data-so-theme]) .goal-achieve-btn:hover{background:var(--so-button);border-color:var(--so-text) !important;}
+:where(html[data-so-theme]) .goal-achieve-btn:active{background:var(--so-button);}
+:where(html[data-so-theme]) .goal-edit-btn{background:var(--so-panel);}
+:where(html[data-so-theme]) .goal-edit-btn:hover{background:var(--so-panel);}
+:where(html[data-so-theme]) .goal-edit-btn:active{background:var(--so-panel);}
+:where(html[data-so-theme]) .goal-locked{background:var(--so-panel);}
+:where(html[data-so-theme]) .goal-priority.Low{background:color-mix(in srgb,var(--so-button) 10.00%,transparent);border:1px solid color-mix(in srgb,var(--so-text) 22.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .goal-achievement-video{background:var(--so-bg);}
+:where(html[data-so-theme]) .goal-achievement-video-frame{background:var(--so-bg);}
+:where(html[data-so-theme]) .goal-achievement-video-frame video{background:var(--so-bg);}
+:where(html[data-so-theme]) .achieved-goals-toggle{border:1px solid color-mix(in srgb,var(--so-text) 30.00%,transparent);background:var(--card-bg, var(--so-panel));}
+:where(html[data-so-theme]) .achieved-goals-toggle:hover{border-color:var(--so-text);}
+:where(html[data-so-theme]) .achieved-goals-count{background:color-mix(in srgb,var(--so-button) 15.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .achieved-goals-chevron{color:var(--so-text);}
+:where(html[data-so-theme]) .monthly-month-selector{background:var(--card-bg, var(--so-panel));}
+:where(html[data-so-theme]) .monthly-month-selector button:hover:not(:disabled){background:color-mix(in srgb,var(--so-button) 15.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .monthly-month-selector select:focus-visible{outline:2px solid var(--so-text);}
+:where(html[data-so-theme]) .monthly-month-selector select option{background:var(--card-bg, var(--so-panel));}
+:where(html[data-so-theme]) .standout-update-toast{border:1px solid color-mix(in srgb,var(--so-text) 35.00%,transparent);background:var(--so-panel);}
+:where(html[data-so-theme]) .standout-update-toast__heading{color:var(--so-text);}
+:where(html[data-so-theme]) .standout-update-progress__track{background:var(--so-panel);}
+:where(html[data-so-theme]) .standout-update-progress__fill{background:linear-gradient(90deg, var(--so-button), var(--so-button));}
+:where(html[data-so-theme]) .standout-update-toast__button{background:var(--so-button);}
+:where(html[data-so-theme]) .standout-update-toast__button:hover{background:var(--so-button);}
+/* effects */
+:where(html[data-so-theme]) .expired-overlay{background:color-mix(in srgb,var(--so-bg) 65.00%,transparent);}
+:where(html[data-so-theme]) .bottom-nav button:hover{color:var(--so-text);}
+:where(html[data-so-theme]) .complete-btn:hover{color:var(--so-text);}
+/* momentum */
+:where(html[data-so-theme]) .momentum-core-symbol{background:var(--so-panel);}
+:where(html[data-so-theme]) #momentumCore.open
+.momentum-core-symbol{border-color:var(--so-text);}
+:where(html[data-so-theme]) .momentum-core-symbol.strong{border-color:var(--so-text);}
+:where(html[data-so-theme]) .momentum-core-symbol.healthy{border-color:var(--so-text);}
+:where(html[data-so-theme]) #momentumPanel{background:var(--so-panel);}
+:where(html[data-so-theme]) .momentum-close{background:var(--so-panel);}
+:where(html[data-so-theme]) .momentum-big-core{background:var(--so-panel);}
+:where(html[data-so-theme]) .momentum-big-core.strong{border-color:var(--so-text);}
+:where(html[data-so-theme]) .momentum-big-core.healthy{border-color:var(--so-text);}
+:where(html[data-so-theme]) .momentum-energy-bar{background:var(--so-panel);}
+:where(html[data-so-theme]) .momentum-energy-fill.strong{background:var(--so-button);}
+:where(html[data-so-theme]) .momentum-energy-fill.healthy{background:var(--so-button);}
+:where(html[data-so-theme]) .momentum-progress{background:var(--so-panel);}
+:where(html[data-so-theme]) .momentum-progress div{background:var(--so-button);}
+:where(html[data-so-theme]) #momentumToast{background:var(--so-panel);}
+:where(html[data-so-theme]) #momentumPanel{background:var(--so-panel);}
+:where(html[data-so-theme]) .momentum-panel-slot > #momentumPanel{background:var(--so-panel);}
+:where(html[data-so-theme]) .last-light.extinguished
+.light-flame{background:var(--so-panel);}
+/* monthly-report */
+html[data-so-theme]{--report-bg:var(--so-bg);--report-blue:var(--so-text);--report-blue-soft:color-mix(in srgb,var(--so-text) 12.00%,transparent);--report-blue-border:color-mix(in srgb,var(--so-text) 20.00%,transparent);}
+:where(html[data-so-theme]) .calendar-active{border-color:color-mix(in srgb,var(--so-text) 30.00%,transparent);}
+:where(html[data-so-theme]) #monthlyReport .monthly-summary-card{background:linear-gradient(
+            145deg,
+            color-mix(in srgb,var(--so-button) 13.00%,transparent),
+            var(--report-card) 58%
+        );}
+:where(html[data-so-theme]) .monthly-card-eyebrow{color:color-mix(in srgb,var(--so-text) 75.00%,transparent);}
+:where(html[data-so-theme]) .monthly-daily-count{color:color-mix(in srgb,var(--so-text) 95.00%,transparent);}
+:where(html[data-so-theme]) .monthly-daily-progress-fill{background:color-mix(in srgb,var(--so-button) 85.00%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--so-text) 35.00%,transparent);}
+:where(html[data-so-theme]) .monthly-daily-footer span:last-child{color:color-mix(in srgb,var(--so-text) 85.00%,transparent);}
+/* badges */
+:where(html[data-so-theme]) .monthly-badge-page-eyebrow{color:var(--so-text);}
+:where(html[data-so-theme]) .monthly-badge-artwork{border:1px solid
+        color-mix(in srgb,var(--so-text) 14.00%,transparent);box-shadow:0 20px 50px
+        rgba(0, 0, 0, 0.35),
+        0 0 45px
+        color-mix(in srgb,var(--so-text) 8.00%,transparent);}
+:where(html[data-so-theme]) .monthly-badge-artwork.earned{border-color:color-mix(in srgb,var(--so-text) 38.00%,transparent);box-shadow:0 20px 55px
+        rgba(0, 0, 0, 0.45),
+        0 0 55px
+        color-mix(in srgb,var(--so-text) 14.00%,transparent);}
+:where(html[data-so-theme]) .monthly-badge-status.earned{background:color-mix(in srgb,var(--so-button) 8.00%,transparent);border-color:color-mix(in srgb,var(--so-text) 28.00%,transparent);color:var(--so-text);box-shadow:0 0 18px
+        color-mix(in srgb,var(--so-text) 7.00%,transparent);}
+:where(html[data-so-theme]) .monthly-badge-requirement-value.complete{color:var(--so-text);}
+:where(html[data-so-theme]) .monthly-badge-progress-fill{background:linear-gradient(
+            90deg,
+            var(--so-button),
+            var(--so-button)
+        );box-shadow:0 0 12px
+        color-mix(in srgb,var(--so-text) 28.00%,transparent);}
+:where(html[data-so-theme]) .monthly-badge-earned-message{background:color-mix(in srgb,var(--so-button) 5.50%,transparent);border:1px solid
+        color-mix(in srgb,var(--so-text) 18.00%,transparent);}
+:where(html[data-so-theme]) .monthly-badge-earned-icon{background:color-mix(in srgb,var(--so-button) 12.00%,transparent);border:1px solid
+        color-mix(in srgb,var(--so-text) 20.00%,transparent);color:var(--so-text);box-shadow:0 0 15px
+        color-mix(in srgb,var(--so-text) 8.00%,transparent);}
+:where(html[data-so-theme]) .monthly-badge-artwork.earned:hover{box-shadow:0 24px 60px
+        rgba(0, 0, 0, 0.55),
+        0 0 65px
+        color-mix(in srgb,var(--so-text) 17.00%,transparent);}
+/* daily-challenge */
+:where(html[data-so-theme]) .daily-challenge::before{background:color-mix(in srgb,var(--so-button) 80.00%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--so-text) 35.00%,transparent);}
+:where(html[data-so-theme]) .daily-challenge-eyebrow{color:color-mix(in srgb,var(--so-text) 80.00%,transparent);}
+:where(html[data-so-theme]) .daily-challenge-reward{background:color-mix(in srgb,var(--so-button) 8.00%,transparent);color:color-mix(in srgb,var(--so-text) 90.00%,transparent);}
+:where(html[data-so-theme]) .daily-challenge-btn{border:1px solid color-mix(in srgb,var(--so-text) 22.00%,transparent);background:color-mix(in srgb,var(--so-button) 10.00%,transparent);color:color-mix(in srgb,var(--so-text) 95.00%,transparent);}
+:where(html[data-so-theme]) .daily-challenge-btn:hover{background:color-mix(in srgb,var(--so-button) 17.00%,transparent);border-color:color-mix(in srgb,var(--so-text) 38.00%,transparent);}
+:where(html[data-so-theme]) .daily-challenge.completed{border-color:color-mix(in srgb,var(--so-text) 16.00%,transparent);background:color-mix(in srgb,var(--so-button) 3.50%,transparent);}
+:where(html[data-so-theme]) .rise-above-overlay{background:radial-gradient(ellipse at 50% 48%,
+            color-mix(in srgb,var(--so-panel) 42.00%,transparent) 0%,
+            color-mix(in srgb,var(--so-bg) 94.00%,transparent) 48%,
+            color-mix(in srgb,var(--so-bg) 99.00%,transparent) 100%);}
+:where(html[data-so-theme]) .rise-above-glow{background:radial-gradient(circle,
+            color-mix(in srgb,var(--so-button) 28.00%,transparent) 0%,
+            color-mix(in srgb,var(--so-button) 14.00%,transparent) 28%,
+            color-mix(in srgb,var(--so-button) 3.50%,transparent) 56%,
+            transparent 72%);}
+:where(html[data-so-theme]) .rise-above-burst{box-shadow:0 0 12px color-mix(in srgb,var(--so-text) 95.00%,transparent),
+        0 0 34px color-mix(in srgb,var(--so-text) 80.00%,transparent),
+        0 0 70px color-mix(in srgb,var(--so-text) 42.00%,transparent);}
+:where(html[data-so-theme]) .rise-above-trails::before,
+:where(html[data-so-theme]) .rise-above-trails::after{background:linear-gradient(to top,
+            transparent 0%,
+            color-mix(in srgb,var(--so-button) 8.00%,transparent) 20%,
+            color-mix(in srgb,var(--so-button) 78.00%,transparent) 72%,
+            rgba(219, 239, 255, 0.95) 100%);box-shadow:0 0 12px color-mix(in srgb,var(--so-text) 65.00%,transparent);}
+:where(html[data-so-theme]) .rise-above-particle{box-shadow:0 0 7px color-mix(in srgb,var(--so-text) 95.00%,transparent),
+        0 0 16px color-mix(in srgb,var(--so-text) 75.00%,transparent);}
+:where(html[data-so-theme]) .rise-above-title,
+:where(html[data-so-theme]) .rise-above-subtitle{text-shadow:0 0 24px color-mix(in srgb,var(--so-text) 40.00%,transparent);}
+:where(html[data-so-theme]) .rise-above-subtitle{color:var(--so-text);}
+:where(html[data-so-theme]) .rise-above-reward{border:1px solid color-mix(in srgb,var(--so-text) 32.00%,transparent);background:color-mix(in srgb,var(--so-text) 18.00%,transparent);text-shadow:0 0 8px color-mix(in srgb,var(--so-text) 80.00%,transparent),
+        0 0 20px color-mix(in srgb,var(--so-text) 45.00%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--so-text) 12.00%,transparent),
+        inset 0 0 12px color-mix(in srgb,var(--so-text) 8.00%,transparent);}
+:where(html[data-so-theme]) .rise-above-reward-icon{color:var(--so-text);text-shadow:0 0 10px color-mix(in srgb,var(--so-text) 65.00%,transparent);}
+:where(html[data-so-theme]) .rise-above-reward-amount{color:var(--so-text);text-shadow:0 0 12px color-mix(in srgb,var(--so-text) 35.00%,transparent);}
+/* season */
+:where(html[data-so-theme]) .season-card{background:linear-gradient(
+            145deg,
+            color-mix(in srgb,var(--so-panel) 96.00%,transparent),
+            color-mix(in srgb,var(--so-bg) 96.00%,transparent)
+        );border:1px solid color-mix(in srgb,var(--so-text) 16.00%,transparent);}
+:where(html[data-so-theme]) .season-eyebrow{color:var(--so-text);}
+:where(html[data-so-theme]) .season-status{background:color-mix(in srgb,var(--so-button) 8.00%,transparent);}
+:where(html[data-so-theme]) .season-progress-fill{background:var(--so-button);}
+:where(html[data-so-theme]) .season-claim-btn{background:var(--so-button);}
+:where(html[data-so-theme]) .monthly-resolution{background:linear-gradient(
+            145deg,
+            color-mix(in srgb,var(--so-panel) 96.00%,transparent),
+            color-mix(in srgb,var(--so-bg) 96.00%,transparent)
+        );border:1px solid color-mix(in srgb,var(--so-text) 14.00%,transparent);}
+:where(html[data-so-theme]) .monthly-resolution-eyebrow{color:var(--so-text);}
+:where(html[data-so-theme]) .monthly-resolution-input:focus{border-color:color-mix(in srgb,var(--so-text) 45.00%,transparent);background:color-mix(in srgb,var(--so-button) 3.50%,transparent);}
+:where(html[data-so-theme]) .monthly-resolution-save{background:var(--so-button);}
+:where(html[data-so-theme]) .monthly-resolution.reflection-period{border-color:color-mix(in srgb,var(--so-text) 35.00%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--so-text) 8.00%,transparent),
+        0 0 28px color-mix(in srgb,var(--so-text) 12.00%,transparent),
+        0 16px 45px rgba(0, 0, 0, .28);}
+:where(html[data-so-theme]) .monthly-resolution-review-label{color:var(--so-text);}
+:where(html[data-so-theme]) .monthly-resolution-review-buttons button:first-child{border-color:color-mix(in srgb,var(--so-text) 30.00%,transparent);background:color-mix(in srgb,var(--so-button) 10.00%,transparent);}
+:where(html[data-so-theme]) .season-owned-card{background:var(--so-bg);}
+:where(html[data-so-theme]) .season-owned-card-art::after{background:linear-gradient(
+            to bottom,
+            rgba(0,0,0,0) 35%,
+            rgba(0,0,0,.08) 45%,
+            color-mix(in srgb,var(--so-bg) 55.00%,transparent) 72%,
+            color-mix(in srgb,var(--so-bg) 92.00%,transparent) 100%
+        );}
+:where(html[data-so-theme]) .owned-card-button.is-pinned{background:var(--so-button) !important;border-color:var(--so-text) !important;}
+:where(html[data-so-theme]) .season-owned-card-owned-button.is-pinned{background:var(--so-button);border-color:var(--so-text);}
+/* mastery */
+:where(html[data-so-theme]) .mastery-eyebrow{color:var(--so-text);}
+:where(html[data-so-theme]) .mastery-add-btn{border:1px solid color-mix(in srgb,var(--so-text) 18.00%,transparent);background:color-mix(in srgb,var(--so-button) 8.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .mastery-card{border:1px solid color-mix(in srgb,var(--so-text) 12.00%,transparent);background:linear-gradient(
+            145deg,
+            color-mix(in srgb,var(--so-panel) 98.00%,transparent),
+            color-mix(in srgb,var(--so-bg) 98.00%,transparent)
+        );}
+:where(html[data-so-theme]) .mastery-stage{background:color-mix(in srgb,var(--so-button) 8.00%,transparent);}
+:where(html[data-so-theme]) .mastery-progress-fill{background:var(--so-button);}
+:where(html[data-so-theme]) .mastery-milestone.completed{border-color:color-mix(in srgb,var(--so-text) 14.00%,transparent);background:color-mix(in srgb,var(--so-button) 5.50%,transparent);}
+:where(html[data-so-theme]) .mastery-milestone.completed
+.mastery-milestone-check{border-color:var(--so-text);background:var(--so-button);}
+:where(html[data-so-theme]) .mastery-modal-backdrop{background:color-mix(in srgb,var(--so-bg) 72.00%,transparent);}
+:where(html[data-so-theme]) .mastery-modal-card{background:var(--so-bg);}
+:where(html[data-so-theme]) .mastery-field input:focus,
+:where(html[data-so-theme]) .mastery-field textarea:focus{border-color:color-mix(in srgb,var(--so-text) 38.00%,transparent);}
+:where(html[data-so-theme]) .mastery-add-milestone{color:var(--so-text);}
+:where(html[data-so-theme]) .mastery-create-btn{background:var(--so-button);}
+:where(html[data-so-theme]) .mastery-delete-card{background:var(--so-bg);}
+:where(html[data-so-theme]) .mastery-empty-icon{border:1px solid color-mix(in srgb,var(--so-text) 16.00%,transparent);background:color-mix(in srgb,var(--so-button) 6.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .mastery-empty-add-btn{border:1px solid color-mix(in srgb,var(--so-text) 20.00%,transparent);background:color-mix(in srgb,var(--so-button) 8.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .mastery-evidence-btn{border:1px solid color-mix(in srgb,var(--so-text) 12.00%,transparent);background:color-mix(in srgb,var(--so-button) 5.00%,transparent);color:color-mix(in srgb,var(--so-text) 85.00%,transparent);}
+:where(html[data-so-theme]) .mastery-evidence-milestone{border:1px solid color-mix(in srgb,var(--so-text) 10.00%,transparent);background:color-mix(in srgb,var(--so-button) 3.50%,transparent);}
+:where(html[data-so-theme]) .mastery-add-btn{border:1px solid color-mix(in srgb,var(--so-text) 18.00%,transparent);background:color-mix(in srgb,var(--so-button) 6.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .mastery-add-btn:hover{background:color-mix(in srgb,var(--so-button) 10.00%,transparent);border-color:color-mix(in srgb,var(--so-text) 28.00%,transparent);}
+:where(html[data-so-theme]) .mastery-limit-card{background:var(--so-bg);}
+:where(html[data-so-theme]) .mastery-limit-icon{border:1px solid color-mix(in srgb,var(--so-text) 18.00%,transparent);background:color-mix(in srgb,var(--so-button) 7.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .mastery-limit-ok-btn{border:1px solid color-mix(in srgb,var(--so-text) 20.00%,transparent);background:color-mix(in srgb,var(--so-button) 8.00%,transparent);color:var(--so-text);}
+/* index-embedded */
+:where(html[data-so-theme]) .mission-progress-count{color:var(--primary, var(--so-text));}
+:where(html[data-so-theme]) .mission-progress-fill{background:var(--so-button);}
+:where(html[data-so-theme]) .top-nav-action-icon,
+:where(html[data-so-theme]) .timer-control-icon{color:var(--so-text);}
+:where(html[data-so-theme]) .backup-save-btn{background:var(--so-button);}
+:where(html[data-so-theme]) .smart-notification-popup{background:var(--so-panel);}
+/* legacy-profile */
+:where(html[data-so-theme]) .so-wrapped-shortcut{background:linear-gradient(110deg,color-mix(in srgb,var(--so-button) 12.00%,transparent),rgba(255,255,255,.025));border:1px solid color-mix(in srgb,var(--so-text) 23.00%,transparent);}
+:where(html[data-so-theme]) .so-wrapped-icon{background:color-mix(in srgb,var(--so-button) 13.00%,transparent);border:1px solid color-mix(in srgb,var(--so-text) 20.00%,transparent);color:var(--so-text);}
+:where(html[data-so-theme]) .so-wrapped-arrow{color:var(--so-text);}
+:where(html[data-so-theme]) .so-wrapped-shortcut:focus-visible,
+:where(html[data-so-theme]) #monthlyBadgeNavBt[role=button]:focus-visible{outline:2px solid var(--so-text);}
+:where(html[data-so-theme]) .so-legacy-dialog{--legacy-accent:var(--primary,var(--so-text));background:var(--so-bg);}
+:where(html[data-so-theme]) .so-legacy-dialog::backdrop{background:color-mix(in srgb,var(--so-bg) 76.00%,transparent);}
+:where(html[data-so-theme]) .so-legacy-top{background:color-mix(in srgb,var(--so-bg) 93.73%,transparent);}
+:where(html[data-so-theme]) .so-legacy-kicker{color:var(--so-text);}
+:where(html[data-so-theme]) .so-legacy-btn.primary{background:var(--so-button);border-color:color-mix(in srgb,var(--so-text) 33.33%,transparent);}
+:where(html[data-so-theme]) .so-legacy-dialog :is(button,input,select,textarea):focus-visible{outline:2px solid var(--so-text);}
+:where(html[data-so-theme]) .so-legacy-stat strong{color:var(--so-text);}
+:where(html[data-so-theme]) .so-legacy-art-fallback{background:var(--so-panel);color:var(--so-text);}
+:where(html[data-so-theme]) .so-profile-award>span{color:var(--so-text);}
+:where(html[data-so-theme]) .so-legacy-input{background:var(--so-panel);}
+:where(html[data-so-theme]) .so-editor-card input{accent-color:var(--so-text);}
+:where(html[data-so-theme]) .so-wrap-stage{--wrap-color:var(--so-text);--wrap-glow:color-mix(in srgb,var(--so-text) 60.00%,transparent);background:radial-gradient(ellipse at 80% 20%,var(--wrap-glow),transparent 62%),linear-gradient(145deg,var(--so-panel),var(--so-bg));}
+:where(html[data-so-theme]) .so-wrap-dot.selected{background:var(--so-button);}
+:where(html[data-so-theme]) .so-wrap-bar{background:linear-gradient(var(--so-button),var(--so-button));}
+/* Keep the original black overlay so custom wallpaper readability is preserved. */
+html[data-so-theme] #customBackgroundOverlay{background:#000000;}
+html[data-so-theme] .so-legacy-btn.primary{background:var(--so-button);color:#fff;}
+html[data-so-theme] .so-wrapped-shortcut{background:linear-gradient(110deg,color-mix(in srgb,var(--so-button) 22%,transparent),#ffffff06);border-color:color-mix(in srgb,var(--so-text) 30%,transparent);}
+html[data-so-theme] .so-wrapped-icon,html[data-so-theme] .so-wrapped-arrow,html[data-so-theme] .so-legacy-kicker,html[data-so-theme] .so-legacy-stat strong{color:var(--so-text);}
+
+/* Keep status text and progress fills legible, even for very dark custom accents. */
+html[data-so-theme] .mission-progress-fill,html[data-so-theme] .so-wrap-bar{background:var(--so-text);}
+html[data-so-theme] .so-wrap-dot{background:#34445a;}
+html[data-so-theme] .so-wrap-dot.selected{background:var(--so-text);}
+html[data-so-theme] .bottom-nav button:not(.active){color:#aab6c7;}

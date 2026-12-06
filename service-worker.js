@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v2.9-wrapped-legacy-profile-2";
+const CACHE_NAME = "standout-v3.1-trophy-dynamic-themes";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -46,6 +46,8 @@ const APP_SHELL = [
   // CSS
   "/CSS/index-embedded.css",
   "/CSS/legacy-profile.css",
+  "/CSS/personalization.css",
+  "/CSS/adaptive-overrides.css",
   "/CSS/documentation-embedded.css",
   "/CSS/standout-guide-embedded.css",
   "/CSS/base.css",
@@ -99,6 +101,9 @@ const APP_SHELL = [
   "/JS/features/missions/history.js",
   "/JS/features/legacy/model.js",
   "/JS/features/legacy/ui.js",
+  "/JS/features/personalization/model.js",
+  "/JS/features/personalization/theme.js",
+  "/JS/features/personalization/trophy.js",
   "/JS/features/missions/completion.js",
   "/JS/features/missions/progression.js",
   "/JS/features/missions/scheduler.js",
