@@ -1,3 +1,5 @@
+import {availableTitles,migrateProfileTitle} from '../treasures/model.js';
+import {openTreasures,decorateFrame,decorateBanner} from '../treasures/ui.js';
 import {readFocus,stats as focusStats,duration as focusDuration,dayKey as focusDayKey} from '../focus/model.js';
 import {PROFILE_KEY,THEMES,TITLES,MONTHS,record,list,num,dateKey,wrapped,years,ownedCatalogue,normalizeProfile,profileStats} from './model.js';
 
@@ -20,14 +22,18 @@ let dialog,content,heading,mode='profile',year=null,slide=0,editing=false,return
 function open(next){if(!dialog)return;mode=next;editing=false;slide=0;year=null;if(!dialog.open){returnFocus=document.activeElement;dialog.showModal();}render();dialog.scrollTop=0;}
 function render(){const data=snapshot();heading.textContent=mode==='profile'?'Legacy Profile':'StandOut Wrapped';content.replaceChildren();if(mode==='profile')renderProfile(data);else renderWrapped(data);}
 function renderProfile(data){
- const owned=ownedCatalogue(data.cards,data.catalogue),ids=owned.map(c=>c.id),p=normalizeProfile(read(PROFILE_KEY,{}),ids,read('pinnedCards',[])),stats=profileStats(data),byId=new Map(owned.map(c=>[c.id,c]));
+ const raw=read(PROFILE_KEY,{}),migrated=migrateProfileTitle(raw);if(migrated!==raw){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(migrated));}catch{}}
+ const owned=ownedCatalogue(data.cards,data.catalogue),ids=owned.map(c=>c.id),p=normalizeProfile(migrated,ids,read('pinnedCards',[])),stats=profileStats(data),byId=new Map(owned.map(c=>[c.id,c]));
  if(editing){renderEditor(p,owned,stats);return;}
  const banner=el('div',`so-profile-hero so-banner-${p.banner}`);
+ decorateBanner(banner);
  const identity=el('div','so-profile-identity');
  const avatar=add(el('div',`so-profile-avatar so-frame-${p.frame}`),image(byId.get(p.avatar)?.image||'icon.jpeg','Profile avatar'));
+ decorateFrame(avatar);
  add(identity,avatar,add(el('div','so-profile-name'),el('span','so-legacy-kicker','STANDOUT / LEGACY'),el('h2','',p.name),el('p','so-profile-title',p.title)));
  add(banner,el('div','so-profile-orb'),identity,el('p','so-profile-bio',p.bio||'Every journey leaves a legacy.'),el('span','so-profile-since',stats.firstYear?`Records since ${stats.firstYear}`:'Your journey starts here'));
  add(content,banner,add(el('div','so-legacy-row'),button('Edit profile',()=>{editing=true;render();},'so-legacy-btn primary'),button('View Wrapped ↗',()=>open('wrapped'))));
+ content.append(add(el('div','so-legacy-row'),button('♛  Titles',()=>openTreasures('title',()=>render())),button('Profile Frames',()=>openTreasures('frame',()=>render())),button('Banners',()=>openTreasures('banner',()=>render()))));
  content.append(button('✦  Open Trophy Room',()=>import('../personalization/trophy.js').then(m=>m.openTrophyRoom()).catch(()=>window.customAlert?.('Could not open Trophy Room.')),'so-legacy-btn so-full-width so-trophy-entry'));
  add(content,add(el('div','so-legacy-stats'),stat('Improvement Points',fmt(data.balance)),stat('Cards owned',fmt(stats.cards)),stat('Achievements',fmt(stats.achievements.length)),stat('Badges',fmt(stats.badges.length)),stat('Goals achieved',fmt(stats.goals)),stat('Masteries',fmt(stats.masteries))));
  const gallery=el('div','so-profile-cards');
@@ -42,7 +48,7 @@ function field(label,input){return add(el('label','so-legacy-field'),el('span','
 function renderEditor(p,owned,stats){
  const form=el('form','so-legacy-editor');const name=el('input','so-legacy-input');name.maxLength=36;name.value=p.name;name.required=true;
  const bio=el('textarea','so-legacy-input');bio.maxLength=180;bio.rows=3;bio.value=p.bio;
- const titles=[...new Set([...TITLES,...stats.achievements.map(a=>String(a.title||'').slice(0,64)).filter(Boolean),p.title])];
+ const titles=[...new Set([...TITLES,...availableTitles(),...stats.achievements.map(a=>String(a.title||'').slice(0,64)).filter(Boolean),p.title])];
  const title=select(titles.map(t=>[t,t]),p.title,'Profile title');
  const banner=select(THEMES.map(t=>[t,themeName(t)]),p.banner,'Banner theme');const frame=select(THEMES.map(t=>[t,themeName(t)]),p.frame,'Avatar frame');
  const avatar=select([['','StandOut logo'],...owned.map(c=>[c.id,String(c.title||c.id)])],p.avatar,'Avatar artwork');

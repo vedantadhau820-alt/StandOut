@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v2.9";
+const CACHE_NAME = "standout-v2.8.2-treasures.6";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -122,6 +122,11 @@ const APP_SHELL = [
   "/JS/features/worlds/model.js",
   "/JS/features/worlds/sleep.js",
   "/JS/features/worlds/ui.js",
+  "/JS/features/treasures/model.js",
+  "/JS/features/treasures/shapes.js",
+  "/JS/features/treasures/ui.js",
+  "/JS/features/treasures/accessories.js",
+  "/CSS/treasures.css",
   "/JS/features/app-shell.js",
   "/JS/features/startup.js",
   "/JS/features/legacy-compatibility.js",
