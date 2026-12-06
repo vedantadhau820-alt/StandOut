@@ -2247,3 +2247,19 @@ html.ocp-open, html.ocp-open body { overflow: hidden; }
 #ownedCardPreview .ocp-hint {
     font-size: 9px;
 }
+
+/* My Cards — Cinematic frosted background */
+
+#ownedCardPreview::backdrop {
+    background: rgba(0, 0, 0, 0.50);
+
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+
+    animation: ocp-backdrop-in 340ms ease-out both;
+}
+
+/* Remove the card preview close icon */
+#ownedCardPreview .ocp-close {
+    display: none !important;
+}
