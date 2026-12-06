@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v2.8.2-preview-card-fixed2";
+const CACHE_NAME = "standout-v2.8.2-kitsune.3";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -68,6 +68,7 @@ const APP_SHELL = [
   "/CSS/season.css",
   "/CSS/mastery.css",
   "/CSS/skill-tree.css",
+  "/CSS/kitsune.css",
   "/CSS/drop-info.css",
 
   // JS
@@ -115,6 +116,7 @@ const APP_SHELL = [
   "/JS/features/countdowns/countdowns.js",
   "/JS/features/skills.js",
   "/JS/features/skill-tree.js",
+  "/JS/features/kitsune.js",
   "/JS/features/app-shell.js",
   "/JS/features/startup.js",
   "/JS/features/legacy-compatibility.js",
