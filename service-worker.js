@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v2.8.2-skill-tree.5";
+const CACHE_NAME = "standout-v2.8.2-preview-card";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.

@@ -452,6 +452,95 @@ function getSafeCardImageSource(value) {
     return "";
 }
 
+/* Owned-card inspection: independent of purchase, pin and activation actions. */
+function openOwnedCardPreview(card, trigger) {
+    if (document.getElementById("ownedCardPreview")) return;
+    const dialog = document.createElement("dialog");
+    dialog.id = "ownedCardPreview";
+    dialog.setAttribute("aria-labelledby", "ownedCardPreviewTitle");
+    const content = document.createElement("div");
+    content.className = "ocp-content";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "ocp-close";
+    close.setAttribute("aria-label", "Close card preview");
+    close.textContent = "×";
+    close.addEventListener("click", () => dialog.close());
+    const frame = document.createElement("div");
+    frame.className = "ocp-frame";
+    const image = document.createElement("img");
+    image.alt = String(card.title || "Card artwork");
+    const src = getSafeCardImageSource(card.image);
+    const fallback = document.createElement("span");
+    fallback.className = "ocp-fallback";
+    fallback.textContent = "Artwork unavailable";
+    fallback.hidden = Boolean(src);
+    image.hidden = !src;
+    image.addEventListener("error", () => { image.hidden = true; fallback.hidden = false; });
+    if (src) image.src = src;
+    frame.append(image, fallback);
+    const grade = String(card.grade || "").toUpperCase();
+    if (grade === "W") {
+        const badge = document.createElement("span");
+        badge.className = "ocp-badge ocp-grade";
+        badge.textContent = "W";
+        frame.append(badge);
+    }
+    if (card.limited === true) {
+        const badge = document.createElement("span");
+        badge.className = "ocp-badge ocp-limited";
+        badge.textContent = "LIMITED";
+        frame.append(badge);
+    }
+    const title = document.createElement("h2");
+    title.id = "ownedCardPreviewTitle";
+    title.textContent = String(card.title || "Untitled card");
+    const meta = document.createElement("p");
+    meta.className = "ocp-meta";
+    meta.textContent = [grade && `Grade ${grade}`, card.seasonReward && "Season reward"].filter(Boolean).join(" · ");
+    const quote = document.createElement("p");
+    quote.className = "ocp-quote";
+    quote.textContent = String(card.quote || card.description || "");
+    const hint = document.createElement("button");
+    hint.type = "button";
+    hint.className = "ocp-hint";
+    hint.textContent = "Tap outside to close";
+    hint.addEventListener("click", () => dialog.close());
+    content.append(frame, title, meta, quote, hint);
+    dialog.append(close, content);
+    dialog.addEventListener("click", event => { if (event.target === dialog || event.target === content) dialog.close(); });
+    dialog.addEventListener("close", () => {
+        dialog.remove();
+        document.documentElement.classList.remove("ocp-open");
+        if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    }, { once: true });
+    document.body.append(dialog);
+    try {
+        dialog.showModal();
+        document.documentElement.classList.add("ocp-open");
+        close.focus({ preventScroll: true });
+    } catch (error) {
+        dialog.remove();
+        console.warn("Unable to open card preview", error);
+    }
+}
+
+function bindOwnedCardPreview(element, image, card) {
+    element.classList.add("ocp-previewable");
+    image.tabIndex = 0;
+    image.setAttribute("role", "button");
+    image.setAttribute("aria-label", `Preview ${card.title || "card"}`);
+    element.addEventListener("click", event => {
+        if (event.target.closest("button, a, input, select, textarea, [contenteditable]")) return;
+        openOwnedCardPreview(card, image);
+    });
+    image.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        openOwnedCardPreview(card, image);
+    });
+}
+
 function createCardElement(card, { owned = false, canBuy = false, mintDate = "" } = {}) {
     const gradeValues = new Set(["E", "D", "C", "B", "A", "S", "SS", "X", "W"]);
     const grade = String(card.grade || "A").toUpperCase();
@@ -564,6 +653,7 @@ function createCardElement(card, { owned = false, canBuy = false, mintDate = "" 
     }
 
     cardElement.appendChild(body);
+    if (owned) bindOwnedCardPreview(cardElement, image, card);
 
     return cardElement;
 }
@@ -1033,6 +1123,7 @@ function renderMyCards() {
 
             art.append(body);
             div.append(art);
+            bindOwnedCardPreview(div, image, card);
 
             seasonContainer.appendChild(
                 div
