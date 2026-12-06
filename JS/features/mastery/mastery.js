@@ -84,7 +84,7 @@ function createMastery(
        MAXIMUM 2 MASTERIES
     ============================================= */
 
-    if (masteries.length >= 2) {
+    if (masteries.filter(item => !item.completed).length >= 2) {
 
     openMasteryLimitModal();
 
@@ -303,6 +303,9 @@ function uncompleteMasteryMilestone(
     }
 
 
+    if (mastery.completed && masteries.filter(item => !item.completed).length >= 2) {
+        openMasteryLimitModal(); return;
+    }
     milestone.completed =
         false;
 
@@ -355,13 +358,11 @@ function checkMasteryCompletion(
 
 
     if (allCompleted) {
-
-        mastery.completed =
-            true;
-
-        mastery.completedAt =
-            new Date().toISOString();
-
+        mastery.completed = true;
+        mastery.completedAt ||= new Date().toISOString();
+    } else {
+        mastery.completed = false;
+        mastery.completedAt = null;
     }
 
 }
@@ -520,6 +521,10 @@ function createMasteryNode(tag, className = "", text = null) {
     return node;
 }
 
+// Expansion is presentation state only; keep it across redraws, never alter saved masteries.
+const expandedMasteryCards = new Set();
+let masteryPortfolioExpanded = false;
+
 function renderMasteries() {
     const container = document.getElementById("mastery-list");
     if (!container) {
@@ -541,7 +546,20 @@ function renderMasteries() {
         return;
     }
     const fragment = document.createDocumentFragment();
-    masteries.forEach(mastery => fragment.append(createMasteryCardElement(mastery)));
+    const active = masteries.filter(m => !m.completed);
+    const completed = masteries.filter(m => m.completed);
+    active.forEach(m => fragment.append(createMasteryCardElement(m)));
+    if (!active.length) {
+        const start = createMasteryNode("button", "mastery-empty-add-btn", "CREATE MASTERY");
+        start.type = "button"; start.addEventListener("click", openMasteryModal); fragment.append(start);
+    }
+    if (completed.length) {
+        const portfolio = createMasteryNode("details", "so-focus-portfolio");
+        portfolio.open = masteryPortfolioExpanded;
+        portfolio.addEventListener("toggle", () => { if (portfolio.isConnected) masteryPortfolioExpanded = portfolio.open; });
+        portfolio.append(createMasteryNode("summary", "", `Mastery Portfolio · ${completed.length} completed`));
+        completed.forEach(m => portfolio.append(createMasteryCardElement(m))); fragment.append(portfolio);
+    }
     container.replaceChildren(fragment);
 }
 
@@ -566,11 +584,30 @@ function createMasteryCardElement(mastery) {
     add.type = "button";
     add.setAttribute("aria-label", "Create another Mastery");
     add.addEventListener("click", openMasteryModal);
-    actions.append(edit, add);
+    const toggle = createMasteryNode("button", "mastery-action-btn mastery-expand-btn");
+    toggle.type = "button";
+    const expansionKey = String(mastery.id);
+    const details = createMasteryNode("div", "mastery-expand-content");
+    details.id = `mastery-details-${expansionKey}`;
+    toggle.setAttribute("aria-controls", details.id);
+    const chevron = createMasteryNode("span", "mastery-expand-chevron", "⌄");
+    chevron.setAttribute("aria-hidden", "true");
+    toggle.append(chevron);
+    function applyExpansion(open) {
+        details.hidden = !open;
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", `${open ? "Collapse" : "Expand"} ${mastery.title || "mastery"}`);
+    }
+    toggle.addEventListener("click", () => {
+        const open = details.hidden;
+        if (open) expandedMasteryCards.add(expansionKey);
+        else expandedMasteryCards.delete(expansionKey);
+        applyExpansion(open);
+    });
+    actions.append(edit, add, toggle);
     header.append(headingGroup, createMasteryNode("span", "mastery-stage", getMasteryStage(mastery)), actions);
     article.append(header);
 
-    if (mastery.description) article.append(createMasteryNode("p", "mastery-description", mastery.description));
     const progressRow = createMasteryNode("div", "mastery-progress-row");
     progressRow.append(
         createMasteryNode("strong", "", `${progress}%`),
@@ -586,7 +623,10 @@ function createMasteryCardElement(mastery) {
     (Array.isArray(mastery.milestones) ? mastery.milestones : []).forEach(item => {
         milestoneList.append(createMasteryMilestoneElement(mastery, item));
     });
-    article.append(milestoneList);
+    if (mastery.description) details.append(createMasteryNode("p", "mastery-description", mastery.description));
+    details.append(milestoneList);
+    article.append(details);
+    applyExpansion(expandedMasteryCards.has(expansionKey));
     return article;
 }
 
@@ -615,6 +655,8 @@ function createMasteryMilestoneElement(mastery, milestone) {
         if (milestone.evidence) evidence.append(createMasteryNode("p", "mastery-evidence-preview", milestone.evidence));
         wrapper.append(evidence);
     }
+    const controls = window.StandOutFocus?.milestoneControls(mastery, milestone);
+    if (controls) wrapper.append(controls);
     return wrapper;
 }
 
@@ -1287,6 +1329,10 @@ function saveMasteryEdits() {
     }
 
 
+    if (mastery.completed && updatedMilestones.some(m => !m.completed) && masteries.filter(item => !item.completed).length >= 2) {
+        if (error) error.textContent = "Complete an active Mastery before reopening this one.";
+        return;
+    }
     mastery.title =
         title;
 

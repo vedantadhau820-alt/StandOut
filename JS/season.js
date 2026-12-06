@@ -750,9 +750,10 @@ import { initializeMonthlyResolution } from "./features/monthly-resolution/month
             }
 
 
-            button.textContent =
-                "CLAIMED";
-
+            // The direct milestone button retains its icon and level label.
+            if (!button.hasAttribute("data-season-preview-level")) {
+                button.textContent = "CLAIMED";
+            }
             button.disabled = true;
 
 

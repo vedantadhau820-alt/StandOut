@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v3.4.2-notification-minimal";
+const CACHE_NAME = "standout-v3.5.6-classic-cards-direct-rewards";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -49,6 +49,7 @@ const APP_SHELL = [
   "/CSS/personalization.css",
   "/CSS/adaptive-overrides.css",
   "/CSS/notifications.css",
+  "/CSS/premium-ui.css",
   "/CSS/documentation-embedded.css",
   "/CSS/standout-guide-embedded.css",
   "/CSS/base.css",
@@ -57,6 +58,7 @@ const APP_SHELL = [
   "/CSS/features.css",
   "/CSS/effects.css",
   "/CSS/timer.css",
+  "/CSS/focus.css",
   "/CSS/account.css",
   "/CSS/badges.css",
   "/CSS/momentum.css",
@@ -117,6 +119,8 @@ const APP_SHELL = [
   "/JS/features/app-part3-compatibility.js",
   "/JS/features/navigation.js",
   "/JS/features/timer.js",
+  "/JS/features/focus/model.js",
+  "/JS/features/focus/ui.js",
   "/JS/features/modals.js",
   "/JS/features/music.js",
   "/JS/features/monthly-report.js",

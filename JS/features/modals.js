@@ -48,6 +48,7 @@ function createModalButton(text, action, options = {}) {
 }
 
 function openModal(type, skillDiv = null) {
+    window.StandOutFocus?.clearPending();
     const modal = document.getElementById("modal");
     const content = document.getElementById("modal-content");
     if (!modal || !content) return;
@@ -212,6 +213,7 @@ initializeModalActions();
 
 // ---- FIXED: closeModal OUTSIDE openModal ----
 function closeModal() {
+    window.StandOutFocus?.clearPending();
     document.getElementById("modal").classList.remove("active");
 
     // 🔥 RESET ALL MODAL INPUTS

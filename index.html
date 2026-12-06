@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="CSS/components.css">
     <link rel="stylesheet" href="CSS/account.css">
     <link rel="stylesheet" href="CSS/timer.css">
+    <link rel="stylesheet" href="CSS/focus.css">
     <link rel="stylesheet" href="CSS/features.css">
     <link rel="stylesheet" href="CSS/effects.css">
     <link rel="stylesheet" href="CSS/momentum.css">
@@ -37,6 +38,7 @@
     <link rel="stylesheet" href="CSS/personalization.css">
     <link rel="stylesheet" href="CSS/adaptive-overrides.css">
     <link rel="stylesheet" href="CSS/notifications.css">
+    <link rel="stylesheet" href="CSS/premium-ui.css">
 
 </head>
 
@@ -319,7 +321,7 @@
 
         <!-- ONLY THIS IS DYNAMIC -->
 
-        <div id="mastery-list"></div>
+        <div id="mastery-unused-list"></div>
 
 
     </section>
@@ -347,7 +349,7 @@
 
             <p>
                 You can focus on a maximum of
-                <strong>2 Masteries</strong> at a time.
+                <strong>2 active Masteries</strong> at a time.
             </p>
 
 
@@ -911,7 +913,7 @@
 
                 <div>
                     <span class="season-eyebrow">
-                        SEASON 04
+                        SEASON 03
                     </span>
 
                     <h3 data-season-name>
@@ -955,125 +957,25 @@
      SEASON REWARDS
 ===================================================== -->
 
-            <div class="season-rewards">
-
-                <div class="season-rewards-title">
-                    SEASON REWARDS
-                </div>
-
-
-                <!-- LEVEL 5 — 100 IP -->
-
-                <div class="season-reward locked" data-season-reward-level="5">
-
-                    <div class="season-reward-info">
-
-                        <span class="season-reward-level">
-                            LEVEL 5
-                        </span>
-
-                        <strong>
-                            +150 Improvement Points
-                        </strong>
-
-                    </div>
-
-                    <button type="button" class="season-claim-btn" data-season-claim="5">
-                        CLAIM
-                    </button>
-
-                    <span class="season-reward-lock">
-                        🔒
-                    </span>
-
-                </div>
-
-
-                <!-- LEVEL 10 — 200 IP -->
-
-                <div class="season-reward locked" data-season-reward-level="10">
-
-                    <div class="season-reward-info">
-
-                        <span class="season-reward-level">
-                            LEVEL 10
-                        </span>
-
-                        <strong>
-                            +250 Improvement Points
-                        </strong>
-
-                    </div>
-
-                    <button type="button" class="season-claim-btn" data-season-claim="10">
-                        CLAIM
-                    </button>
-
-                    <span class="season-reward-lock">
-                        🔒
-                    </span>
-
-                </div>
-
-
-                <!-- LEVEL 15 — THE ASCENSION -->
-
-                <div class="season-reward locked" data-season-reward-level="15">
-
-                    <div class="season-reward-info">
-
-                        <span class="season-reward-level">
-                            LEVEL 15
-                        </span>
-
-                        <strong>
-                            🎴 LEVEL 15 CARD
-                        </strong>
-
-                    </div>
-
-                    <button type="button" class="season-claim-btn" data-season-claim="15">
-                        CLAIM
-                    </button>
-
-                    <span class="season-reward-lock">
-                        🔒
-                    </span>
-
-                </div>
-
-
-                <!-- LEVEL 20 — BEYOND LIMITS -->
-
-                <div class="season-reward locked" data-season-reward-level="20">
-
-                    <div class="season-reward-info">
-
-                        <span class="season-reward-level">
-                            LEVEL 20
-                        </span>
-
-                        <strong>
-                            🎴 LEVEL 20 CARD
-                        </strong>
-
-                    </div>
-
-                    <button type="button" class="season-claim-btn" data-season-claim="20">
-                        CLAIM
-                    </button>
-
-                    <span class="season-reward-lock">
-                        🔒
-                    </span>
-
-                </div>
-
+            <div class="season-reward-track" role="group" aria-label="Season rewards">
+                <button type="button" class="season-milestone locked" data-season-preview-level="5" data-season-claim="5" disabled aria-label="Level 5: locked">
+                    <i class="fas fa-lock" aria-hidden="true"></i><span>Lv. 5</span>
+                </button>
+                <button type="button" class="season-milestone locked" data-season-preview-level="10" data-season-claim="10" disabled aria-label="Level 10: locked">
+                    <i class="fas fa-lock" aria-hidden="true"></i><span>Lv. 10</span>
+                </button>
+                <button type="button" class="season-milestone locked" data-season-preview-level="15" data-season-claim="15" disabled aria-label="Level 15: locked">
+                    <i class="fas fa-lock" aria-hidden="true"></i><span>Lv. 15</span>
+                </button>
+                <button type="button" class="season-milestone locked" data-season-preview-level="20" data-season-claim="20" disabled aria-label="Level 20: locked">
+                    <i class="fas fa-lock" aria-hidden="true"></i><span>Lv. 20</span>
+                </button>
             </div>
         </div>
-        <h2>Time</h2>
+        <h2>Countdowns</h2>
         <p>Countdowns: <span id="countdownCounter">0</span></p>
         <div id="countdown-list"></div>
+        <div id="soTimeIntelligence"></div>
     </section>
 
 
@@ -2277,15 +2179,17 @@
     <!-- ===============================
      FULL SCREEN TIMER MODE
 ================================ -->
-    <div id="timerScreen">
+    <div id="timerScreen" hidden>
 
         <!-- Top-right vertical buttons -->
         <div class="top-right-btns">
             <i id="timerMusicBtn" class="fas fa-music timer-control-icon"></i>
             <i id="timerSettingsBtn" class="fas fa-gear timer-control-icon"></i>
-            <i id="timerCloseBtn" class="fas fa-times timer-control-icon"></i>
+            <i id="timerCloseBtn" class="fas fa-compress timer-control-icon" role="button" aria-label="Minimize timer"></i>
         </div>
 
+        <div class="so-focus-stage">
+        <div class="so-focus-heading"><span>FOCUS MODE</span><h2 id="focusSessionTitle">Ready to focus</h2><p id="focusSessionStatus">Choose a timer</p></div>
         <!-- Timer -->
         <div id="flipTimer">
             <div id="h" class="static-digit">00</div>
@@ -2294,7 +2198,11 @@
             <span class="colon">:</span>
             <div id="s" class="static-digit">00</div>
         </div>
+        <div class="so-focus-timer-actions"><button id="focusPauseBtn" type="button" class="so-focus-btn so-focus-primary">Start</button><button id="focusFinishBtn" type="button" class="so-focus-btn" hidden>Finish &amp; save</button><button id="focusDiscardBtn" type="button" class="so-focus-btn" hidden>Discard</button></div>
+        </div>
     </div>
+    <div id="focusMiniTimer" hidden><button id="focusMiniOpen" type="button"><span id="focusMiniLabel">Focus</span><strong id="focusMiniTime">00:00:00</strong></button><button id="focusMiniPause" type="button">Pause</button></div>
+    <dialog id="soFocusSummary" class="so-focus-dialog"></dialog>
 
     <!-- Music Selector Modal -->
     <div id="musicModal" class="modal timer-modal">
@@ -2333,16 +2241,18 @@
     <!-- Timer Setting Modal -->
     <div id="timerSettingModal" class="modal timer-modal">
         <div class="modal-content">
-            <h3>Set Timer</h3>
-            <label>Hours</label>
-            <input type="number" id="setH" min="0" max="23" value="0">
-            <label>Minutes</label>
-            <input type="number" id="setM" min="0" max="59" value="25">
-            <label>Seconds</label>
-            <input type="number" id="setS" min="0" max="59" value="0">
-
-            <button data-action="click" data-action-name="applyTimerSettings">Apply</button>
-            <button data-action="click" data-action-name="closeTimerSettingModal">Close</button>
+            <h3>Set Focus Timer</h3>
+            <label for="focusTimerMode">Mode</label><select id="focusTimerMode"><option value="countdown">Countdown</option><option value="stopwatch">Stopwatch</option><option value="pomodoro">Pomodoro</option></select>
+            <div id="focusDurationFields" class="so-focus-duration-grid">
+                <label for="setH">Hours<input type="number" id="setH" min="0" max="23" value="0"></label>
+                <label for="setM">Minutes<input type="number" id="setM" min="0" max="59" value="25"></label>
+                <label for="setS">Seconds<input type="number" id="setS" min="0" max="59" value="0"></label>
+            </div>
+            <div id="focusBreakField" hidden><label for="focusBreakMinutes">Break minutes</label><input type="number" id="focusBreakMinutes" min="1" max="60" value="5"></div>
+            <div class="so-focus-settings-actions">
+                <button data-action="click" data-action-name="closeTimerSettingModal">Close</button>
+                <button data-action="click" data-action-name="applyTimerSettings">Apply</button>
+            </div>
         </div>
     </div>
 
@@ -2547,6 +2457,7 @@
     <script type="module" src="JS/core/event-delegation.js"></script>
     <script type="module" src="JS/features/legacy/ui.js"></script>
     <script type="module" src="JS/features/personalization/theme.js"></script>
+    <script type="module" src="JS/features/focus/ui.js"></script>
 </body>
 
 </html>

@@ -76,6 +76,7 @@ function addCountdown() {
 function removeCountdown(index) {
     const items = getCountdowns();
     if (!Number.isInteger(index) || index < 0 || index >= items.length) return;
+    window.StandOutFocus?.archiveCountdown(items[index]);
     items.splice(index, 1);
     saveCountdowns();
     renderCountdowns();
@@ -92,6 +93,7 @@ function renderCountdowns() {
     if (items.length === 0) {
         list.textContent = "No countdowns added";
         updateTimers();
+        window.StandOutFocus?.renderTime();
         return;
     }
 
@@ -126,6 +128,7 @@ function renderCountdowns() {
     });
 
     updateTimers();
+    window.StandOutFocus?.renderTime();
 }
 
 function updateTimers() {

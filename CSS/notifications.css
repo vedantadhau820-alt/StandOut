@@ -156,14 +156,6 @@
     #notificationDrawer { padding: 8px 10px 4px; gap: 6px; }
     #notificationDrawer .notification-header { padding-bottom: 5px; }
     #notificationDrawer .notification-views button { font-size: 11px; }
-    /* Fix the narrow header overlap while the notification page is open. */
-    body:has(#notificationDrawer.notification-open) .top-navbar { padding-inline: 9px; gap: 4px; }
-    body:has(#notificationDrawer.notification-open) .top-navbar .nav-left { flex: 1 1 auto; font-size: clamp(13px, 4vw, 18px); overflow: hidden; text-overflow: ellipsis; display: block; }
-    body:has(#notificationDrawer.notification-open) .top-navbar .nav-right { gap: 0; }
-    body:has(#notificationDrawer.notification-open) .top-navbar .top-nav-action { display: grid; place-items: center; width: clamp(30px, 9vw, 43px); height: 40px; margin-right: 0; }
-    body:has(#notificationDrawer.notification-open) .top-navbar .top-nav-action-icon { font-size: 19px; }
-    body:has(#notificationDrawer.notification-open) .top-navbar .nav-img { width: 34px; height: 34px; flex-basis: 34px; margin-left: 3px; }
-    body:has(#notificationDrawer.notification-open) .top-navbar .top-nav-notification-badge { right: 0; top: 0; }
 }
 @media (max-width: 340px) {
     #notificationDrawer .notification-card-meta { grid-column: 1 / -1; }

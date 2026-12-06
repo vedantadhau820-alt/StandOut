@@ -200,6 +200,7 @@ function addMission() {
         .appendChild(li);
 
     saveData();
+    window.StandOutFocus?.missionCreated(li);
 
     closeModal();
 }

@@ -44,6 +44,27 @@ export function renderSeasonUI({
 
     countdownUpdater(season, documentRef);
 
+    // Direct claim buttons mirror actual saved reward state.
+    documentRef.querySelectorAll("[data-season-preview-level]").forEach(element => {
+        const level = Number(element.dataset.seasonPreviewLevel);
+        const reward = state.rewards[level];
+        const unlocked = !!reward?.unlocked;
+        const claimed = !!reward?.claimed;
+        element.classList.toggle("locked", !unlocked);
+        element.classList.toggle("unlocked", unlocked);
+        element.classList.toggle("claimed", claimed);
+        const icon = element.querySelector("i");
+        if (icon) icon.className = `fas ${claimed ? "fa-check" : unlocked ? "fa-gift" : "fa-lock"}`;
+        element.disabled = !unlocked || claimed;
+        const configuredReward = season.rewards?.[level];
+        const rewardTitle = configuredReward?.type === "improvement-points"
+            ? `+${configuredReward.amount} Improvement Points`
+            : configuredReward?.title;
+        const label = `Level ${level}${rewardTitle ? ` — ${rewardTitle}` : ""}: ${claimed ? "claimed" : unlocked ? "tap to claim" : "locked"}`;
+        element.setAttribute("aria-label", label);
+        element.title = label;
+    });
+
     documentRef.querySelectorAll("[data-season-reward-level]").forEach(element => {
         const level = Number(element.dataset.seasonRewardLevel);
         const rewardState = state.rewards[level];

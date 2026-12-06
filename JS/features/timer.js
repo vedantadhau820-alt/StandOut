@@ -1,117 +1,32 @@
-/**
- * Full-screen focus timer feature.
- * Preserves the existing timer markup and classic global entry points.
- */
-
-function setDisplay(id, value) {
-    const element = document.getElementById(id);
-    if (element) element.textContent = String(value).padStart(2, "0");
+import {FOCUS_KEY,MODES,readFocus,writeJSON,makeSession,elapsed,pause,resume,finish,tick,duration} from './focus/model.js';
+const $=id=>document.getElementById(id);
+let state=readFocus(), pendingLink={}, interval=null,initialized=false;
+function setDisplay(id,value){if($(id))$(id).textContent=String(value).padStart(2,'0');}
+function stopStaticTimer(){if(interval)clearInterval(interval);interval=null;window.timerInterval=null;}
+function resetTimerDisplay(){['h','m','s'].forEach(k=>setDisplay(k,0));}
+function announce(){window.dispatchEvent(new CustomEvent('standout:focus-change'));}
+function sync(){state=readFocus();return state;}
+function commit(next){if(!writeJSON(FOCUS_KEY,next)){window.customAlert?.('Could not save focus session. Check available storage.');return false;}state=next;draw();announce();return true;}
+function draw(){const a=state.active,ms=a?elapsed(a):0;const seconds=a?Math.max(0,a.mode==='stopwatch'?Math.floor(ms/1000):Math.ceil((a.durationMs-ms)/1000)):0;setDisplay('h',Math.floor(seconds/3600));setDisplay('m',Math.floor(seconds%3600/60));setDisplay('s',seconds%60);
+ if($('focusSessionTitle'))$('focusSessionTitle').textContent=a?(a.phase==='break'?'Optional break':a.title):pendingLink.title||'Ready to focus';
+ if($('focusSessionStatus'))$('focusSessionStatus').textContent=a?`${a.mode==='pomodoro'?'Pomodoro':a.mode==='stopwatch'?'Stopwatch':'Countdown'} · ${a.status==='paused'?(a.phase==='break'&&a.elapsedMs===0?'Ready':'Paused'):'Running'}`:'Choose a timer or start a stopwatch';
+ if($('focusPauseBtn')){$('focusPauseBtn').textContent=a?(a.status==='paused'?'Resume':'Pause'):'Start';}
+ if($('focusFinishBtn')){$('focusFinishBtn').hidden=!a;$('focusFinishBtn').textContent=a?.phase==='break'?'End break':'Finish & save';}
+ if($('focusDiscardBtn'))$('focusDiscardBtn').hidden=!a;
+ const mini=$('focusMiniTimer');if(mini){mini.hidden=!a||$('timerScreen')?.style.display==='block';if(a){$('focusMiniLabel').textContent=a.phase==='break'?'Break':a.title;$('focusMiniTime').textContent=[Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');$('focusMiniPause').textContent=a.status==='paused'?'Resume':'Pause';}}
 }
-
-function stopStaticTimer() {
-    if (window.timerInterval) {
-        clearInterval(window.timerInterval);
-        window.timerInterval = null;
-    }
-}
-
-function resetTimerDisplay() {
-    setDisplay("h", 0);
-    setDisplay("m", 0);
-    setDisplay("s", 0);
-}
-
-function openFullscreen() {
-    const screen = document.getElementById("timerScreen");
-    const topNav = document.querySelector(".top-navbar");
-    const bottomNav = document.querySelector(".bottom-nav");
-    if (screen) screen.style.display = "block";
-    if (topNav) topNav.style.display = "none";
-    if (bottomNav) bottomNav.style.display = "none";
-}
-
-function closeFullscreen() {
-    const screen = document.getElementById("timerScreen");
-    const topNav = document.querySelector(".top-navbar");
-    const bottomNav = document.querySelector(".bottom-nav");
-    if (screen) screen.style.display = "none";
-    if (topNav) topNav.style.display = "flex";
-    if (bottomNav) bottomNav.style.display = "flex";
-
-    stopStaticTimer();
-    resetTimerDisplay();
-    window.stopAllAppAudio?.();
-    window.music?.pause?.();
-    if (window.music) window.music.currentTime = 0;
-}
-
-function openSettings() {
-    document.getElementById("timerSettingModal")?.classList.add("active");
-}
-
-function closeTimerSettingModal() {
-    document.getElementById("timerSettingModal")?.classList.remove("active");
-}
-
-function startStaticTimer(hours, minutes, seconds) {
-    const values = [hours, minutes, seconds].map(Number);
-    const [h, m, s] = values;
-    if (!values.every(Number.isInteger) || h < 0 || h > 23 || m < 0 || m > 59 || s < 0 || s > 59) {
-        window.customAlert?.("Enter valid timer values.");
-        return false;
-    }
-
-    let total = h * 3600 + m * 60 + s;
-    if (total <= 0) {
-        window.customAlert?.("Set a timer greater than zero.");
-        return false;
-    }
-
-    stopStaticTimer();
-    setDisplay("h", h);
-    setDisplay("m", m);
-    setDisplay("s", s);
-
-    window.timerInterval = setInterval(() => {
-        if (total <= 0) {
-            stopStaticTimer();
-            window.stopAllAppAudio?.();
-            window.pushNotification?.("Timer Completed", "Your focus timer has finished.");
-            window.showSmartNotification?.("Timer Completed", "Your focus timer has finished.");
-            return;
-        }
-
-        total -= 1;
-        setDisplay("h", Math.floor(total / 3600));
-        setDisplay("m", Math.floor((total % 3600) / 60));
-        setDisplay("s", total % 60);
-    }, 1000);
-
-    return true;
-}
-
-function applyTimerSettings() {
-    const h = Number.parseInt(document.getElementById("setH")?.value, 10);
-    const m = Number.parseInt(document.getElementById("setM")?.value, 10);
-    const s = Number.parseInt(document.getElementById("setS")?.value, 10);
-
-    if (startStaticTimer(h, m, s)) closeTimerSettingModal();
-}
-
-function initialize() {
-    document.getElementById("timerIcon")?.addEventListener("click", openFullscreen);
-    document.getElementById("timerCloseBtn")?.addEventListener("click", closeFullscreen);
-    document.getElementById("timerSettingsBtn")?.addEventListener("click", openSettings);
-}
-
-export const timer = Object.freeze({
-    initialize,
-    openFullscreen,
-    closeFullscreen,
-    openSettings,
-    closeTimerSettingModal,
-    applyTimerSettings,
-    startStaticTimer,
-    stopStaticTimer,
-    resetTimerDisplay
-});
+function advance(){sync();const next=tick(state);if(next!==state){const a=state.active;if(commit(next)){window.stopAllAppAudio?.();if(a.phase==='focus'){window.pushNotification?.('Timer Completed','Your focus timer has finished.',`focus:complete:${a.id}`);window.showSmartNotification?.('Timer Completed','Focus session saved.');window.dispatchEvent(new CustomEvent('standout:focus-finished',{detail:next.history.find(s=>s.id===a.id)}));}}}draw();}
+function openFullscreen(){advance();const screen=$('timerScreen'),top=document.querySelector('.top-navbar'),bottom=document.querySelector('.bottom-nav');if(screen){screen.hidden=false;screen.style.display='block';}if(top)top.style.display='none';if(bottom)bottom.style.display='none';draw();}
+function closeFullscreen(){hideSettings();pendingLink={};const screen=$('timerScreen'),top=document.querySelector('.top-navbar'),bottom=document.querySelector('.bottom-nav');if(screen){screen.style.display='none';screen.hidden=true;}if(top)top.style.display='flex';if(bottom)bottom.style.display='flex';window.stopAllAppAudio?.();window.music?.pause?.();draw();}
+function openSettings(){const a=sync().active;if(a){window.customAlert?.('Finish or discard the current session before starting another.');return;}$('timerSettingModal')?.classList.add('active');}
+function hideSettings(){$('timerSettingModal')?.classList.remove('active');}
+function closeTimerSettingModal(){hideSettings();if(!sync().active)closeFullscreen();else draw();}
+function startStaticTimer(h,m,s,options={}){advance();if(state.active){window.customAlert?.('A session is already active. Finish it first.');return false;}const vals=[h,m,s].map(Number),[hh,mm,ss]=vals;const mode=options.mode||'countdown';if(!vals.every(Number.isInteger)||hh<0||hh>23||mm<0||mm>59||ss<0||ss>59||(!hh&&!mm&&!ss&&mode!=='stopwatch')){window.customAlert?.('Set a valid timer duration.');return false;}
+ try{const a=makeSession({id:crypto.randomUUID(),mode,seconds:Math.max(1,hh*3600+mm*60+ss),breakSeconds:options.breakSeconds||300,link:options.link||pendingLink});if(!commit({...state,active:a}))return false;pendingLink={};return true;}catch{window.customAlert?.('Invalid timer settings.');return false;}}
+function applyTimerSettings(){const mode=$('focusTimerMode')?.value||'countdown';const breakSeconds=Number($('focusBreakMinutes')?.value||5)*60;if(startStaticTimer(Number($('setH')?.value),Number($('setM')?.value),Number($('setS')?.value),{mode,breakSeconds})){hideSettings();openFullscreen();}}
+function startLinked(link){advance();if(state.active){openFullscreen();window.customAlert?.('A focus session is already active. Finish it before linking another.');return;}pendingLink=link||{};openFullscreen();openSettings();}
+function togglePause(){advance();const a=state.active;if(!a){openSettings();return;}commit({...state,active:a.status==='running'?pause(a):resume(a)});}
+function finishActive(){advance();const a=state.active;if(!a)return;const next=finish(state);if(commit(next)){window.stopAllAppAudio?.();const saved=next.history.find(s=>s.id===a.id);if(saved)window.dispatchEvent(new CustomEvent('standout:focus-finished',{detail:saved}));}}
+function discard(){advance();if(state.active&&window.confirm('Discard this unsaved session?'))commit({...state,active:null});}
+function initialize(){if(initialized)return;initialized=true;$('timerIcon')?.addEventListener('click',()=>{pendingLink={};openFullscreen();});$('timerCloseBtn')?.addEventListener('click',closeFullscreen);$('timerSettingsBtn')?.addEventListener('click',openSettings);$('focusPauseBtn')?.addEventListener('click',togglePause);$('focusFinishBtn')?.addEventListener('click',finishActive);$('focusDiscardBtn')?.addEventListener('click',discard);$('focusMiniOpen')?.addEventListener('click',openFullscreen);$('focusMiniPause')?.addEventListener('click',togglePause);$('focusTimerMode')?.addEventListener('change',()=>{const mode=$('focusTimerMode').value;$('focusDurationFields').hidden=mode==='stopwatch';$('focusBreakField').hidden=mode!=='pomodoro';});window.addEventListener('focus',advance);document.addEventListener('visibilitychange',()=>{if(!document.hidden)advance();});window.addEventListener('storage',e=>{if(e.key===FOCUS_KEY||e.key===null){advance();announce();}});interval=setInterval(advance,1000);window.timerInterval=interval;advance();}
+export const timer=Object.freeze({initialize,openFullscreen,closeFullscreen,openSettings,closeTimerSettingModal,applyTimerSettings,startStaticTimer,stopStaticTimer,resetTimerDisplay,startLinked,togglePause,finishActive,discard});

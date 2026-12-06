@@ -1,0 +1,129 @@
+/* StandOut — premium interface refinement. Presentation only. */
+:root {
+    --premium-surface: var(--so-panel, #111827);
+    --premium-bg: var(--so-bg, #080d15);
+    --premium-accent: var(--so-button, #60a5fa);
+    --premium-text: var(--so-text, #f5f7fb);
+    --premium-muted: color-mix(in srgb, var(--premium-text) 65%, transparent);
+    --premium-line: color-mix(in srgb, var(--premium-text) 11%, transparent);
+    --premium-tint: color-mix(in srgb, var(--premium-accent) 11%, transparent);
+    --premium-radius: 15px;
+}
+/* One stable header in every view, including the notification center. */
+.top-navbar .nav-left { flex: 1 1 auto; min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; }
+.top-navbar .nav-right { flex: 0 0 auto; gap: 0; }
+@media (max-width: 480px) {
+    .top-navbar { padding-inline: 9px; gap: 4px; }
+    .top-navbar .nav-left { font-size: clamp(13px, 4vw, 18px); }
+    .top-navbar .top-nav-action { display: grid; place-items: center; width: clamp(30px, 9vw, 43px); height: 40px; margin-right: 0; }
+    .top-navbar .top-nav-action-icon { font-size: 19px; }
+    .top-navbar .nav-img { width: 34px; height: 34px; flex-basis: 34px; margin-left: 3px; }
+    .top-navbar .top-nav-notification-badge { right: 0; top: 0; }
+}
+/* Original mission, goal and countdown card styles are supplied by components.css,
+   features.css and effects.css. Keep the new focus action without changing old card styling. */
+:root { --premium-radius: 9px; }
+#skillset h2 { color:var(--premium-text); font-size:18px; font-weight:650; letter-spacing:-.025em; }
+#skill-list .skill, #mastery-list .mastery-card { border:0; border-radius:var(--premium-radius); background:var(--premium-surface); color:var(--premium-text); box-shadow:none; padding:9px 11px; margin:0 0 5px; }
+#skill-list .skill:hover { background:var(--premium-surface); box-shadow:none; }
+#skill-list .skill.show:hover { transform:none; }
+#mission-list .mission-text { min-width:0; overflow-wrap:anywhere; }
+#mission-list .deadline-row { max-width:100%; flex-wrap:wrap; }
+#mission-list .deadlineDisplay { white-space:normal; overflow-wrap:anywhere; }
+#mission-list .so-focus-mission-btn { order:3; }
+#mission-list .complete-btn { order:4; }
+#mission-list .overdueMark:empty { display:none; }
+/* Skills: title/level, slim track, XP and one quiet action. */
+#skill-list .skill.show { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 8px; }
+#skill-list .skill > strong { font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+#skill-list .skill-level { justify-self:end; background:none; color:var(--premium-accent); border:0; padding:0; margin:0; font-size:11px; white-space:nowrap; }
+#skill-list .progress { grid-column:1/-1; height:3px; margin:0; background:var(--premium-line); border-radius:4px; }
+#skill-list .progress-bar { height:100%; border-radius:inherit; background:var(--premium-accent); }
+#skill-list .skill > small { color:var(--premium-muted); font-size:11px; }
+#skill-list .remove-btn { justify-self:end; margin:0; width:auto; min-height:30px; padding:2px 4px; background:none; color:var(--premium-muted); border:0; font-size:11px; box-shadow:none; }
+#skill-list .remove-btn:hover { color:#fca5a5; transform:none; }
+/* Mastery: preserve its existing dropdown and all controls. */
+#mastery-list .mastery-card-header { flex-wrap:wrap; gap:4px; align-items:center; }
+#mastery-list .mastery-card-header > div:first-child { flex:1 1 88px; min-width:0; }
+#mastery-list .mastery-card-header h3 { font-size:14px; font-weight:650; color:var(--premium-text); overflow-wrap:anywhere; }
+#mastery-list .mastery-eyebrow { display:none; }
+#mastery-list .mastery-card-actions { display:flex; align-items:center; flex:0 0 auto; gap:0; }
+#mastery-list .mastery-card-actions button { width:32px; height:32px; min-width:32px; margin:0; padding:0; border:0; background:transparent; color:var(--premium-accent); border-radius:5px; font-size:17px; display:grid; place-items:center; }
+#mastery-list .mastery-expand-chevron { display:inline-block; font-size:22px; line-height:1; transform:translateY(-2px); }
+#mastery-list .mastery-expand-btn[aria-expanded="true"] .mastery-expand-chevron { transform:rotate(180deg) translateY(-2px); }
+#mastery-list .mastery-stage { background:none; color:var(--premium-muted); font-size:10px; padding:0; border:0; }
+#mastery-list .mastery-progress-row { margin-top:3px; }
+#mastery-list .mastery-progress-row strong { font-size:11px; color:var(--premium-accent); }
+#mastery-list .mastery-progress-row span { color:var(--premium-muted); font-size:10px; }
+#mastery-list .mastery-progress { margin-top:4px; height:3px; background:var(--premium-line); }
+#mastery-list .mastery-progress-fill { background:var(--premium-accent); }
+#mastery-list .mastery-expand-content[hidden] { display:none !important; }
+#mastery-list .mastery-expand-content { margin-top:8px; padding-top:6px; border-top:1px solid var(--premium-line); }
+#mastery-list .mastery-milestones { margin-top:4px; }
+#mastery-list .mastery-description { color:var(--premium-muted); }
+/* Season: compact reference-style card with direct reward buttons. */
+#seasonCard { margin:0 0 15px; padding:14px 15px 9px; background:var(--premium-bg); border:1px solid var(--premium-line); border-radius:14px; box-shadow:none; color:var(--premium-text); }
+#seasonCard .season-header { gap:8px; align-items:center; }
+#seasonCard .season-header > div { min-width:0; }
+#seasonCard .season-eyebrow { color:var(--so-button,#3b82f6); font-size:11px; font-weight:650; letter-spacing:.055em; margin:0 0 5px; }
+#seasonCard .season-header h3 { font-size:19px; font-weight:650; line-height:1.25; color:var(--premium-text); overflow-wrap:anywhere; }
+#seasonCard .season-status { background:none; border:0; color:var(--premium-accent); font-size:10px; padding:0; flex-shrink:0; }
+#seasonCard .season-countdown { margin:5px 0 0; font-size:11px; color:var(--premium-muted); }
+#seasonCard .season-level-row { margin-top:12px; align-items:center; gap:8px; }
+#seasonCard .season-level-row strong { font-size:12px; font-weight:600; color:var(--premium-text); }
+#seasonCard .season-level-row strong [data-season-level] { font-size:15px; color:var(--premium-accent); }
+#seasonCard [data-season-progress] { font-size:11px; color:var(--premium-muted); font-variant-numeric:tabular-nums; }
+#seasonCard .season-progress { height:5px; margin-top:7px; background:var(--premium-line); }
+#seasonCard .season-progress-fill { background:var(--premium-accent); }
+#seasonCard .season-reward-track { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin-top:7px; }
+#seasonCard .season-milestone { appearance:none; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:5px; color:var(--premium-muted); background:transparent; border:0; box-shadow:none; border-radius:8px; font:inherit; font-size:11px; min-width:0; min-height:48px; width:100%; padding:5px 2px; margin:0; cursor:pointer; }
+#seasonCard .season-milestone i { font-size:18px; line-height:1.2; }
+#seasonCard .season-milestone.locked { opacity:1; cursor:default; }
+#seasonCard .season-milestone.locked i { opacity:.65; }
+#seasonCard .season-milestone.unlocked:not(.claimed) { color:var(--premium-accent); }
+#seasonCard .season-milestone.unlocked:not(.claimed):hover { background:var(--premium-tint); }
+#seasonCard .season-milestone.claimed { color:var(--premium-muted); cursor:default; }
+#seasonCard .season-milestone.claimed i { color:var(--premium-accent); }
+#seasonCard .season-milestone:disabled { transform:none; }
+/* Preserve original card geometry and readable long names. */
+#goal-list .goal-title { min-width:0; overflow-wrap:anywhere; }
+#goal-list .goal-header { gap:8px; }
+#goal-list .goal-priority { flex-shrink:0; }
+#goal-list .goal-meta { margin-top:6px; }
+#goal-list .goal-status-row { margin-top:4px; }
+#goal-list .goal-commitment { display:block; font-size:11px; color:var(--premium-muted); margin-top:4px; }
+#goal-list .goal-commitment:empty { display:none; }
+#goal-list .goal-actions { flex-wrap:wrap; }
+#goal-list .achieved-goals-empty { font-size:12px; color:var(--premium-muted); padding:7px 10px; }
+#countdown-list .goal > strong { overflow-wrap:anywhere; }
+#countdown-list .remove-btn2 { width:auto; min-width:34px; padding:0 5px; margin-top:4px; }
+:is(#mission-list,#skill-list,#goal-list,#countdown-list,#mastery-list,#seasonCard) button:focus-visible { outline:2px solid var(--premium-accent); outline-offset:2px; }
+@media(max-width:360px) { #mastery-list .mastery-stage { order:3; } }
+@media(prefers-reduced-motion:reduce) { #mastery-list *,#seasonCard * { transition:none; } }
+#timerScreen[hidden] { display:none !important; }
+
+/* Compact mission action buttons */
+#mission-list .complete-btn,
+#mission-list .so-focus-mission-btn {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    flex: 0 0 30px;
+    font-size: 14px !important;
+    padding: 0 !important;
+    border-radius: 8px;
+}
+
+#notifyBadge {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    min-width: 5px;
+    padding: 0;
+    font-size: 0;
+    border-radius: 50%;
+    top: 9px;
+    right: 5px;
+    background: #ef0606;
+}

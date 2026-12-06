@@ -453,6 +453,8 @@ function getDailyGoalCompletions() {
 }
 
 
+let achievedGoalsExpanded = false;
+
 function renderGoals() {
     const container = document.getElementById("goal-list");
     if (!container) return;
@@ -469,7 +471,7 @@ function renderGoals() {
 
     const achievedLabel = document.createElement("span");
     achievedLabel.className = "achieved-goals-label";
-    achievedLabel.appendChild(document.createTextNode("View Achieved Goals "));
+    achievedLabel.appendChild(document.createTextNode("Achieved Goals "));
 
     const achievedCount = document.createElement("span");
     achievedCount.className = "achieved-goals-count";
@@ -478,16 +480,21 @@ function renderGoals() {
 
     const achievedChevron = document.createElement("span");
     achievedChevron.className = "achieved-goals-chevron";
-    achievedChevron.textContent = "▼";
+    achievedChevron.textContent = achievedGoalsExpanded ? "▲" : "▼";
 
     achievedToggle.append(achievedLabel, achievedChevron);
 
     const achievedList = document.createElement("div");
     achievedList.className = "achieved-goals-list";
-    achievedList.hidden = true;
+    achievedList.id = "achievedGoalsList";
+    achievedList.hidden = !achievedGoalsExpanded;
+    achievedToggle.setAttribute("aria-controls", achievedList.id);
+    achievedToggle.setAttribute("aria-expanded", String(achievedGoalsExpanded));
 
     achievedToggle.addEventListener("click", () => {
         achievedList.hidden = !achievedList.hidden;
+        achievedGoalsExpanded = !achievedList.hidden;
+        achievedToggle.setAttribute("aria-expanded", String(achievedGoalsExpanded));
         achievedChevron.textContent = achievedList.hidden ? "▼" : "▲";
     });
 
@@ -591,7 +598,9 @@ function renderGoals() {
             actions.appendChild(removeButton);
         }
 
-        goalElement.append(header, meta, statusRow, actions);
+        const commitment = document.createElement("span");
+        commitment.className = "goal-commitment";
+        goalElement.append(header, meta, statusRow, commitment, actions);
         return goalElement;
     };
 
@@ -600,11 +609,15 @@ function renderGoals() {
     const achievedElements = goalElements.slice(activeGoals.length);
 
     const fragment = document.createDocumentFragment();
-    if (achievedGoals.length > 0) {
-        achievedElements.forEach(element => achievedList.appendChild(element));
-        fragment.appendChild(achievedSection);
-    }
     activeElements.forEach(element => fragment.appendChild(element));
+    achievedElements.forEach(element => achievedList.appendChild(element));
+    if (!achievedElements.length) {
+        const empty = document.createElement("p");
+        empty.className = "achieved-goals-empty";
+        empty.textContent = "No achieved goals yet.";
+        achievedList.appendChild(empty);
+    }
+    fragment.prepend(achievedSection);
 
     container.replaceChildren(fragment);
     updateGoalTimers();
@@ -968,8 +981,7 @@ function updateGoalTimers() {
 
             } else {
 
-                commitment.textContent =
-                    "✓ Ready to achieve";
+                commitment.textContent = "";
 
                 if (achieveButton) {
                     achieveButton.disabled = false;

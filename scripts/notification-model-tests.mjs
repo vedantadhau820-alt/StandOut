@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {normalizeNotifications,notificationCategory} from '../JS/features/notifications/notifications.js';
+const old=[{title:'Mission Deadline',msg:'A',time:'one'},{title:'Goal Reminder',msg:'B',time:'two'},{title:'New Achievement',msg:'C',time:'three'}];
+const migrated=normalizeNotifications(old,2);
+assert.deepEqual(migrated.map(n=>n.read),[false,true,true]);
+assert.deepEqual(migrated.map(n=>n.category),['missions','goals','rewards']);
+assert.deepEqual(migrated.map(n=>n.time),old.map(n=>n.time));
+assert.equal(old[0].read,undefined);
+assert.deepEqual(normalizeNotifications(migrated.map((n,i)=>({...n,read:i===0})),3).map(n=>n.read),[true,false,false]);
+assert.deepEqual(normalizeNotifications(old,99).map(n=>n.read),[true,true,true]);
+assert.deepEqual(normalizeNotifications(old,-5).map(n=>n.read),[false,false,false]);
+assert.deepEqual(normalizeNotifications(null),[]);
+assert.deepEqual(normalizeNotifications([null,'bad',1]),[]);
+assert.equal(notificationCategory('Countdown Ending Soon'),'reminders');
+assert.equal(notificationCategory('New Season'),'seasons');
+assert.equal(notificationCategory('Hardcore Failed'),'missions');
+assert.equal(normalizeNotifications([{title:'Goal',category:'__proto__'}])[0].category,'goals');
+console.log('PASS: legacy migration, explicit read flags, timestamp preservation, categories, malformed records and boundary checks.');

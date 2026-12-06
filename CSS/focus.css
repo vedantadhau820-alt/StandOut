@@ -1,0 +1,136 @@
+/* Local feature styling; use original theme colours or adaptive tokens. */
+:root{--focus-accent:var(--so-button,#60a5fa);--focus-surface:var(--so-panel,#111827);--focus-text:var(--so-text,#f3f5f8);--focus-muted:#aab6c7;--focus-border:rgba(148,163,184,.2)}
+#soTimeIntelligence,.so-focus-milestone,.so-focus-portfolio,.so-focus-dialog{color:var(--focus-text)}
+#soTimeIntelligence{display:grid;gap:12px;margin:18px 0}#soTimeIntelligence h2,#soTimeIntelligence h3,.so-focus-dialog h2{margin:0;font-size:18px;font-weight:650;text-align:left}#soTimeIntelligence h3{font-size:15px;margin-bottom:9px}
+.so-focus-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}.so-focus-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.so-focus-row>span{overflow-wrap:anywhere}.so-focus-panel{background:var(--focus-surface);border:1px solid var(--focus-border);border-radius:14px;padding:14px;display:grid;gap:9px;min-width:0}.so-focus-muted{font-size:12px!important;color:var(--focus-muted)!important;line-height:1.4!important;margin:3px 0!important;text-align:left!important}.so-focus-big{font-size:clamp(25px,6vw,38px);font-variant-numeric:tabular-nums;letter-spacing:-.045em;color:var(--focus-accent)}
+.so-focus-btn,.so-focus-select,.so-focus-mission-btn,#focusMiniTimer button{font:inherit;font-size:12px;line-height:1.3;background:transparent;border:1px solid var(--focus-border);border-radius:8px;color:var(--focus-text);min-height:32px;padding:7px 10px;cursor:pointer;width:auto;margin:0;box-shadow:none;text-transform:none}.so-focus-btn:hover,.so-focus-mission-btn:hover{border-color:var(--focus-accent)}.so-focus-primary{color:var(--focus-text);background:color-mix(in srgb,var(--focus-accent) 20%,var(--focus-surface));border-color:var(--focus-accent)}.so-focus-select{background:var(--focus-surface);width:100%;min-width:0;max-width:100%;cursor:auto}.so-focus-row .so-focus-select{flex:1;min-width:100px}.so-focus-btn:focus-visible,.so-focus-select:focus-visible,.so-focus-mission-btn:focus-visible{outline:2px solid var(--focus-accent);outline-offset:2px}.so-focus-btn:disabled,.so-focus-mission-btn:disabled{opacity:.35;cursor:default}.so-focus-chart{display:flex;align-items:stretch;gap:5px;height:115px;overflow-x:auto;scrollbar-width:none}.so-focus-chart::-webkit-scrollbar{display:none}.so-focus-col{flex:1;min-width:18px;display:grid;grid-template-rows:1fr auto;gap:4px;text-align:center}.so-focus-col small{font-size:9px;color:var(--focus-muted)}.so-focus-track{height:100%;background:#ffffff08;border-radius:5px;overflow:hidden;display:flex;align-items:flex-end}.so-focus-bar{background:var(--focus-accent);width:100%;border-radius:4px 4px 0 0}.so-focus-history>.so-focus-row,.so-focus-plan{border-top:1px solid var(--focus-border);padding:10px 0}.so-focus-plan{display:grid;gap:7px}.so-focus-milestone{display:grid;gap:7px;margin:5px 0 12px;padding:9px 0 3px 14px;border-left:1px solid var(--focus-border)}.so-focus-linked{flex:1;font-size:12px;overflow-wrap:anywhere}.so-focus-portfolio{margin:12px 0}.so-focus-portfolio summary{font-weight:600;padding:12px 0;cursor:pointer}.so-focus-mission-btn{color:var(--focus-accent);padding:5px 7px;min-height:28px;min-width:28px}.so-focus-heading{position:absolute;top:23%;left:5%;right:5%;text-align:center}.so-focus-heading span{font-size:10px;letter-spacing:.18em;color:var(--focus-accent)}.so-focus-heading h2{margin:8px 0;font-size:20px;overflow-wrap:anywhere}.so-focus-heading p{margin:0;color:var(--focus-muted);font-size:12px}.so-focus-timer-actions{position:absolute;top:64%;left:5%;right:5%;display:flex;justify-content:center;flex-wrap:wrap;gap:9px}.so-focus-timer-actions button{min-height:44px;font-size:14px}.so-focus-timer-actions [hidden],#focusDurationFields[hidden],#focusBreakField[hidden],#focusMiniTimer[hidden]{display:none!important}#focusMiniTimer{position:fixed;bottom:calc(67px + env(safe-area-inset-bottom));left:10px;right:10px;max-width:460px;margin:auto;z-index:9997;background:var(--focus-surface);border:1px solid var(--focus-border);border-radius:12px;padding:6px;display:flex;gap:7px;align-items:center;box-shadow:0 4px 18px #0005}#focusMiniOpen{flex:1;display:flex;align-items:center;justify-content:space-between;min-width:0;gap:8px}#focusMiniLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#focusMiniTime{font-variant-numeric:tabular-nums;color:var(--focus-accent);white-space:nowrap}body:has(#focusMiniTimer:not([hidden])) .plus-btn{bottom:calc(130px + env(safe-area-inset-bottom))}.so-focus-dialog{background:var(--focus-surface);border:1px solid var(--focus-border);border-radius:16px;padding:18px;width:min(440px,calc(100vw - 28px));max-height:85dvh;overflow-y:auto;scrollbar-width:none}.so-focus-dialog[open]{display:grid;gap:12px}.so-focus-dialog::backdrop{background:#000a}.so-focus-dialog textarea{min-height:80px;resize:vertical}.so-focus-dialog::-webkit-scrollbar{display:none}
+html[data-so-theme] #timerScreen{background:var(--so-bg);color:var(--so-text)}html[data-so-theme] #timerScreen .static-digit,html[data-so-theme] #timerScreen .colon{color:var(--so-text)}
+@media(max-height:450px){.so-focus-heading{top:12%}.so-focus-heading h2{font-size:15px;margin:3px}.so-focus-timer-actions{top:70%}}@media(max-width:380px){.so-focus-panel{padding:10px}.so-focus-btn{padding:6px 7px}.so-focus-heading h2{font-size:17px}}
+
+#timerSettingModal .modal-content{overflow-y:auto;scrollbar-width:none;justify-content:flex-start}#timerSettingModal .modal-content::-webkit-scrollbar{display:none}
+
+/* Focus refinement: compact hierarchy, no changes to app-wide styling. */
+:root {
+  --focus-muted: color-mix(in srgb, var(--focus-text) 72%, transparent);
+  --focus-border: color-mix(in srgb, var(--focus-text) 15%, transparent);
+}
+#soTimeIntelligence {
+  margin: 28px 0 8px;
+  gap: 12px;
+  min-width: 0;
+  border-top: 1px solid var(--focus-border);
+  padding-top: 18px;
+}
+#soTimeIntelligence h2 { font-size: 19px; letter-spacing: -.025em; }
+#soTimeIntelligence h3 { margin: 0 0 2px; font-size: 14px; }
+.so-focus-section-heading { flex-wrap: nowrap; gap: 8px; }
+.so-focus-section-heading h2 { min-width: 0; }
+.so-focus-section-heading button { flex: 0 0 auto; }
+.so-focus-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-bottom: 1px solid var(--focus-border);
+}
+.so-focus-tabs .so-focus-btn {
+  border: 0;
+  border-radius: 7px 7px 0 0;
+  min-height: 39px;
+  color: var(--focus-muted);
+  border-bottom: 2px solid transparent;
+  font-weight: 600;
+}
+.so-focus-tabs .so-focus-btn[aria-pressed="true"] {
+  color: var(--focus-text);
+  border-bottom-color: var(--focus-accent);
+  background: color-mix(in srgb, var(--focus-accent) 10%, transparent);
+}
+#soTimeIntelligence .so-focus-panel {
+  background: color-mix(in srgb, var(--focus-surface) 94%, transparent);
+  padding: 14px;
+  gap: 10px;
+  border-radius: 12px;
+}
+.so-focus-total { display: grid; gap: 1px; }
+.so-focus-total .so-focus-big { font-size: clamp(32px, 9vw, 44px); line-height: 1.1; }
+.so-focus-total p { margin: 0 !important; }
+.so-focus-chart { height: 104px; gap: 6px; }
+.so-focus-track { background: color-mix(in srgb, var(--focus-text) 6%, transparent); border-radius: 4px; }
+.so-focus-bar { border-radius: 4px 4px 0 0; }
+.so-focus-col { min-width: 22px; }
+.so-focus-history>.so-focus-row, .so-focus-plan { padding: 10px 0 6px; }
+.so-focus-history>.so-focus-row>div { flex: 1 1 100px; }
+.so-focus-history>.so-focus-row>strong { white-space: nowrap; font-size: 13px; }
+.so-focus-history>.so-focus-row>div>strong { font-size: 13px; }
+.so-focus-btn, .so-focus-select { min-height: 36px; }
+.so-focus-select { color-scheme: dark; }
+.so-focus-milestone { margin: 3px 0 9px 9px; padding: 7px 0 4px 12px; gap: 6px; }
+.so-focus-milestone>.so-focus-primary { justify-self: start; padding: 6px 12px; }
+.so-focus-milestone .so-focus-row { gap: 6px; }
+.so-focus-milestone .so-focus-linked { min-width: 75px; }
+.so-focus-portfolio>summary { color: var(--focus-text); border-bottom: 1px solid var(--focus-border); margin-bottom: 9px; }
+.so-focus-mission-btn { border-color: transparent; background: color-mix(in srgb, var(--focus-accent) 10%, transparent); min-width: 32px; min-height: 32px; }
+#focusMiniTimer { padding: 5px 7px; border-radius: 12px; }
+#focusMiniTimer #focusMiniOpen { border: 0; }
+#focusMiniTimer #focusMiniPause { min-height: 36px; background: color-mix(in srgb, var(--focus-accent) 12%, transparent); }
+/* Flow layout rather than absolute percentage positions prevents collisions on short screens. */
+#timerScreen .so-focus-stage {
+  width: min(100%, 680px);
+  height: 100%;
+  margin: auto;
+  padding: max(74px, calc(env(safe-area-inset-top) + 60px)) 16px max(26px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 5vh, 42px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  box-sizing: border-box;
+}
+#timerScreen .so-focus-stage::-webkit-scrollbar { display: none; }
+#timerScreen .so-focus-heading, #timerScreen .so-focus-timer-actions {
+  position: static;
+  width: 100%;
+  flex-shrink: 0;
+}
+#timerScreen .so-focus-heading h2 { font-size: clamp(17px, 5vw, 23px); margin: 5px 0; }
+#timerScreen #flipTimer {
+  position: static !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: 100% !important;
+  gap: clamp(3px, 1.4vw, 12px) !important;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+#timerScreen #flipTimer .static-digit { width: auto !important; font-size: clamp(36px, 13.7vw, 82px) !important; letter-spacing: -.045em; }
+#timerScreen #flipTimer .colon { font-size: clamp(27px, 9vw, 55px) !important; color: var(--focus-muted); }
+#timerScreen .so-focus-timer-actions { gap: 8px; }
+#timerScreen .so-focus-timer-actions button { min-height: 44px; padding: 8px 12px; font-size: 13px; }
+#timerScreen #focusDiscardBtn { border-color: transparent; color: var(--focus-muted); }
+#timerSettingModal .modal-content { padding: 20px !important; gap: 8px; }
+#timerSettingModal h3 { margin-bottom: 4px !important; }
+#timerSettingModal label { font-size: 12px; color: var(--focus-muted); }
+#timerSettingModal .so-focus-duration-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#timerSettingModal .so-focus-duration-grid input { min-width: 0; margin: 5px 0 0 !important; padding: 10px 6px !important; text-align: center; }
+#timerSettingModal #focusTimerMode, #timerSettingModal #focusBreakMinutes { margin-bottom: 0 !important; }
+#timerSettingModal .so-focus-settings-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#timerSettingModal .so-focus-settings-actions button { margin: 4px 0 0; font-size: 14px !important; }
+#timerSettingModal .so-focus-settings-actions button:first-child { background: transparent; border: 1px solid var(--focus-border); color: var(--focus-text); }
+html[data-so-theme] #timerSettingModal .modal-content { background: var(--focus-surface) !important; color: var(--focus-text); }
+html[data-so-theme] #timerSettingModal :is(h3, input, select) { color: var(--focus-text); }
+html[data-so-theme] #timerSettingModal :is(input, select) { background: var(--so-bg) !important; }
+html[data-so-theme] #timerSettingModal .so-focus-settings-actions button:last-child { background: var(--focus-accent); color: #fff; }
+@media(max-width:360px) {
+  #soTimeIntelligence .so-focus-panel { padding: 11px; }
+  .so-focus-section-heading h2 { font-size: 16px !important; }
+  .so-focus-section-heading button { padding: 7px; }
+  #timerScreen .so-focus-timer-actions button { padding: 7px 9px; }
+}
+@media(max-height:450px) {
+  #timerScreen .so-focus-stage { justify-content: safe center; padding-top: 60px; padding-bottom: 12px; gap: 10px; }
+  #timerScreen #flipTimer .static-digit { font-size: clamp(36px, 11vh, 60px) !important; }
+  #timerScreen #flipTimer .colon { font-size: clamp(27px, 8vh, 45px) !important; }
+}
