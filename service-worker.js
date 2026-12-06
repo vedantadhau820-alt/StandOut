@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v3.1-trophy-dynamic-themes";
+const CACHE_NAME = "standout-v3.1-trophy-dynamic-themes-";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
