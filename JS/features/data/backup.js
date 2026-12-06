@@ -108,6 +108,7 @@ async function downloadStandOutBackup() {
         link.download = `standout-backup-${getISTFileStamp()}.json`;
         document.body.appendChild(link);
         link.click();
+        try { localStorage.setItem("standoutLastBackupDownloadAt", new Date().toISOString()); } catch {}
         link.remove();
         window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 

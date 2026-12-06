@@ -1042,7 +1042,8 @@ function updateGoalTimers() {
 
                 window.pushNotification(
                     "Goal Deadline",
-                    `"${goal.title}" is due within 2 hours.`
+                    `"${goal.title}" is due within 2 hours.`,
+                    `goal:warning:${goal.id}:${goal.deadline}`
                 );
 
                 saveGoals();

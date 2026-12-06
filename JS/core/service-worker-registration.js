@@ -188,6 +188,10 @@ export function registerServiceWorker({
             setProgressUI(data.percent, `Updating StandOut… ${data.completed}/${data.total} files processed`);
         } else if (data.type === "STANDOUT_UPDATE_READY") {
             showUpdateReadyUI(registration?.waiting || readyWorker);
+            // Only record genuine upgrades, never the initial PWA install.
+            if (typeof data.cacheName === "string" && data.cacheName) {
+                windowRef.pushNotification?.("Update Ready", "A new StandOut version has been downloaded.", `app-update:${data.cacheName}`);
+            }
         } else if (data.type === "STANDOUT_UPDATE_FAILED") {
             setProgressUI(null, "Update could not finish. StandOut will retry automatically.");
         }

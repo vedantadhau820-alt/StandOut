@@ -8,6 +8,7 @@
 import { storage } from "./storage.js";
 import { events } from "./events.js";
 import { dom } from "./dom.js";
+import { SEASON } from "../features/season/season-core.js";
 import { initializeNotifications } from "../features/notifications/notifications.js";
 import { sound } from "../features/sound/sound.js";
 import { background } from "../features/background/background.js";
@@ -42,7 +43,7 @@ import { restoreFeature } from "../features/data/restore.js";
 import { initializeLegacyCompatibility } from "../features/legacy-compatibility.js";
 import { initializeAppPart3Compatibility } from "../features/app-part3-compatibility.js";
 
-const notifications = initializeNotifications({ storage, dom });
+const notifications = initializeNotifications({ storage, dom, season: SEASON, announcements: [] });
 
 const core = Object.freeze({
     version: "0.1.0",

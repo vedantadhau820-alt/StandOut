@@ -76,6 +76,8 @@ function startStaticTimer(hours, minutes, seconds) {
         if (total <= 0) {
             stopStaticTimer();
             window.stopAllAppAudio?.();
+            window.pushNotification?.("Timer Completed", "Your focus timer has finished.");
+            window.showSmartNotification?.("Timer Completed", "Your focus timer has finished.");
             return;
         }
 

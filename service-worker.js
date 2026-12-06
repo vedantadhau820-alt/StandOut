@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v3.1-trophy-dynamic-themes-";
+const CACHE_NAME = "standout-v3.4.2-notification-minimal";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -48,6 +48,7 @@ const APP_SHELL = [
   "/CSS/legacy-profile.css",
   "/CSS/personalization.css",
   "/CSS/adaptive-overrides.css",
+  "/CSS/notifications.css",
   "/CSS/documentation-embedded.css",
   "/CSS/standout-guide-embedded.css",
   "/CSS/base.css",
@@ -129,6 +130,7 @@ const APP_SHELL = [
   "/JS/features/economy/points.js",
   "/JS/features/missions/management.js",
   "/JS/features/notifications/notifications.js",
+  "/JS/features/notifications/center-model.js",
 
   "/icon.jpeg"
 ];
@@ -276,7 +278,7 @@ self.addEventListener("install", event => {
       }
     }
 
-    broadcast({ type: "STANDOUT_UPDATE_READY", percent: 100 });
+    broadcast({ type: "STANDOUT_UPDATE_READY", percent: 100, cacheName: CACHE_NAME });
     console.log("✅ StandOut update assets processed; waiting for the user to reload.");
 
     // Keep the current app running until the in-app update prompt is accepted.

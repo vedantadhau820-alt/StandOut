@@ -120,7 +120,8 @@ function processMissionDeadline(li, now = Date.now(), { silent = false } = {}) {
         li.dataset.warned = "true";
         window.pushNotification?.(
             "Mission Deadline",
-            `"${missionName}" is due soon (within 2 hours!)`
+            `"${missionName}" is due soon (within 2 hours!)`,
+            `mission:warning:${li.dataset.missionId || missionName}:${deadline}`
         );
     }
 
@@ -135,7 +136,7 @@ function processMissionDeadline(li, now = Date.now(), { silent = false } = {}) {
 
     if (!silent && !li.dataset.overdueNotified) {
         li.dataset.overdueNotified = "true";
-        window.pushNotification?.("⚠ Mission Overdue", `"${missionName}" is overdue!`);
+        window.pushNotification?.("⚠ Mission Overdue", `"${missionName}" is overdue!`, `mission:overdue:${li.dataset.missionId || missionName}:${deadline}`);
     }
 
     if (li.dataset.hardcore === "true") {

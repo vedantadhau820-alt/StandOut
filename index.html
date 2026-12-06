@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="CSS/legacy-profile.css">
     <link rel="stylesheet" href="CSS/personalization.css">
     <link rel="stylesheet" href="CSS/adaptive-overrides.css">
+    <link rel="stylesheet" href="CSS/notifications.css">
 
 </head>
 
@@ -114,7 +115,7 @@
             </div>
 
             <!-- 🔔 Notification Bell -->
-            <div id="notifyBell" class="top-nav-action">
+            <div id="notifyBell" class="top-nav-action" role="button" tabindex="0" aria-label="Notifications" aria-controls="notificationDrawer" aria-expanded="false">
                 <i class="fas fa-bell top-nav-action-icon"></i>
 
                 <!-- Badge -->
@@ -1026,7 +1027,7 @@
                         </span>
 
                         <strong>
-                            🎴 Level 15 Card
+                            🎴 LEVEL 15 CARD
                         </strong>
 
                     </div>
@@ -1053,7 +1054,7 @@
                         </span>
 
                         <strong>
-                            🎴 Level 20 Card
+                            🎴 LEVEL 20 CARD
                         </strong>
 
                     </div>
@@ -2228,7 +2229,7 @@
     <!-- ===========================
     SMART NOTIFICATION POPUP
 =========================== -->
-    <div id="smartNotify" class="achievement-popup smart-notification-popup">
+    <div id="smartNotify" class="achievement-popup smart-notification-popup" role="status" aria-live="polite">
         <h3 id="notifyTitle"></h3>
         <p id="notifyMsg"></p>
     </div>
@@ -2236,28 +2237,42 @@
      NOTIFICATION DRAWER
 ===================================================== -->
 
-    <div id="notificationDrawer">
-
+    <div id="notificationDrawer" role="region" aria-labelledby="notificationHeading" aria-hidden="true" inert>
         <div class="notification-header">
-
             <div>
-                <span class="notification-eyebrow">
-                    INBOX
-                </span>
-
-                <h3>
-                    Notifications
-                </h3>
+                <span class="notification-eyebrow">STANDOUT / NOTIFICATION CENTER</span>
+                <h3 id="notificationHeading">Notifications</h3>
+                <span id="notificationUnreadCount" aria-live="polite">All caught up</span>
             </div>
-
-            <button type="button" class="notification-clear-btn" data-action="click" data-action-name="clearAllNotifications">
-                Clear
-            </button>
-
+            <button type="button" id="notificationClose" aria-label="Close notifications">← Back</button>
         </div>
-
-        <div id="notificationList"></div>
-
+        <div class="notification-views" aria-label="Notification center views">
+            <button type="button" data-notification-view="inbox" aria-pressed="true"><i class="fas fa-bell"></i> Inbox</button>
+            <button type="button" data-notification-view="briefing" aria-pressed="false"><i class="fas fa-sun"></i> Daily Brief</button>
+            <button type="button" data-notification-view="preferences" aria-pressed="false"><i class="fas fa-sliders-h"></i> Preferences</button>
+        </div>
+        <div class="notification-toolbar">
+            <select id="notificationFilter" aria-label="Filter notifications">
+                <option value="all">All</option>
+                <option value="unread">Unread</option>
+                <option value="missions">Missions</option>
+                <option value="goals">Goals</option>
+                <option value="rewards">Rewards</option>
+                <option value="reminders">Reminders</option>
+                <option value="daily">Daily</option>
+                <option value="seasons">Seasons</option>
+                <option value="cards">Cards</option>
+                <option value="reports">Reports</option>
+                <option value="anniversary">Milestones</option>
+                <option value="backup">Backup</option>
+                <option value="updates">Updates</option>
+            </select>
+            <button type="button" id="notificationMarkAll">Mark all read</button>
+            <button type="button" id="notificationClear" class="notification-clear-btn">Clear all</button>
+        </div>
+        <div id="notificationList" role="region" aria-label="Notification messages" tabindex="0"></div>
+        <div id="notificationBriefing" class="notification-page-scroll" role="region" aria-label="Daily briefing" hidden></div>
+        <div id="notificationPreferences" class="notification-page-scroll" role="region" aria-label="Notification preferences" hidden></div>
     </div>
     <!-- ===============================
      FULL SCREEN TIMER MODE

@@ -95,6 +95,9 @@ export function resetApplicationUI() {
        15. RESET NOTIFICATIONS UI
     ===================================================== */
 
+    // Clear the runtime inbox as well as its saved state during full reset.
+    window.clearAllNotifications?.();
+
     const notificationList =
         document.getElementById(
             "notificationList"

@@ -149,9 +149,15 @@ function updateTimers() {
 
             if (diff > 0 && diff <= ONE_HOUR && !countdown.warned) {
                 countdown.warned = true;
-                window.pushNotification?.("Countdown Ending Soon", `"${countdown.title}" ends in 1 hour`);
+                window.pushNotification?.("Countdown Ending Soon", `"${countdown.title}" ends within 1 hour`, `countdown:warning:${countdown.startTime || countdown.title}:${countdown.date}`);
+                saveCountdowns();
             }
 
+            if (diff <= 0 && Number.isFinite(target) && !countdown.finishedNotified) {
+                countdown.finishedNotified = true;
+                window.pushNotification?.("Countdown Completed", `"${countdown.title}" has reached its target time.`, `countdown:finished:${countdown.startTime || countdown.title}:${countdown.date}`);
+                saveCountdowns();
+            }
             const element = document.getElementById(`timer-${index}`);
             if (!element) return;
             if (diff <= 0) {
