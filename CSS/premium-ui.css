@@ -127,3 +127,105 @@
     right: 5px;
     background: #ef0606;
 }
+
+/* Refined Skillset and Mastery UI */
+
+#skillset h2 {
+    font-size: 23px;
+    margin: 20px 0 14px;
+}
+
+#skill-list .skill,
+#mastery-list .mastery-card {
+    padding: 15px 16px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+/* Skills */
+
+#skill-list .skill.show {
+    gap: 8px 10px;
+}
+
+#skill-list .skill > strong {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+#skill-list .skill-level {
+    font-size: 13px;
+}
+
+#skill-list .progress {
+    height: 5px;
+}
+
+#skill-list .skill > small,
+#skill-list .remove-btn {
+    font-size: 13px;
+}
+
+/* Mastery */
+
+#mastery-list .mastery-card-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+}
+
+#mastery-list .mastery-eyebrow {
+    display: block;
+    font-size: 10px;
+    color: var(--premium-accent);
+    margin-bottom: 6px;
+}
+
+#mastery-list .mastery-card-header h3 {
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+#mastery-list .mastery-stage {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 11px;
+    order: 0;
+}
+
+#mastery-list .mastery-card-actions {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+#mastery-list .mastery-progress-row {
+    margin-top: 12px;
+}
+
+#mastery-list .mastery-progress-row strong,
+#mastery-list .mastery-progress-row span {
+    font-size: 12px;
+}
+
+#mastery-list .mastery-progress {
+    height: 5px;
+    margin-top: 7px;
+}
+
+/* Clean Mastery dropdown arrow */
+
+#mastery-list .mastery-expand-chevron {
+    display: block;
+    width: 8px;
+    height: 8px;
+    font-size: 0;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+#mastery-list .mastery-expand-btn[aria-expanded="true"]
+.mastery-expand-chevron {
+    transform: translateY(2px) rotate(225deg);
+}
