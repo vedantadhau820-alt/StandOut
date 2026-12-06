@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v2.8.2-worlds.2";
+const CACHE_NAME = "standout-v2.8.2-sleep.1";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -70,6 +70,7 @@ const APP_SHELL = [
   "/CSS/skill-tree.css",
   "/CSS/kitsune.css",
   "/CSS/worlds.css",
+  "/CSS/sleep-timer.css",
   "/CSS/drop-info.css",
 
   // JS
@@ -119,7 +120,7 @@ const APP_SHELL = [
   "/JS/features/skill-tree.js",
   "/JS/features/kitsune.js",
   "/JS/features/worlds/model.js",
-  "/JS/features/worlds/radio.js",
+  "/JS/features/worlds/sleep.js",
   "/JS/features/worlds/ui.js",
   "/JS/features/app-shell.js",
   "/JS/features/startup.js",

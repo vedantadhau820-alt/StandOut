@@ -1,24 +1,2 @@
-// Original procedural ambient audio. No downloaded music or streaming service.
-export const LAYERS=['Rain','Thunder','Fireplace','Wind','River','Ambient tones'];
-export const STATIONS=[['Beyond Infinity','Cosmic drone',[0,0,0,20,0,65]],['Midnight Rain','Soft rainfall',[65,8,0,10,0,0]],['Shogun','Quiet tonal ambience',[0,0,0,18,20,45]],['Nirvana','Warm tonal ambience',[0,0,0,8,22,55]],['Silent Forest','Wind and flowing water',[0,0,0,35,40,0]],['Cinema','Original atmospheric tones',[0,10,0,12,0,60]],['Nostalgia','Warm crackle and tones',[0,0,30,0,0,40]],['Monsoon','Heavy rain and distant rumble',[80,25,0,18,0,0]],['Deep Focus','Steady low noise',[12,0,0,20,0,15]],['Celestial','Soft harmonic tones',[0,0,0,5,0,60]],['Lo-Fi Cafe','Cozy crackle and ambience',[15,0,25,0,0,35]],['The Void','Low atmospheric drone',[0,10,0,25,0,22]]];
-export const mixValues=v=>LAYERS.map((_,i)=>Math.max(0,Math.min(100,Number(v?.[i])||0)));
-export function normalizeRadio(v){return {station:Math.max(0,Math.min(STATIONS.length-1,Math.floor(Number(v?.station)||0))),mix: Array.isArray(v?.mix)?mixValues(v.mix):[...STATIONS[0][2]],volume:v?.volume==null?30:Math.max(0,Math.min(100,Number(v.volume)||0)),presets:Array.isArray(v?.presets)?v.presets.filter(p=>p&&typeof p.name==='string').slice(0,20).map(p=>({name:p.name.slice(0,50),mix:mixValues(p.mix)})):[],autoFocus:!!v?.autoFocus};}
-export class Radio {
- constructor(onChange){this.onChange=onChange;this.ctx=null;this.nodes=[];this.buffers=[];this.active=false;this.generation=0;this.audio=null;this.timer=null;this.focusOwned=false;}
- makeBuffer(i){const ctx=this.ctx, rate=ctx.sampleRate, seconds=i===5?12:8, n=rate*seconds, b=ctx.createBuffer(1,n,rate), out=b.getChannelData(0);let low=0,slow=0,crackle=0;for(let j=0;j<n;j++){const t=j/rate,w=Math.random()*2-1;low=.94*low+.06*w;slow=.998*slow+.002*w;let v=0;
- if(i===0)v=(w*.17+low*.5)*(.8+.2*Math.sin(t*2*Math.PI/seconds));
- if(i===1)v=slow*3*Math.pow(.5+.5*Math.sin(t*2*Math.PI/seconds-1),4);
- if(i===2){crackle=crackle*.94+(Math.random()<.0006?w*.7:0);v=low*.3+crackle;}
- if(i===3)v=low*(.4+.35*Math.sin(t*2*Math.PI/seconds));
- if(i===4)v=(low*.75+w*.035)*(.7+.3*Math.sin(t*4*Math.PI/seconds));
- if(i===5){for(const [f,a] of [[55,.11],[82.5,.07],[110,.045],[137.5,.025],[165,.016]])v+=Math.sin(2*Math.PI*f*t)*a;v*=.8+.2*Math.cos(2*Math.PI*t/seconds);}
- // Short boundary fade avoids audible loop clicks.
- const edge=Math.min(1,j/(rate*.035),(n-1-j)/(rate*.035));out[j]=Math.max(-.7,Math.min(.7,v))*edge;}return b;}
- async start(settings){const token=++this.generation;this.stopNodes();this.stopAudio();this.active=false;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Web Audio is not available.');this.ctx??=new C();await this.ctx.resume();if(token!==this.generation)return false;if(this.ctx.state!=='running')throw Error('Tap Play to allow audio.');this.master=this.ctx.createGain();this.master.gain.value=0;this.master.connect(this.ctx.destination);this.nodes=LAYERS.map((_,i)=>{this.buffers[i]??=this.makeBuffer(i);const source=this.ctx.createBufferSource(),gain=this.ctx.createGain();source.buffer=this.buffers[i];source.loop=true;gain.gain.value=settings.mix[i]/100;source.connect(gain).connect(this.master);source.start();return {source,gain};});this.active=true;this.apply(settings);this.onChange('Playing');return true;}catch(e){if(token===this.generation){this.stopNodes();this.active=false;this.onChange(e.message||'Playback unavailable');}return false;}}
- apply(settings){if(this.audio)this.audio.volume=settings.volume/100;if(!this.ctx||!this.master)return;const t=this.ctx.currentTime;this.master.gain.setTargetAtTime(settings.volume/100*.65,t,.08);this.nodes.forEach((n,i)=>n.gain.gain.setTargetAtTime(settings.mix[i]/100,t,.08));}
- stopNodes(){for(const n of this.nodes){try{n.source.stop();n.source.disconnect();n.gain.disconnect();}catch{}}this.nodes=[];try{this.master?.disconnect();}catch{}this.master=null;}
- stopAudio(){if(this.audio){this.audio.pause();this.audio.removeAttribute('src');this.audio.load();this.audio=null;}if(this.url){URL.revokeObjectURL(this.url);this.url=null;}}
- stop(message='Paused'){this.generation++;this.stopNodes();this.stopAudio();clearTimeout(this.timer);this.timer=null;this.active=false;this.focusOwned=false;this.onChange(message);}
- async import(file,settings){this.stop();const token=this.generation;try{this.url=URL.createObjectURL(file);this.audio=new Audio(this.url);this.audio.loop=true;this.audio.volume=settings.volume/100;await this.audio.play();if(token!==this.generation)return;this.active=true;this.onChange(`Playing ${file.name}`);}catch{if(token===this.generation)this.stop('Could not play this audio file.');}}
- sleep(minutes){clearTimeout(this.timer);this.timer=minutes?setTimeout(()=>this.stop('Sleep timer ended'),minutes*60000):null;}
-}
+// Retired in Worlds V3. No Radio functionality remains in this module.
+export {};

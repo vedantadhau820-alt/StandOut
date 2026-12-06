@@ -1,0 +1,20 @@
+/* StandOut — compact Sleep Timer. Keeps existing Constellations CSS intact. */
+#sw-worlds-dialog .sw-sleep-stage{display:grid;justify-items:center;gap:5px;padding:12px 10px 14px;text-align:center;background:radial-gradient(ellipse at 50% 15%,var(--sw-tint),transparent 75%);border-bottom:1px solid var(--sw-line);font-family:inherit}
+#sw-worlds-dialog .sw-sleep-moon{font-size:27px;line-height:1.15;color:var(--sw-accent);font-weight:400}
+#sw-worlds-dialog .sw-sleep-clock{font-size:clamp(36px,9vw,52px);line-height:1.12;font-weight:500;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--sw-text)}
+#sw-worlds-dialog .sw-sleep-stage .sw-muted{font-size:11px;line-height:1.4;max-width:100%;overflow-wrap:anywhere}
+#sw-worlds-dialog #sw-sleep-track:empty{display:none}
+#sw-worlds-dialog .sw-sleep-start{width:min(200px,100%);min-height:40px;margin-top:7px;font:inherit;font-size:12px;font-weight:550;border:1px solid var(--sw-accent);border-radius:6px;background:var(--sw-tint);color:var(--sw-accent);box-shadow:none}
+#sw-worlds-dialog .sw-sleep-settings{display:grid;gap:11px;padding:5px 3px 4px;font-family:inherit;font-size:12px;color:var(--sw-text)}
+#sw-worlds-dialog .sw-sleep-settings .sw-field{gap:5px;font-size:12px;font-weight:400}
+#sw-worlds-dialog .sw-sleep-settings .sw-input{min-height:38px;font-family:inherit;font-size:12px;border-radius:6px}
+#sw-worlds-dialog .sw-sleep-volume{display:grid;gap:3px;padding-top:3px}
+#sw-worlds-dialog .sw-sleep-file{display:block;max-width:100%;min-width:0;width:100%;font:inherit;font-size:11px;color:var(--sw-muted);background:transparent;border:0;padding:3px 0;box-shadow:none}
+#sw-worlds-dialog .sw-sleep-file::file-selector-button{font:inherit;padding:8px 10px;border:1px solid var(--sw-line);border-radius:5px;background:var(--sw-tint);color:var(--sw-accent);margin-right:6px;cursor:pointer}
+#sw-worlds-dialog [data-sleep-lock]:disabled{opacity:.6;cursor:default}
+#sw-worlds-dialog .sw-sleep-file:focus-visible{outline:2px solid var(--sw-accent);outline-offset:2px}
+#sw-worlds-dialog .sw-sleep-settings .sw-range{appearance:none;-webkit-appearance:none;height:24px;min-height:24px;width:100%;padding:0;margin:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
+#sw-worlds-dialog .sw-sleep-settings .sw-range::-webkit-slider-runnable-track{height:3px;background:var(--sw-line);border-radius:3px}
+#sw-worlds-dialog .sw-sleep-settings .sw-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;margin-top:-4.5px;background:var(--sw-accent);border:0;border-radius:50%}
+#sw-worlds-dialog .sw-sleep-settings .sw-range::-moz-range-track{height:3px;background:var(--sw-line);border-radius:3px}
+#sw-worlds-dialog .sw-sleep-settings .sw-range::-moz-range-thumb{width:12px;height:12px;background:var(--sw-accent);border:0;border-radius:50%}
