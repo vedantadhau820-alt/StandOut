@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v2.7-New Daily Challenges";
+const CACHE_NAME = "standout-v2.9-wrapped-legacy-profile";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -45,6 +45,7 @@ const APP_SHELL = [
 
   // CSS
   "/CSS/index-embedded.css",
+  "/CSS/legacy-profile.css",
   "/CSS/documentation-embedded.css",
   "/CSS/standout-guide-embedded.css",
   "/CSS/base.css",
@@ -96,6 +97,8 @@ const APP_SHELL = [
   "/JS/core/events.js",
   "/JS/core/dom.js",
   "/JS/features/missions/history.js",
+  "/JS/features/legacy/model.js",
+  "/JS/features/legacy/ui.js",
   "/JS/features/missions/completion.js",
   "/JS/features/missions/progression.js",
   "/JS/features/missions/scheduler.js",
