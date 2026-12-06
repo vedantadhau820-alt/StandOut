@@ -27,3 +27,207 @@
 #kitsune-companion .ks-bubble{position:absolute;bottom:calc(100% - 5px);right:0;width:max-content;max-width:min(190px,calc(100vw - 24px));box-sizing:border-box;background:var(--ks-panel);color:var(--ks-text);border:1px solid color-mix(in srgb,var(--ks-accent) 65%,transparent);border-radius:17px 19px 15px 18px;padding:9px 12px;font-size:11px;line-height:1.4;text-align:center;box-shadow:0 3px 12px #0003;pointer-events:none;animation:ks-bubble-in .25s ease-out both;overflow-wrap:anywhere}
 #kitsune-companion .ks-bubble::after{content:"";position:absolute;right:24px;bottom:-5px;width:9px;height:9px;transform:rotate(45deg);background:var(--ks-panel);border-right:1px solid color-mix(in srgb,var(--ks-accent) 65%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ks-accent) 65%,transparent)}
 @keyframes ks-bubble-in{from{opacity:0;transform:translateY(5px) scale(.95)}to{opacity:1;transform:none}}
+/* V4: scope all new effects to the companion. */
+#kitsune-companion[data-paused=true]{visibility:hidden;pointer-events:none}
+#kitsune-companion[data-paused=true] *{animation-play-state:paused!important;pointer-events:none!important}
+#kitsune-companion .ks-mascot{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.ks-fox .ks-face-alt,.ks-fox .ks-face-star,.ks-fox .ks-mouth,.ks-fox .ks-costume,.ks-fox .ks-form-art>* ,.ks-fox .ks-prop>*{display:none}
+.ks-face-alt{fill:#263d38}
+:is([data-state=curious],[data-state=card],[data-state=butterfly],[data-state=leaf],[data-state=ear]) .ks-face-alt{display:inline}
+:is([data-state=curious],[data-state=card],[data-state=butterfly],[data-state=leaf],[data-state=ear],[data-state=legend],[data-state=evolution],[data-state=goal]) .ks-eyes{display:none}
+:is([data-state=legend],[data-state=evolution],[data-state=goal]) .ks-face-star{display:inline}
+:is([data-state=yawn],[data-state=sneeze]) .ks-mouth{display:inline}
+:is([data-state=yawn],[data-state=sneeze],[data-state=dream]) .ks-eyes{transform:scaleY(.1);animation:none}
+[data-costume=winter] .ks-winter,[data-costume=birthday] .ks-birthday,[data-costume=stories] .ks-stories,[data-costume=lights] .ks-lights{display:inline}
+.ks-fox[data-form='2'] .ks-f2,.ks-fox[data-form='3'] :is(.ks-f2,.ks-f3),.ks-fox[data-form='4'] :is(.ks-f2,.ks-f3,.ks-f4),.ks-fox[data-form='5'] :is(.ks-f3,.ks-f4,.ks-f5),.ks-fox[data-form='6'] :is(.ks-f3,.ks-f4,.ks-f5,.ks-f6),.ks-fox[data-form='7'] :is(.ks-f3,.ks-f4,.ks-f6,.ks-f7),.ks-fox[data-form='8'] :is(.ks-f3,.ks-f4,.ks-f7,.ks-f8),.ks-fox[data-form='9'] :is(.ks-f3,.ks-f4,.ks-f7,.ks-f8,.ks-f9){display:inline}
+[data-state=butterfly] .ks-butterfly,[data-state=leaf] .ks-leaf,[data-state=orb] .ks-orb,[data-state=dream] .ks-dream,[data-state=wave] .ks-paw{display:inline;animation:ks-prop-float 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+:is([data-state=butterfly],[data-state=leaf],[data-state=groom]) .ks-head{animation:ks-tilt 1s ease-in-out 2}
+[data-state=ear] .ks-head>path:first-child{transform-origin:130px 90px;animation:ks-ear .3s ease-in-out 4}
+[data-state=sneeze] .ks-body{animation:ks-sneeze .65s ease-out 2}
+[data-state=sneeze] .ks-sparks{animation:ks-twinkle .25s 6}
+:is([data-state=yawn],[data-state=stretch]) .ks-body{animation:ks-stretch 2s ease-in-out}
+[data-state=groom] .ks-tail{animation:ks-sway .6s ease-in-out 3}
+[data-state=trick] .ks-body{animation:ks-trick 2s ease-in-out}
+[data-state=chase] .ks-body,[data-state=spin] .ks-body{animation:ks-turn 1s ease-in-out 2}
+[data-state=wave] .ks-paw{animation:ks-wave .45s ease-in-out 4}
+[data-state=orb] .ks-orb{filter:drop-shadow(0 0 6px var(--ks-accent))}
+@keyframes ks-prop-float{0%,100%{transform:translate(0,0) rotate(-10deg)}50%{transform:translate(-15px,-12px) rotate(14deg)}}
+@keyframes ks-ear{50%{transform:skewX(6deg)}}
+@keyframes ks-sneeze{0%,100%{transform:none}35%{transform:scale(1.04,.85) translateY(6px)}55%{transform:translateY(-9px) rotate(-8deg)}}
+@keyframes ks-stretch{0%,100%{transform:none}50%{transform:scale(1.08,.85) translateY(7px)}}
+@keyframes ks-trick{0%,100%{opacity:1;transform:none}40%,60%{opacity:0;transform:scale(.4);filter:blur(5px)}}
+@keyframes ks-turn{0%{transform:perspective(350px) rotateY(0)}100%{transform:perspective(350px) rotateY(360deg)}}
+@keyframes ks-wave{50%{transform:rotate(-25deg) translateY(-7px)}}
+#kitsune-dialog input[type=range]{max-width:50%;accent-color:var(--ks-accent)}
+#kitsune-dialog select.ks-input{background:var(--ks-panel)}
+
+/* V5: transparent, independent foreground layer. */
+#kitsune-companion{position:fixed!important;inset:auto; margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;max-width:none;max-height:none;z-index:2147483647!important;pointer-events:none!important;}
+#kitsune-companion::backdrop{background:transparent;pointer-events:none;backdrop-filter:none;}
+#kitsune-companion .ks-mascot{pointer-events:auto!important;touch-action:none; -webkit-tap-highlight-color:transparent;}
+#kitsune-companion .ks-hidden{pointer-events:auto!important;}
+#kitsune-companion[data-paused=true]{visibility:visible;}
+#kitsune-companion[data-paused=true] .ks-mascot,#kitsune-companion[data-paused=true] .ks-hidden{pointer-events:auto!important;}
+.ks-fox .ks-face-happy,.ks-fox .ks-face-determined{display:none}
+:is([data-state=celebrate],[data-state=wave],[data-state=spin]) .ks-face-happy{display:inline}
+:is([data-state=celebrate],[data-state=wave],[data-state=spin],[data-state=stretch],[data-state=sneeze]) .ks-eyes{display:none}
+[data-state=stretch] .ks-face-determined{display:inline}
+[data-state=sneeze] .ks-face-alt{display:inline}
+
+/* V6: the welcome intro and companion settings take precedence over the foreground mascot. */
+#kitsune-companion[data-suppressed="true"] { display: none !important; }
+body:has(#welcomeIntro) #kitsune-companion,
+body:has(#kitsune-dialog[open]) #kitsune-companion { display: none !important; }
+/* ===== KITSUNE — SMOOTH PORTAL TRICK ===== */
+
+@keyframes ks-trick {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: none;
+    }
+
+    25% {
+        opacity: 0.7;
+        transform: translateY(-6px) scale(0.75);
+        filter: blur(2px) brightness(1.4);
+    }
+
+    45% {
+        opacity: 0;
+        transform: translateY(5px) scale(0.1);
+        filter: blur(6px);
+    }
+
+    55% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.1);
+    }
+
+    80% {
+        opacity: 1;
+        transform: translateY(-5px) scale(1.05);
+        filter: blur(0) brightness(1.2);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: none;
+    }
+}
+
+#kitsune-companion[data-state="trick"] .ks-body {
+    animation: ks-trick 1.6s
+        cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+#kitsune-companion[data-state="trick"] .ks-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ks-portal-ring 1.6s ease-in-out both;
+}
+/* ===== KITSUNE — SMOOTH PORTAL ANIMATION ===== */
+
+#kitsune-companion[data-state="portal"] .ks-body {
+    animation: ks-portal-reveal 1.6s
+        cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Magical portal ring */
+#kitsune-companion[data-state="portal"] .ks-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ks-portal-ring 1.6s ease-in-out both;
+}
+
+/* Magical particles */
+#kitsune-companion[data-state="portal"] .ks-sparks {
+    animation: ks-portal-sparks 1.6s ease-in-out both;
+}
+
+/* Character materialization */
+@keyframes ks-portal-reveal {
+    0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.25);
+        filter: blur(8px) brightness(2);
+    }
+
+    25% {
+        opacity: 0.45;
+        transform: translateY(8px) scale(0.65);
+        filter: blur(4px) brightness(1.6);
+    }
+
+    55% {
+        opacity: 1;
+        transform: translateY(-8px) scale(1.04);
+        filter: blur(0) brightness(1.15);
+    }
+
+    80% {
+        transform: translateY(-3px) scale(0.99);
+        filter: brightness(1);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: none;
+    }
+}
+
+/* Expanding spiritual ring */
+@keyframes ks-portal-ring {
+    0% {
+        opacity: 0;
+        transform: scale(0.15) rotate(-35deg);
+    }
+
+    30% {
+        opacity: 0.9;
+        transform: scale(0.85) rotate(0deg);
+    }
+
+    65% {
+        opacity: 0.5;
+        transform: scale(1.15) rotate(25deg);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.4) rotate(45deg);
+    }
+}
+
+/* Soft particle transition */
+@keyframes ks-portal-sparks {
+    0% {
+        opacity: 0;
+    }
+
+    35% {
+        opacity: 1;
+    }
+
+    65% {
+        opacity: 0.7;
+    }
+
+    100% {
+        opacity: 0.35;
+    }
+}
+
+/* Prevent Kitsune from flashing before portal entry */
+
+#kitsune-companion[data-entering="true"] {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: none !important;
+}
+
+#kitsune-companion[data-entering="true"] * {
+    pointer-events: none !important;
+}
