@@ -1,3 +1,186 @@
+
+import {readFocus,stats,duration} from './focus/model.js';
+import {dateKey,historyRows,record,list} from './legacy/model.js';
+const monthRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
+export function extendedMonthMetrics(year,month,source={}) {
+ const prefix=`${year}-${String(month+1).padStart(2,'0')}`;
+ const end=new Date(year,month+1,0).getDate(), from=prefix+'-01', to=prefix+'-'+String(end).padStart(2,'0');
+ const rows=historyRows(source.history??window.missionHistory??monthRead('missionHistory',{})).filter(r=>r.key.startsWith(prefix));
+ const events=rows.flatMap(r=>r.events.filter(e=>e.status==='completed'));
+ const focus=stats(source.focus??readFocus().history,{from,to});
+ const dated=(items,field,eligible=()=>true)=>list(items).filter(x=>eligible(x)&&dateKey(x[field]).startsWith(prefix));
+ const masteries=source.masteries??monthRead('standout_masteries',[]);
+ const treasures=record(source.treasures??monthRead('standout_treasures_v1',{}));
+ const season=record(source.season??monthRead('standoutSeasonState',{}));
+ const cards=Object.values(record(source.cards??monthRead('ownedCards',{})));
+ const weeks=Array.from({length:Math.ceil(end/7)},(_,i)=>({label:`${i*7+1}–${Math.min(end,(i+1)*7)}`,missions:0,focusMinutes:0}));
+ // Monthly-only legacy buckets cannot be allocated to a specific week.
+ for(const r of rows){if(r.key.length===10){const i=Math.floor((Number(r.key.slice(8))-1)/7);if(weeks[i])weeks[i].missions+=r.completed;}}
+ for(const [day,ms] of Object.entries(focus.days)){const i=Math.floor((Number(day.slice(8))-1)/7);if(weeks[i])weeks[i].focusMinutes+=ms/60000;}
+ return {missions:rows.reduce((sum,r)=>sum+r.completed,0),missed:rows.reduce((sum,r)=>sum+r.missed,0),
+   dailyChallenges:events.filter(e=>e.type==='daily-challenge'||e.missionId==='daily-challenge').length,
+   hardcoreMissions:events.filter(e=>e.type==='hardcore').length,recurringMissions:events.filter(e=>e.type==='recurring').length,
+   focusMinutes:focus.total/60000,focusSessions:focus.rows.length,longestFocusMinutes:focus.rows.reduce((max,r)=>Math.max(max,r.durationMs/60000),0),focusDays:Object.keys(focus.days).length,focusTotal:focus.total,subjects:focus.subjects,
+   masteries:dated(masteries,'completedAt',m=>m.completed===true).length,
+   masteryMilestones:dated(list(masteries).flatMap(m=>list(m.milestones)),'completedAt',m=>m.completed===true).length,
+   cards:dated(cards,'mintedAt').length,achievements:dated(source.achievements??monthRead('achievements',[]),'unlockedAt',a=>a.unlocked===true).length,
+   badges:dated(source.badges??monthRead('earnedBadges',[]),'earnedAt').length,
+   treasures:Object.values(record(treasures.owned)).filter(date=>dateKey(date).startsWith(prefix)).length,
+   seasonRewards:Object.values(record(season.rewards)).filter(r=>r?.claimed===true&&dateKey(r.claimedAt).startsWith(prefix)).length,
+   weeks,daysInMonth:end};
+}
+// The detailed report is a visible part of Monthly Summary, not a closed accordion.
+export function analysisTimeline(year,month,history,focusHistory,limit){
+ const daysInMonth=new Date(year,month+1,0).getDate();
+ const prefix=`${year}-${String(month+1).padStart(2,'0')}`;
+ const n=Math.max(0,Math.min(daysInMonth,limit??daysInMonth));
+ const days=Array.from({length:n},(_,i)=>({day:i+1,completed:0,missed:0,focusMs:0,net:0}));
+ let undated=0;
+ for(const r of historyRows(history)){if(!r.key.startsWith(prefix))continue;if(r.key.length!==10){undated+=r.completed+r.missed;continue;}const day=days[Number(r.key.slice(8))-1];if(day){day.completed+=r.completed;day.missed+=r.missed;day.net+=r.net;}}
+ const focus=stats(focusHistory,{from:prefix+'-01',to:prefix+'-'+String(n).padStart(2,'0')});
+ if(n)for(const [key,ms] of Object.entries(focus.days)){const day=days[Number(key.slice(8))-1];if(day)day.focusMs+=ms;}
+ const total=days.reduce((acc,d)=>({completed:acc.completed+d.completed,missed:acc.missed+d.missed,focusMs:acc.focusMs+d.focusMs,net:acc.net+d.net}),{completed:0,missed:0,focusMs:0,net:0});
+ const active=days.filter(d=>d.completed||d.focusMs).length;
+ return {days,total,active,undated,focus,daysInMonth};
+}
+// Separate, compact analytical panels. Existing summary and legacy report remain intact.
+function renderExtendedSummary(year,month,host){
+ if(!host)return;
+ host.querySelector('#monthlyExtendedDetails')?.remove();
+ const summaryText=host.querySelector('#monthlySummaryText');if(summaryText)summaryText.hidden=true;
+ let panel=document.getElementById('monthlyExtendedSummary');
+ if(!panel){panel=document.createElement('div');panel.id='monthlyExtendedSummary';}
+ // A sibling, rather than a large nested summary card.
+ if(host.nextElementSibling!==panel)host.after(panel);
+ panel.replaceChildren();panel.removeAttribute('style');
+ if(!document.getElementById('so-monthly-analysis-style')){
+   const style=document.createElement('style');style.id='so-monthly-analysis-style';style.textContent=`
+   #monthlyExtendedSummary{--analysis-accent:var(--so-text,var(--premium-accent,var(--report-blue,#4f8cff)));--analysis-edge:var(--report-border,rgba(255,255,255,.08));color:var(--report-text,currentColor);display:grid;gap:12px;width:100%;max-width:760px;min-width:0;margin:0 auto 20px;font:inherit;box-sizing:border-box;}
+   #monthlyExtendedSummary *{box-sizing:border-box;min-width:0;}
+   #monthlyExtendedSummary .so-analysis-panel{display:grid;gap:14px;padding:16px;background:var(--report-card,var(--so-panel,#111720));border:1px solid var(--analysis-edge);border-radius:12px;overflow:hidden;}
+   #monthlyExtendedSummary .so-analysis-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+   #monthlyExtendedSummary .so-analysis-head h4{margin:0;font-size:15px;line-height:1.25;font-weight:650;letter-spacing:-.02em;color:inherit;}
+   #monthlyExtendedSummary .so-analysis-meta{color:var(--report-muted,#a6b0bf);font-size:10px;font-weight:400;line-height:1.4;text-align:right;}
+   #monthlyExtendedSummary .so-analysis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;}
+   #monthlyExtendedSummary .so-analysis-cell{display:grid;gap:4px;align-content:start;}
+   #monthlyExtendedSummary .so-analysis-value{font-size:clamp(16px,4.4vw,23px);font-weight:650;line-height:1.15;letter-spacing:-.035em;color:var(--analysis-accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+   #monthlyExtendedSummary .so-analysis-label{font-size:10px;line-height:1.35;color:var(--report-muted,#a6b0bf);overflow-wrap:anywhere;}
+   #monthlyExtendedSummary .so-analysis-chart{display:grid;gap:7px;padding-top:12px;border-top:1px solid var(--analysis-edge);}
+   #monthlyExtendedSummary .so-analysis-chart h5{font-size:11px;font-weight:600;margin:0;line-height:1.3;color:inherit;}
+   #monthlyExtendedSummary .so-analysis-chart svg{display:block;width:100%;height:auto;max-height:180px;overflow:visible;}
+   #monthlyExtendedSummary .so-analysis-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--report-muted,#a6b0bf);}
+   #monthlyExtendedSummary .so-analysis-legend span{display:inline-flex;align-items:center;gap:5px;}
+   #monthlyExtendedSummary .so-analysis-legend i{display:inline-block;width:15px;height:0;border-top:2px solid var(--analysis-accent);}
+   #monthlyExtendedSummary .so-analysis-legend i.dashed{border-top:2px dashed var(--report-muted,#a6b0bf);}
+   #monthlyExtendedSummary .so-analysis-bars{display:grid;gap:8px;}
+   #monthlyExtendedSummary .so-analysis-bar-row{display:grid;grid-template-columns:minmax(64px,1fr) minmax(36px,1.5fr) auto;align-items:center;gap:8px;font-size:10px;line-height:1.35;}
+   #monthlyExtendedSummary .so-analysis-bar-row span{overflow-wrap:anywhere;}
+   #monthlyExtendedSummary .so-analysis-track{height:5px;background:color-mix(in srgb,currentColor 10%,transparent);border-radius:4px;overflow:hidden;}
+   #monthlyExtendedSummary .so-analysis-track i{display:block;height:100%;background:var(--analysis-accent);border-radius:4px;}
+   #monthlyExtendedSummary .so-analysis-empty,#monthlyExtendedSummary .so-analysis-foot{margin:0;color:var(--report-muted,#a6b0bf);font-size:10px;line-height:1.5;}
+   #monthlyExtendedSummary .so-analysis-foot{padding:0 3px;}
+   #monthlyExtendedSummary .so-analysis-hero{display:flex;align-items:center;gap:12px;}
+   #monthlyExtendedSummary .so-analysis-ring{flex:0 0 64px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--analysis-accent) var(--analysis-rate),color-mix(in srgb,currentColor 10%,transparent) 0);}
+   #monthlyExtendedSummary .so-analysis-ring>span{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--report-card,#111720);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;}
+   #monthlyExtendedSummary .so-analysis-ring-wrap{display:grid;justify-items:center;gap:5px;}
+   #monthlyExtendedSummary .so-analysis-hero>.so-analysis-grid{flex:1;grid-template-columns:repeat(2,minmax(0,1fr));}
+   @media(min-width:600px){#monthlyExtendedSummary .so-analysis-panel{padding:20px;}#monthlyExtendedSummary .so-analysis-chart svg{max-height:210px;}#monthlyExtendedSummary .so-analysis-grid{gap:14px 12px;}}
+   @media(max-width:350px){#monthlyExtendedSummary .so-analysis-panel{padding:12px;}#monthlyExtendedSummary .so-analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+   `;document.head.append(style);
+ }
+ const make=(tag,cls='',txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n;};
+ const history=window.missionHistory??monthRead('missionHistory',{}),focusHistory=readFocus().history;
+ const today=dateKey(Date.now()),prefix=`${year}-${String(month+1).padStart(2,'0')}`,current=prefix===today.slice(0,7),future=prefix>today.slice(0,7);
+ const m=extendedMonthMetrics(year,month),p=new Date(year,month-1,1);
+ const elapsed=future?0:current?Number(today.slice(8)):m.daysInMonth;
+ const t=analysisTimeline(year,month,history,focusHistory,elapsed);
+ const previous=analysisTimeline(p.getFullYear(),p.getMonth(),history,focusHistory,current?elapsed:undefined);
+ const goals=list(window.goalsData??monthRead('goalsData',[])).filter(g=>g.achieved===true&&dateKey(g.achievedAt).startsWith(prefix)).length;
+ const actualDays=t.days.filter(d=>d.completed||d.focusMs),completions=t.total.completed,missed=t.total.missed;
+ const rate=completions+missed?Math.round(100*completions/(completions+missed)):null;
+ const fmtH=ms=>`${(ms/3600000).toFixed(1)}h`,unit=ms=>duration(ms),signed=n=>`${n>0?'+':''}${n}`;
+ const empty=(text)=>make('p','so-analysis-empty',text);
+ const section=(name,meta='')=>{const card=make('div','so-analysis-panel'),head=make('div','so-analysis-head');head.append(make('h4','',name));if(meta)head.append(make('span','so-analysis-meta',meta));card.append(head);panel.append(card);return card;};
+ const grid=items=>{const g=make('div','so-analysis-grid');for(const [value,label] of items){const c=make('div','so-analysis-cell');c.append(make('strong','so-analysis-value',value),make('span','so-analysis-label',label));g.append(c);}return g;};
+ const ns='http://www.w3.org/2000/svg',accent='var(--analysis-accent)',muted='var(--report-muted,currentColor)';
+ const chart=(host,heading,series,{format=n=>String(Math.round(n)),days=m.daysInMonth}={})=>{
+   const wrap=make('div','so-analysis-chart');wrap.append(make('h5','',heading));
+   const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 320 140');svg.setAttribute('role','img');svg.setAttribute('aria-label',`${heading}: ${series.map(s=>s.name).join(', ')}`);
+   const add=(tag,attrs,txt)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(txt!==undefined)n.textContent=txt;svg.append(n);return n;};
+   const max=Math.max(1,...series.flatMap(s=>s.values.filter(Number.isFinite))),x=i=>34+273*i/Math.max(1,days-1),y=v=>112-99*v/max;
+   for(const f of [0,.5,1]){const yy=y(max*f);add('line',{x1:34,y1:yy,x2:307,y2:yy,stroke:'currentColor','stroke-opacity':.10});add('text',{x:28,y:yy+3,'text-anchor':'end',fill:muted,'font-size':9},format(max*f));}
+   for(const i of [...new Set([0,Math.floor((days-1)/2),days-1])])add('text',{x:x(i),y:130,'text-anchor':'middle',fill:muted,'font-size':9},i+1);
+   series.forEach((s,j)=>{const values=s.values,points=values.map((v,i)=>Number.isFinite(v)?{i,v}:null).filter(Boolean),path=values.map((v,i)=>Number.isFinite(v)?`${i===0||!Number.isFinite(values[i-1])?'M':'L'}${x(i).toFixed(2)} ${y(v).toFixed(2)}`:'').join(' ');if(!points.length)return;const color=j===0?accent:muted;
+     if(j===0&&!s.dashed&&points.length>1&&points.length===points.at(-1).i-points[0].i+1){add('path',{d:`${path} L${x(points.at(-1).i)} 112 L${x(points[0].i)} 112 Z`,fill:accent,opacity:.075});}
+     add('path',{d:path,fill:'none',stroke:color,'stroke-width':j===0?2:1.6,'stroke-dasharray':s.dashed?'5 4':'none','stroke-linecap':'round','stroke-linejoin':'round'});
+     const last=points.at(-1);add('circle',{cx:x(last.i),cy:y(last.v),r:2.5,fill:color});
+   });
+   wrap.append(svg);if(series.length>1){const legend=make('div','so-analysis-legend');for(const s of series){const text=make('span');text.append(make('i',s.dashed?'dashed':''),make('span','',s.name));legend.append(text);}wrap.append(legend);}host.append(wrap);
+ };
+ const bars=(host,heading,entries,formatter)=>{const wrap=make('div','so-analysis-chart');wrap.append(make('h5','',heading));const group=make('div','so-analysis-bars'),max=Math.max(1,...entries.map(e=>e[1]));for(const [label,value] of entries){const row=make('div','so-analysis-bar-row'),track=make('div','so-analysis-track'),bar=make('i');bar.style.width=`${Math.max(0,Math.min(100,value/max*100))}%`;track.append(bar);row.append(make('span','',label),track,make('span','',formatter(value)));group.append(row);}wrap.append(group);host.append(wrap);};
+ const completionRate=rate===null?'—':rate+'%';
+ const overview=section('Overview',current?`${elapsed} / ${m.daysInMonth} days`:String(m.daysInMonth));
+ const hero=make('div','so-analysis-hero'),ring=make('div','so-analysis-ring');
+ ring.style.setProperty('--analysis-rate',`${rate??0}%`);
+ ring.setAttribute('aria-label',`Dated completion rate: ${rate===null?'unavailable':rate+'%'}`);
+ ring.append(make('span','',completionRate));
+ const ringWrap=make('div','so-analysis-ring-wrap');
+ ringWrap.append(ring,make('span','so-analysis-label','Completion'));
+ hero.append(ringWrap,grid([[m.missions,'Done'],[unit(m.focusTotal),'Focus'],[`${t.active}/${elapsed||m.daysInMonth}`,'Active days'],[signed(t.total.net),'IP']]));
+ overview.append(hero);
+ if(elapsed&&!future){
+   const streaks=t.days.filter(d=>d.completed||d.focusMs);
+   const strongest=t.focus.subjects[0];
+   if(streaks.length){
+     const best=[...streaks].sort((a,b)=>b.completed-a.completed||b.focusMs-a.focusMs)[0];
+     const info=[[`${best.day}`,'Best day'],[String(best.completed),'Best count']];
+     if(strongest)info.push([strongest[0],'Top focus'],[`${Math.round(strongest[1]/Math.max(1,t.total.focusMs)*100)}%`,'Share']);
+     overview.append(grid(info));
+   }
+ }
+
+ const mission=section('Mission performance');
+ mission.append(grid([[m.missions,'Completed'],[m.missed,'Missed'],[m.recurringMissions,'Recurring'],[m.hardcoreMissions,'Hardcore'],[m.dailyChallenges,'Challenges'],[`${t.active}`,'Active days']]));
+ if(elapsed&&!future){
+   chart(mission,'Daily missions',[{name:'Completed',values:t.days.map(d=>d.completed)},{name:'Missed',values:t.days.map(d=>d.missed),dashed:true}],{days:elapsed});
+   const weeks=Array.from({length:Math.ceil(elapsed/7)},(_,i)=>[`${i*7+1}–${Math.min(elapsed,i*7+7)}`,t.days.slice(i*7,i*7+7).reduce((n,d)=>n+d.completed,0)]);
+   bars(mission,'Weekly pace',weeks,String);
+ }
+
+ const focus=section('Focus performance');
+ focus.append(grid([[unit(m.focusTotal),'Focus time'],[m.focusSessions,'Sessions'],[m.focusDays,'Focus days'],[unit(m.focusSessions?m.focusTotal/m.focusSessions:0),'Avg. session'],[unit(m.longestFocusMinutes*60000),'Longest session'],[t.focus.subjects[0]?.[0]||'—','Top subject']]));
+ if(elapsed&&!future){
+   chart(focus,'Daily focus',[{name:'Focus',values:t.days.map(d=>d.focusMs/3600000)}],{days:elapsed,format:n=>`${Number(n.toFixed(1))}h`});
+   if(t.focus.subjects.length)bars(focus,'By subject',t.focus.subjects.slice(0,6),fmtH);
+ }
+
+ const growth=section('Personal growth');
+ growth.append(grid([[goals,'Goals'],[m.masteries,'Masteries'],[m.masteryMilestones,'Milestones'],[m.achievements,'Achievements'],[m.dailyChallenges,'Challenges'],[(completions&&t.active)?(completions/t.active).toFixed(1):'0.0','Missions / day']]))
+
+ const intelligence=section('Intelligence',current?'Live month':'Review');
+ const compare=(a,b,format)=>`${a>=b?'+':'−'}${format(Math.abs(a-b))}`;
+ if(previous.active||previous.total.missed){
+   intelligence.append(grid([[compare(completions,previous.total.completed,String),'Vs previous · done'],[compare(t.total.focusMs,previous.total.focusMs,fmtH),'Vs previous · focus'],[compare(t.active,previous.active,String),'Vs previous · active']]));
+ } else intelligence.append(grid([['—','Vs previous · done'],['—','Vs previous · focus'],['—','Vs previous · active']]));
+ if(current&&elapsed<m.daysInMonth&&elapsed>=3&&t.active>=2){
+   const cumulative=field=>{let sum=0;return t.days.map(d=>sum+=d[field]);};
+   const actual=cumulative('completed'),factual=cumulative('focusMs').map(ms=>ms/3600000);
+   const projected=values=>Array.from({length:m.daysInMonth},(_,i)=>i<elapsed-1?null:values.at(-1)+(i-elapsed+1)*values.at(-1)/elapsed);
+   intelligence.append(grid([[Math.round(completions/elapsed*m.daysInMonth),'Est. done'],[fmtH(t.total.focusMs/elapsed*m.daysInMonth),'Est. focus']]));
+   chart(intelligence,'Mission outlook',[{name:'Recorded',values:actual},{name:'Estimated',values:projected(actual),dashed:true}]);
+   chart(intelligence,'Focus outlook',[{name:'Recorded',values:factual},{name:'Estimated',values:projected(factual),dashed:true}],{format:n=>`${Number(n.toFixed(1))}h`});
+ } else if(current&&elapsed<m.daysInMonth){
+   intelligence.append(empty('Prediction unlocks after 3 days and 2 active days.'));
+ }
+
+ const rewards=section('Rewards');
+ rewards.append(grid([[m.cards,'Cards'],[m.badges,'Badges'],[m.treasures,'Treasures'],[m.seasonRewards,'Season rewards']]));
+ if(m.badges||m.cards||m.treasures||m.seasonRewards){
+   bars(rewards,'Collection spread',[['Cards',m.cards],['Badges',m.badges],['Treasures',m.treasures],['Season',m.seasonRewards]],String);
+ }
+ panel.append(make('p','so-analysis-foot','Order: Overview → Mission → Focus → Growth → Intelligence → Rewards.'));
+}
+
 /* =========================================================
    MONTHLY REPORT — MISSION TYPE PERFORMANCE
 ========================================================= */
@@ -213,6 +396,8 @@ function renderMonthlyReport(selectedYear, selectedMonth) {
     if (activeDaysElement) activeDaysElement.textContent = metrics.activeDays;
     if (pointsElement) pointsElement.textContent = metrics.improvementPoints;
 
+    // Render the visible new analysis before optional legacy sections.
+    renderExtendedSummary(year,month,document.getElementById("monthlySummaryText")?.closest(".monthly-summary-card")||document.querySelector("#monthlyReport .monthly-summary-card"));
     // Keep every existing report section in sync with the selected month.
     renderMonthlyActivityCalendar(year, month);
     renderMonthlyConsistencyChart(year, month);
@@ -221,7 +406,7 @@ function renderMonthlyReport(selectedYear, selectedMonth) {
     renderMonthlyMomentumChart(year, month);
     renderMonthlyGoalsProgress(year, month);
     renderMonthlyInsights(year, month);
-    renderMonthlySummary(year, month);
+    renderMonthlySummary(year, month, true);
     renderMonthlyDailyChallenges(year, month);
 
     // Keep the dropdown synchronized with the displayed report.
@@ -250,8 +435,15 @@ function initializeMonthlyReportSelector() {
     const currentMonth = now.getMonth();
 
     // Find the earliest month recorded in mission history.
-    const historyDates = Object.keys(window.missionHistory || {})
-        .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date))
+    const historyDates = [...Object.keys(window.missionHistory || {}),
+        ...readFocus().history.map(s=>dateKey(s.endedAt)),
+        ...list(window.goalsData??monthRead('goalsData',[])).map(g=>dateKey(g.achievedAt)),
+        ...list(monthRead('standout_masteries',[])).map(m=>dateKey(m.completedAt)),
+        ...Object.values(record(monthRead('ownedCards',{}))).map(c=>dateKey(c?.mintedAt)),
+        ...list(monthRead('earnedBadges',[])).map(b=>dateKey(b.earnedAt)),
+        ...list(monthRead('achievements',[])).map(a=>dateKey(a.unlockedAt)),
+        ...Object.values(record(record(monthRead('standout_treasures_v1',{})).owned)).map(dateKey)]
+        .filter(date => /^\d{4}-(0[1-9]|1[0-2])(?:-\d{2})?$/.test(date)&&Number(date.slice(0,4))>=1900&&date.slice(0,7)<=`${currentYear}-${String(currentMonth+1).padStart(2,'0')}`)
         .sort();
 
     let firstYear = currentYear;
@@ -338,7 +530,7 @@ function initializeMonthlyReportSelector() {
 
 function getMonthlyMomentumHistory(year, month) {
 
-    const history = window.Momentum.getHistory();
+    const history = (window.Momentum?.getHistory?.()||{});
 
     const prefix =
         `${year}-${String(month + 1).padStart(2, "0")}`;
@@ -507,7 +699,7 @@ function calculateMonthlyMomentum(year, month) {
         `${year}-${String(month + 1).padStart(2, "0")}`;
 
     const history =
-        window.Momentum.getHistory();
+        (window.Momentum?.getHistory?.()||{});
 
     const entries =
         Object.entries(history)
@@ -895,15 +1087,15 @@ function generateMonthlySummary(year, month) {
 
     let dailyChallengeInsight = "";
 
-    if (dailyChallenges === 1) {
+    if (dailyChallenges.completed === 1) {
 
         dailyChallengeInsight =
-            "You conquered 1 Daily Challenge this month.";
+            "You completed 1 Daily Challenge this month.";
 
-    } else if (dailyChallenges > 1) {
+    } else if (dailyChallenges.completed > 1) {
 
         dailyChallengeInsight =
-            `You conquered ${dailyChallenges} Daily Challenges this month.`;
+            `You completed ${dailyChallenges.completed} Daily Challenges this month.`;
 
     }
 
@@ -1464,7 +1656,7 @@ function renderMonthlyMomentumChart(year, month) {
 
 function getMonthlyEnergyHistory(year, month) {
 
-    const history = window.Momentum.getHistory();
+    const history = (window.Momentum?.getHistory?.()||{});
 
     const prefix =
         `${year}-${String(month + 1).padStart(2, "0")}`;
@@ -1616,7 +1808,7 @@ function renderMonthlyInsights(year, month) {
 
 }
 
-function renderMonthlySummary(year, month) {
+function renderMonthlySummary(year, month, analysisAlreadyRendered=false) {
 
     ({ year, month } = resolveReportMonth(year, month));
 
@@ -1659,8 +1851,8 @@ function renderMonthlySummary(year, month) {
 
 
     if (text) {
-        text.textContent =
-            summary.summary;
+        text.textContent = summary.summary;
+        text.hidden = true;
     }
 
 
@@ -1680,7 +1872,7 @@ function renderMonthlySummary(year, month) {
         goals.textContent =
             `${summary.goalsCompleted}/${summary.goalsTotal}`;
     }
-
+    if(!analysisAlreadyRendered)renderExtendedSummary(year,month,text?.closest('.monthly-summary-card')||document.querySelector("#monthlyReport .monthly-summary-card"));
 }
 /* =========================================================
    MONTHLY REPORT — ACTIVITY CALENDAR

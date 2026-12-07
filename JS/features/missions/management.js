@@ -416,3 +416,63 @@ export const missionManagement = Object.freeze({
 window.addMission = addMission;
 window.updateMission = updateMission;
 window.deleteMission = deleteMission;
+
+// Reorder existing mission nodes, not their contents or IDs. The original saveData
+// persists their DOM order and all occurrence/XP/deadline metadata unchanged.
+export function installMissionOrdering(list = document.getElementById('mission-list')) {
+    if (!list?.dataset || typeof list.addEventListener !== 'function' || typeof MutationObserver === 'undefined' || list.dataset.orderingReady === 'true') return;
+    list.dataset.orderingReady = 'true';
+    const rows = () => [...list.children].filter(n => n.matches('li'));
+    let drag = null;
+    function handles() {
+        for (const li of rows()) {
+            let handle = li.querySelector('.so-mission-grip');
+            if (!handle) { handle = document.createElement('button'); handle.type='button'; handle.className='so-mission-grip'; }
+            // Out of flow: no change to text, deadline, or completion layout.
+            if(handle.parentNode!==li)li.append(handle);
+            if(handle.textContent)handle.textContent='';
+            handle.setAttribute('aria-label','Reorder mission. Use up or down arrow keys.');
+            handle.title='Drag this right edge to reorder';
+            if(getComputedStyle(li).position==='static')li.style.position='relative';
+            Object.assign(handle.style,{position:'absolute',top:'0',right:'0',bottom:'0',left:'auto',width:'40px',minWidth:'0',maxWidth:'40px',height:'100%',minHeight:'0',padding:'0',margin:'0',touchAction:'none',cursor:'grab',background:'transparent',border:'0',borderRadius:'0',boxShadow:'none',color:'transparent',opacity:'0',zIndex:'1',transform:'none',WebkitTapHighlightColor:'transparent'});
+            // The existing completion button always wins when it overlaps the drag strip.
+            const complete=li.querySelector('.complete-btn');
+            if(complete){if(getComputedStyle(complete).position==='static')complete.style.position='relative';complete.style.zIndex='2';}
+        }
+    }
+    function saveOrder() { try { window.saveData?.(); } catch { window.customAlert?.('Could not save the mission order.'); } }
+    list.addEventListener('click', e => {
+        if (e.target.closest?.('.so-mission-grip')) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    list.addEventListener('keydown', e => {
+        const h=e.target.closest?.('.so-mission-grip'); if(!h||!['ArrowUp','ArrowDown'].includes(e.key))return;
+        e.preventDefault();e.stopPropagation();const li=h.closest('li'), all=rows(),i=all.indexOf(li),j=i+(e.key==='ArrowUp'?-1:1);
+        if(j<0||j>=all.length)return;
+        list.insertBefore(li,e.key==='ArrowUp'?all[j]:all[j].nextSibling);saveOrder();h.focus({preventScroll:true});
+    });
+    list.addEventListener('pointerdown', e => {
+        const h=e.target.closest?.('.so-mission-grip'); if(!h||e.button!==0||!e.isPrimary||drag)return;
+        e.preventDefault();e.stopPropagation();const li=h.closest('li');
+        drag={id:e.pointerId,li,order:rows(),y:e.clientY,started:false,opacity:li.style.opacity};
+        try{list.setPointerCapture(e.pointerId);}catch{}
+    });
+    list.addEventListener('pointermove', e => {
+        if(!drag||drag.id!==e.pointerId)return;
+        if(!drag.li.isConnected){end(e,true);return;}
+        if(!drag.started&&Math.abs(e.clientY-drag.y)<5)return;
+        drag.started=true; e.preventDefault(); drag.li.style.opacity='.65';
+        const others=rows().filter(n=>n!==drag.li);
+        const before=others.find(n=>{const r=n.getBoundingClientRect();return e.clientY<r.top+r.height/2;})||null;
+        if(drag.li.nextElementSibling!==before)list.insertBefore(drag.li,before);
+        if(e.clientY<60)window.scrollBy(0,-12);else if(e.clientY>innerHeight-90)window.scrollBy(0,12);
+    });
+    function end(e,cancel=false){
+        if(!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;d.li.style.opacity=d.opacity;
+        if(cancel&&d.started){for(const n of d.order)if(n.parentNode===list)list.append(n);}
+        if(!cancel&&d.started)saveOrder();
+        try{if(list.hasPointerCapture(e.pointerId))list.releasePointerCapture(e.pointerId);}catch{}
+    }
+    list.addEventListener('pointerup',e=>end(e));list.addEventListener('pointercancel',e=>end(e,true));list.addEventListener('lostpointercapture',e=>end(e,true));
+    new MutationObserver(handles).observe(list,{childList:true,subtree:true});handles();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>installMissionOrdering(),{once:true});else installMissionOrdering();

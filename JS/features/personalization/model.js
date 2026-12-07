@@ -1,10 +1,11 @@
 /** Pure preferences, color extraction and contrast utilities. */
 export const THEME_KEY='standoutAdaptiveThemeV1', ROOM_KEY='standoutTrophyRoomV1';
 export const MODES=['original','adaptive','custom','seasonal','time','card'];
+export const ROOM_CAPACITY=15;
 export const ROOM_STYLES=['gallery','emerald','gold','violet'];
 export const hex=(v,fallback='#3b82f6')=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():fallback;
 export function normalizeTheme(raw={}){raw=raw&&typeof raw==='object'?raw:{};return {mode:MODES.includes(raw.mode)?raw.mode:'original',accent:hex(raw.accent),surface:hex(raw.surface,'#111827'),card:typeof raw.card==='string'?raw.card.slice(0,180):'',intensity:Math.min(100,Math.max(0,Number.isFinite(Number(raw.intensity))?Number(raw.intensity):65))};}
-export function normalizeRoom(raw,ids=[],defaults=[]){raw=raw&&typeof raw==='object'?raw:{};const owned=new Set(ids);return {style:ROOM_STYLES.includes(raw.style)?raw.style:'gallery',layout:raw.layout==='wide'?'wide':'classic',lighting:raw.lighting==='soft'?'soft':'spotlight',cards:[...new Set((Array.isArray(raw.cards)?raw.cards:Array.isArray(defaults)?defaults:[]).filter(id=>owned.has(id)))].slice(0,6)};}
+export function normalizeRoom(raw,ids=[],defaults=[]){raw=raw&&typeof raw==='object'?raw:{};const owned=new Set(ids);return {style:ROOM_STYLES.includes(raw.style)?raw.style:'gallery',layout:raw.layout==='wide'?'wide':'classic',lighting:raw.lighting==='soft'?'soft':'spotlight',cards:[...new Set((Array.isArray(raw.cards)?raw.cards:Array.isArray(defaults)?defaults:[]).filter(id=>owned.has(id)))].slice(0,ROOM_CAPACITY)};}
 export const rgb=h=>[1,3,5].map(i=>parseInt(hex(h).slice(i,i+2),16));
 const toHex=a=>'#'+a.map(v=>Math.round(Math.min(255,Math.max(0,v))).toString(16).padStart(2,'0')).join('');
 export function hsl(color){const [r,g,b]=rgb(color).map(v=>v/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,l=(hi+lo)/2;let h=0;if(d)h=(hi===r?(g-b)/d+(g<b?6:0):hi===g?(b-r)/d+2:(r-g)/d+4)*60;return [h,d?d/(1-Math.abs(2*l-1)):0,l];}

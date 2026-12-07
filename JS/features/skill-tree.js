@@ -32,12 +32,12 @@ function init() {
     function read() {
         return Array.from(list.querySelectorAll('.skill')).map((el, i) => ({
             el, i, name: el.querySelector('strong')?.textContent.trim() || 'Skill',
-            xp: totalXP(el.dataset.level ?? el.querySelector('.skill-level')?.textContent.match(/\d+/)?.[0], el.dataset.xp)
-        }));
+            xp: totalXP(el.dataset.level ?? el.querySelector('.skill-level')?.textContent.match(/\d+/)?.[0], el.dataset.xp), priority: el.dataset.prioritySkill === 'true'
+        })).sort((a,b)=>Number(b.priority)-Number(a.priority)||a.i-b.i);
     }
     function render(force = false) {
         const skills = read();
-        const next = JSON.stringify(skills.map(s => [s.name, s.xp]));
+        const next = JSON.stringify(skills.map(s => [s.name, s.xp, s.priority]));
         if (!force && signature === next && (!skills.length || skills.some(s => s.el === selected))) return;
         signature = next;
         if (!skills.some(s => s.el === selected)) selected = skills[0]?.el || null;
@@ -62,7 +62,7 @@ function init() {
                 const branch = button('st-branch','',()=>{selected=skill.el;opened=true;render(true);});
                 branch.dataset.skillIndex=String(skill.i);
                 branch.setAttribute('aria-haspopup','dialog');
-                branch.append(element('span','st-branch-icon','◇'),element('span','st-branch-name',skill.name),element('small','',`${skill.xp} XP${skill.xp>=1000?' · Legend':''}`),element('span','st-view','View progression ›'));
+                branch.append(element('span','st-branch-icon',skill.priority?'★':'◇'),element('span','st-branch-name',skill.name),element('small','',`${skill.xp} XP${skill.xp>=1000?' · Legend':''}`),element('span','st-view','View progression ›'));
                 branches.append(branch);
             }
             if (skills.length>1) {
@@ -96,13 +96,27 @@ function init() {
             const footer = element('div','st-remove-area');
             const remove = button('st-remove','',()=>{
                 footer.replaceChildren(element('p','st-muted',`Remove ${active.name}? Its XP will be lost and linked missions will be unlinked.`),
-                    button('st-action','Cancel',()=>footer.replaceChildren(remove)),
+                    button('st-action','Cancel',()=>footer.replaceChildren(remove,priority)),
                     button('st-remove st-confirm','Confirm removal',()=>{
                         opened=false; dialog.close(); removeSkillRecord(active.el); render(true);
                     }));
             });
             remove.append(element('span','st-remove-icon','−'), element('span','','Remove skill'));
-            footer.append(remove); detail.append(footer); dialog.append(detail); panel.append(dialog);
+            const priority = button('st-action',active.priority?'★ Priority skill':'☆ Priority skill',(event)=>{
+                event.preventDefault();event.stopPropagation();
+                const enable=!active.priority;
+                for(const s of skills)delete s.el.dataset.prioritySkill;
+                if(enable)active.el.dataset.prioritySkill='true';
+                // Close before replacing the modal; old dialog close events cannot reset the new view.
+                opened=false; expanded=false; selected=active.el;
+                if(dialog.open)dialog.close();
+                try{window.saveData?.();}catch(error){console.warn('Could not save priority skill',error);}
+                signature=''; render(true);
+                root.querySelector('.st-branch')?.focus({preventScroll:true});
+            });
+            priority.setAttribute('aria-pressed',String(active.priority));priority.style.marginLeft='auto';if(active.priority)priority.style.borderColor='var(--st-accent,currentColor)';
+            priority.title=active.priority?'Remove priority':'Show this skill first in the tree';
+            footer.append(remove,priority); detail.append(footer); dialog.append(detail); panel.append(dialog);
             dialog.addEventListener('click',event=>{if(event.target===dialog) dialog.close();});
             dialog.addEventListener('close',()=>{if(!dialog.isConnected)return; opened=false;(root.querySelector(`.st-branch[data-skill-index="${active.i}"]`) || root.querySelector('.st-expand'))?.focus({preventScroll:true});});
         }
@@ -116,7 +130,7 @@ function init() {
         root.replaceChildren(panel);
         if(opened) panel.querySelector('.st-dialog')?.showModal();
     }
-    new MutationObserver(()=>render()).observe(list,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-xp','data-level']});
+    new MutationObserver(()=>render()).observe(list,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-xp','data-level','data-priority-skill']});
     render(true);
 }
 if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();

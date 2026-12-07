@@ -1,3 +1,4 @@
+import {extendedMonthMetrics} from '../monthly-report.js';
 /* =========================================================
    MONTHLY BADGES
 ========================================================= */
@@ -434,146 +435,22 @@ function getMonthlyActiveDays() {
    MONTHLY BADGE PROGRESS
 ========================================================= */
 
-function getMonthlyBadgeProgress() {
-
-    const badge =
-        getCurrentMonthlyBadge();
-
-
-    /*
-       No badge configured
-       for this month.
-    */
-
-    if (!badge) {
-
-        return null;
-
-    }
-
-
-    const requirements =
-        badge.requirements;
-
-
-    const progress = {
-
-        missions:
-            getMonthlyMissionCount(),
-
-        goals:
-            getMonthlyGoalCount(),
-
-        activeDays:
-            getMonthlyActiveDays()
-
-    };
-
-
-    /*
-       Check every requirement.
-    */
-
-    const earned =
-
-        progress.missions >=
-        requirements.missions
-
-        &&
-
-        progress.goals >=
-        requirements.goals
-
-        &&
-
-        progress.activeDays >=
-        requirements.activeDays;
-
-
-    return {
-
-        badge,
-
-        progress,
-
-        earned
-
-    };
-
+export const BADGE_PARAMETERS=Object.freeze({missions:'Missions',goals:'Goals',activeDays:'Active Days',focusMinutes:'Focus Minutes',focusSessions:'Focus Sessions',longestFocusMinutes:'Longest Session (min)',focusDays:'Focus Days',dailyChallenges:'Daily Challenges',hardcoreMissions:'Hardcore Missions',recurringMissions:'Recurring Missions',masteries:'Masteries',masteryMilestones:'Mastery Milestones',cards:'Cards Collected',achievements:'Achievements',treasures:'Treasures Collected'});
+export function evaluateRequirements(requirements,progress){
+ const entries=Object.entries(requirements||{});
+ return entries.length===3&&entries.every(([key,target])=>Object.hasOwn(BADGE_PARAMETERS,key)&&Number.isSafeInteger(target)&&target>0&&Number(progress[key])>=target);
 }
-
-
-/* =========================================================
-   BADGE REQUIREMENT STATUS
-========================================================= */
-
-function getMonthlyBadgeRequirementStatus() {
-
-    const data =
-        getMonthlyBadgeProgress();
-
-
-    if (!data) {
-
-        return null;
-
-    }
-
-
-    const requirements =
-        data.badge.requirements;
-
-
-    return {
-
-        missions: {
-
-            current:
-                data.progress.missions,
-
-            required:
-                requirements.missions,
-
-            complete:
-                data.progress.missions >=
-                requirements.missions
-
-        },
-
-
-        goals: {
-
-            current:
-                data.progress.goals,
-
-            required:
-                requirements.goals,
-
-            complete:
-                data.progress.goals >=
-                requirements.goals
-
-        },
-
-
-        activeDays: {
-
-            current:
-                data.progress.activeDays,
-
-            required:
-                requirements.activeDays,
-
-            complete:
-                data.progress.activeDays >=
-                requirements.activeDays
-
-        }
-
-    };
-
+function getMonthlyBadgeProgress(){
+ const badge=getCurrentMonthlyBadge();if(!badge)return null;
+ const [year,month]=getCurrentBadgeKey().split('-').map(Number);
+ const extra=extendedMonthMetrics(year,month-1);
+ const progress={...extra,missions:getMonthlyMissionCount(),goals:getMonthlyGoalCount(),activeDays:getMonthlyActiveDays()};
+ return {badge,progress,earned:getEarnedBadges().some(b=>b.id===badge.id)||evaluateRequirements(badge.requirements,progress)};
 }
-
+function getMonthlyBadgeRequirementStatus(){
+ const data=getMonthlyBadgeProgress();if(!data)return null;
+ return Object.fromEntries(Object.entries(data.badge.requirements||{}).map(([key,required])=>[key,{current:Math.max(0,Number(data.progress[key])||0),required,complete:Object.hasOwn(BADGE_PARAMETERS,key)&&Number.isSafeInteger(required)&&required>0&&Number(data.progress[key])>=required}]));
+}
 
 /* =========================================================
    BADGE DEBUG
@@ -626,18 +503,7 @@ function debugMonthlyBadge() {
 
     if (progress) {
 
-        console.log(
-            `Missions: ${progress.progress.missions} / ${progress.badge.requirements.missions}`
-        );
-
-        console.log(
-            `Goals: ${progress.progress.goals} / ${progress.badge.requirements.goals}`
-        );
-
-        console.log(
-            `Active Days: ${progress.progress.activeDays} / ${progress.badge.requirements.activeDays}`
-        );
-
+        for(const [key,target] of Object.entries(progress.badge.requirements))console.log(`${BADGE_PARAMETERS[key]||key}: ${progress.progress[key]} / ${target}`);
         console.log(
             "Earned:",
             progress.earned
@@ -978,43 +844,7 @@ function renderMonthlyBadgePage() {
         0;
 
 
-    const requirementData = [
-
-        {
-            name: "Missions",
-
-            current:
-                progress.missions,
-
-            required:
-                requirements.missions
-
-        },
-
-        {
-            name: "Goals",
-
-            current:
-                progress.goals,
-
-            required:
-                requirements.goals
-
-        },
-
-        {
-            name: "Active Days",
-
-            current:
-                progress.activeDays,
-
-            required:
-                requirements.activeDays
-
-        }
-
-    ];
-
+    const requirementData = Object.entries(requirements||{}).map(([key,required])=>({name:BADGE_PARAMETERS[key]||'Unknown criterion',current:Math.floor(Number(progress[key])||0),required,valid:Object.hasOwn(BADGE_PARAMETERS,key)&&Number.isSafeInteger(required)&&required>0}));
 
     requirementsElement.replaceChildren();
 
@@ -1026,7 +856,7 @@ function renderMonthlyBadgePage() {
 
 
             const complete =
-                requirement.current >=
+                requirement.valid && requirement.current >=
                 requirement.required;
 
 
@@ -1546,4 +1376,5 @@ window.getEarnedBadges = getEarnedBadges;
 window.saveEarnedBadges = saveEarnedBadges;
 window.checkAndAwardMonthlyBadge = checkAndAwardMonthlyBadge;
 window.renderBadgeCollection = renderBadgeCollection;
+
 

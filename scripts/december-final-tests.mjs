@@ -1,0 +1,28 @@
+// Run from the project root: node scripts/december-final-tests.mjs
+import assert from 'node:assert/strict';
+const memory=new Map();
+globalThis.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)};
+globalThis.window={missionHistory:{},goalsData:[]};
+globalThis.document={addEventListener(){},getElementById(){return null;}};
+const {extendedMonthMetrics}=await import('../JS/features/monthly-report.js');
+const {evaluateRequirements,BADGE_PARAMETERS}=await import('../JS/features/badges/badges.js');
+const {normalizeState,removeRecordedSession,finish,makeSession}=await import('../JS/features/focus/model.js');
+const {capture,normalize}=await import('../JS/features/worlds/model.js');
+const date=Date.parse('2026-12-05T18:00:00+05:30');
+const sessions=[{id:'first',title:'Study',mode:'countdown',startedAt:date-7200000,endedAt:date,durationMs:7200000},{id:'second',title:'Study',mode:'countdown',startedAt:date-3600000,endedAt:date,durationMs:3600000}];
+const source={history:{'2026-12-05':{completed:2,missed:1,events:[{status:'completed',type:'daily-challenge'},{status:'completed',type:'recurring'}]}},focus:sessions,masteries:[{completed:true,completedAt:date,milestones:[{completed:true,completedAt:date}]}],cards:{a:{mintedAt:date}},achievements:[{unlocked:true,unlockedAt:date}],badges:[{earnedAt:date}],treasures:{owned:{'portal:rift':'2026-12-05'}},season:{rewards:{5:{claimed:true,claimedAt:date}}}};
+const metrics=extendedMonthMetrics(2026,11,source);
+assert.equal(metrics.focusMinutes,180);assert.equal(metrics.longestFocusMinutes,120);assert.equal(metrics.focusSessions,2);assert.equal(metrics.dailyChallenges,1);assert.equal(metrics.recurringMissions,1);assert.equal(metrics.masteries,1);assert.equal(metrics.masteryMilestones,1);assert.equal(metrics.treasures,1);assert.equal(metrics.seasonRewards,1);assert.equal(metrics.weeks[0].focusMinutes,180);
+assert.equal(Object.keys(BADGE_PARAMETERS).length,15);
+assert.equal(evaluateRequirements({focusMinutes:180,dailyChallenges:1,focusSessions:2},metrics),true);
+assert.equal(evaluateRequirements({focusMinutes:181,dailyChallenges:1,focusSessions:2},metrics),false);
+assert.equal(evaluateRequirements({focusMinutes:180,dailyChallenges:1,unknown:1},metrics),false);
+assert.equal(evaluateRequirements({focusMinutes:0,dailyChallenges:1,focusSessions:2},metrics),false);
+assert.equal(evaluateRequirements({focusMinutes:180,dailyChallenges:1},metrics),false);
+let f=normalizeState({active:null,history:sessions});f=removeRecordedSession(f,'first');assert.deepEqual(f.history.map(x=>x.id),['second']);assert.deepEqual(f.deletedSessionIds,['first']);assert.equal(removeRecordedSession(f,'unknown'),f);
+f=finish({...f,active:makeSession({id:'third',seconds:60},date)},date+60000);assert.deepEqual(f.deletedSessionIds,['first']);assert.equal(f.history.length,2);
+assert.equal(normalizeState({...f,history:[...f.history,sessions[0]]}).history.some(x=>x.id==='first'),false);
+const world=normalize({initialized:true,stars:[{id:'focus:first',type:'focus',title:'Accidental',date:'2026-12-05'},{id:'focus:second',type:'focus',title:'Keep',date:'2026-12-05'}]});
+const snapshot={history:[],missions:0,goals:[],cards:{},catalog:new Map(),achievements:[],masteries:[],badges:[],focus:sessions,focusDeleted:['first'],season:{},kitsune:{},resolutions:{},treasures:{},skills:[]};
+assert.equal(capture(world,snapshot),true);assert.deepEqual(world.stars.map(x=>x.id),['focus:second']);assert.equal(capture(world,snapshot),false);
+console.log('PASS: monthly metrics, configurable badge rules, focus correction persistence and selective constellation cleanup.');
