@@ -4,6 +4,475 @@ import {decorateFox} from './treasures/accessories.js';
 // StandOut Kitsune — cosmetic only; no writes to mission, skill or reward data.
 export const FORMS = Object.freeze([[0,'Awakening'],[25,'Wanderer'],[100,'Spirit'],[250,'Mystic'],[500,'Ascended'],[750,'Guardian'],[1000,'Eternal'],[1500,'Divine'],[2000,'Celestial']]);
 export function stageFor(n){return FORMS.reduce((stage,f,i)=>Number(n)>=f[0]?i:stage,0);}
+// Context dialogue library: original lines, local time and an offline festival calendar.
+// Calendar source: https://iitb.ac.in/holidayslist (2026 and 2027). Eid dates may change.
+// Movable festivals are intentionally NOT repeated in years without calendar data.
+export const KITSUNE_DIALOGUES = {
+  "dawn": [
+    "The sky is waking up. Good morning!",
+    "A quiet dawn, a new page.",
+    "First light has its own kind of magic.",
+    "The birds are holding their morning meeting.",
+    "The world looks softer at dawn.",
+    "Good morning! Start gently.",
+    "A sunrise is a lovely reminder to begin again.",
+    "A fresh day, no rush."
+  ],
+  "morning": [
+    "Good morning! What matters most today?",
+    "A little planning can clear the morning mist.",
+    "Fresh thoughts, fresh possibilities.",
+    "The forest is open for exploration.",
+    "May your morning have a little joy.",
+    "One clear intention can be enough.",
+    "Have you had breakfast yet?",
+    "Morning magic: a fresh start."
+  ],
+  "afternoon": [
+    "Good afternoon! How is your day unfolding?",
+    "A midday pause can be refreshing.",
+    "Have you had a chance to eat?",
+    "The sun is high; my nap ambitions are higher.",
+    "There is still time for what matters.",
+    "A glass of water sounds nice.",
+    "How about a moment away from the screen?",
+    "The middle of a story is still a story."
+  ],
+  "evening": [
+    "Good evening! What did you discover today?",
+    "The sky is preparing its sunset painting.",
+    "Take a moment to appreciate your day.",
+    "Evening is a nice time for a little reflection.",
+    "No need to finish everything tonight.",
+    "Let the day settle like leaves in a pond.",
+    "A quiet evening can be its own reward.",
+    "A lovely time to switch off and unwind."
+  ],
+  "night": [
+    "The stars are out. Rest well when you are ready.",
+    "Good night, whenever you turn in.",
+    "Tomorrow can wait until tomorrow.",
+    "Even celestial foxes need sleep.",
+    "The moon is keeping the sky company.",
+    "Put the unfinished things aside for now.",
+    "May your night be peaceful.",
+    "Rest makes room for tomorrow."
+  ],
+  "lateNight": [
+    "It is late. A good sleep is worth protecting.",
+    "The forest is quiet. Perhaps time to unwind?",
+    "A new day can begin after some sleep.",
+    "My tiny nightcap is ready.",
+    "The moon has taken the night shift.",
+    "No extra quest required tonight.",
+    "Let tomorrow hold tomorrow’s plans.",
+    "A little quiet before bed sounds nice."
+  ],
+  "sunday": [
+    "Happy Sunday! Leave room for something enjoyable.",
+    "Sunday is a lovely day to reset gently.",
+    "A slow Sunday is perfectly fine.",
+    "A little reflection before the new week."
+  ],
+  "monday": [
+    "Happy Monday! A fresh week, not a race.",
+    "Choose one thing that matters this week.",
+    "Monday is a blank page, not a verdict.",
+    "New week, same wonderful possibilities."
+  ],
+  "tuesday": [
+    "Happy Tuesday! How is the week shaping up?",
+    "A Tuesday-sized adventure awaits.",
+    "Try looking at an old problem from a new angle.",
+    "Tuesday has room for a small discovery."
+  ],
+  "wednesday": [
+    "Happy Wednesday! A little midweek check-in.",
+    "Halfway through the usual workweek!",
+    "A good day to revise a plan if needed.",
+    "The middle chapter deserves attention too."
+  ],
+  "thursday": [
+    "Happy Thursday! Keep your plans flexible.",
+    "A Thursday thought: curiosity keeps life interesting.",
+    "What have you learned this week?",
+    "A little room for the unexpected."
+  ],
+  "friday": [
+    "Happy Friday! Notice something good from the week.",
+    "Friday has arrived with a little sparkle.",
+    "The week is nearly over. Take stock gently.",
+    "Time to make room for the weekend."
+  ],
+  "saturday": [
+    "Happy Saturday! What sounds enjoyable today?",
+    "A weekend is a good time for a new hobby.",
+    "Explore something simply because it interests you.",
+    "Saturday fox report: excellent nap potential."
+  ],
+  "philosophy": [
+    "A question can be more valuable than a quick answer.",
+    "Understanding begins where certainty ends.",
+    "Your choices matter more than their applause.",
+    "A different perspective can reveal a different path.",
+    "Knowledge grows when curiosity meets patience.",
+    "Not every quiet moment needs an explanation.",
+    "A belief deserves a question now and then.",
+    "Wisdom includes knowing when to change your mind.",
+    "A plan is a tool, not a promise to the universe.",
+    "Pay attention to what you can learn, not only what you can win.",
+    "Being busy and being purposeful are different things.",
+    "An honest mistake can teach a useful lesson.",
+    "The value of a day is not measured only in tasks.",
+    "There are many ways to live a meaningful life.",
+    "Some answers arrive after better questions.",
+    "Curiosity is a good companion to uncertainty.",
+    "A little kindness can change the shape of a day.",
+    "An idea grows stronger when you examine it.",
+    "Being wrong is an opportunity to learn.",
+    "The path you choose can change as you learn."
+  ],
+  "quotes": [
+    "A small step can open a surprising door.",
+    "Begin with what you have, not what you wish you had.",
+    "Make space for the things that make life meaningful.",
+    "A setback is information, not your identity.",
+    "The first draft gives the second draft a chance.",
+    "Consistency includes coming back after a pause.",
+    "A quiet beginning is still a beginning.",
+    "Learn at a pace that lets you understand.",
+    "Build a life with room for wonder.",
+    "A flexible plan can travel farther than a rigid one.",
+    "Celebrate what you learned along the way.",
+    "Every new skill begins with not knowing.",
+    "Courage can be as simple as asking for help.",
+    "Small discoveries deserve attention.",
+    "The best next step is one you can actually take.",
+    "A mistake is not the end of the story.",
+    "Good work grows from care, not constant pressure.",
+    "Rest and progress belong in the same story.",
+    "Make something because you are curious.",
+    "A different route may lead to a better view."
+  ],
+  "playful": [
+    "Breaking news: the fox council approves snacks.",
+    "I am conducting important research on cushions.",
+    "My tails have formed a committee.",
+    "Do you think a cloud would make a good scarf?",
+    "I have misplaced my imaginary teacup.",
+    "A butterfly just applied for my job.",
+    "I am fluent in leaf rustling.",
+    "Official forest forecast: scattered sparkles.",
+    "I would make a terrible umbrella.",
+    "My paws are reviewing the laws of gravity.",
+    "Somewhere, a squirrel is making a very serious plan.",
+    "The moon owes me one imaginary biscuit.",
+    "I have declared this a fluff-friendly zone.",
+    "My tail has a mind of its own.",
+    "The stars declined my invitation to tea.",
+    "Tiny fox, enormous imagination."
+  ],
+  "creative": [
+    "What would today look like as a movie scene?",
+    "A little sketch might spark a new idea.",
+    "Try describing a familiar thing in an unfamiliar way.",
+    "What question would you ask a character in your story?",
+    "A new melody can change the mood of a room.",
+    "What would you invent with a blank notebook?",
+    "Imagine a world with one unusual rule.",
+    "A tiny idea can become an entire story.",
+    "What is something beautiful you noticed today?",
+    "Try a new angle on something familiar.",
+    "A little experiment is a form of discovery.",
+    "What colour would you give this moment?"
+  ],
+  "reflection": [
+    "What was one thing you enjoyed today?",
+    "What is something you learned recently?",
+    "Is there anything you would like to approach differently?",
+    "What made you curious today?",
+    "Which small moment would you like to remember?",
+    "What is one thing you appreciate right now?",
+    "What helped you feel focused recently?",
+    "What would make the rest of today more enjoyable?",
+    "Did anything surprise you today?",
+    "What is one idea you want to explore sometime?"
+  ],
+  "rest": [
+    "Rest Mode is a good time to slow down.",
+    "A quiet day can be meaningful too.",
+    "No need to turn a break into another task.",
+    "Make room for a little comfort.",
+    "The forest has quiet seasons too.",
+    "Enjoy your time away from the checklist.",
+    "A little fox nap sounds just right.",
+    "Let your plans wait while you rest."
+  ],
+  "progress": [
+    "A new discovery deserves a moment of appreciation.",
+    "Your completed missions tell a story of practice.",
+    "Notice the progress you have already made.",
+    "A constellation is built one little light at a time.",
+    "Enjoy the skills you are developing.",
+    "A completed chapter is worth remembering.",
+    "You can be proud of what you have learned.",
+    "There is more to your story than a number."
+  ],
+  "firstDay": [
+    "A new month, a fresh chapter.",
+    "Happy first of the month! What would you like to explore?",
+    "A new calendar page brings room for new ideas."
+  ],
+  "lastDay": [
+    "The month is closing. What will you remember?",
+    "Take a moment to appreciate this month’s little moments.",
+    "A new month is just around the corner."
+  ],
+  "midMonth": [
+    "Halfway through the month! A gentle check-in.",
+    "The middle of the month is a good time to review your plans.",
+    "There is room to adjust the rest of the month."
+  ]
+};
+export const KITSUNE_FESTIVAL_LINES = {
+  "newYear": [
+    "Happy New Year! A new chapter begins.",
+    "May this year bring curiosity, kindness and joy.",
+    "A whole new year of little discoveries awaits."
+  ],
+  "republic": [
+    "Happy Republic Day! Here’s to liberty, equality and fraternity.",
+    "Wishing you a thoughtful Republic Day.",
+    "May we celebrate the values of our Constitution."
+  ],
+  "shivaji": [
+    "Remembering Chhatrapati Shivaji Maharaj on his birth anniversary.",
+    "Shiv Jayanti wishes! Remembering leadership and courage.",
+    "A day to reflect on Shivaji Maharaj’s legacy."
+  ],
+  "ambedkar": [
+    "Remembering Dr. Ambedkar and the importance of equality.",
+    "A day to appreciate education, dignity and justice.",
+    "Ambedkar Jayanti: may knowledge open doors for everyone."
+  ],
+  "maharashtra": [
+    "Happy Maharashtra Day!",
+    "Wishing you a joyful Maharashtra Day.",
+    "A day to celebrate Maharashtra’s culture and heritage."
+  ],
+  "independence": [
+    "Happy Independence Day! May freedom and kindness flourish.",
+    "Wishing you a peaceful Independence Day.",
+    "Today we remember the value of freedom."
+  ],
+  "gandhi": [
+    "Remembering Gandhi and the power of nonviolence.",
+    "A day to reflect on truth and peaceful action.",
+    "Gandhi Jayanti: may kindness guide our choices."
+  ],
+  "christmas": [
+    "Merry Christmas! May your day be warm and joyful.",
+    "A little Christmas sparkle from the forest.",
+    "Wishing you a peaceful and happy Christmas."
+  ],
+  "christmasEve": [
+    "Happy Christmas Eve! Enjoy the little lights.",
+    "The forest is glowing with festive warmth.",
+    "A peaceful Christmas Eve to you."
+  ],
+  "yearEnd": [
+    "The final page of the year. What a story!",
+    "Happy New Year’s Eve! Enjoy the moment.",
+    "A year of memories, and a new chapter ahead."
+  ],
+  "sankranti": [
+    "Happy Makar Sankranti! May your day be bright.",
+    "A sky full of kites sounds wonderful. Happy Sankranti!",
+    "Wishing you sweetness and joy this Sankranti."
+  ],
+  "shivratri": [
+    "Wishing you a peaceful Maha Shivratri.",
+    "May Maha Shivratri bring calm and reflection.",
+    "A quiet festival greeting from the forest. Happy Maha Shivratri."
+  ],
+  "holi": [
+    "Happy Holi! A little colour makes the forest brighter.",
+    "Wishing you a joyful, colourful Holi.",
+    "Even my tails are imagining festival colours. Happy Holi!"
+  ],
+  "gudi": [
+    "Happy Gudi Padwa! Wishing you a bright new beginning.",
+    "May this Marathi New Year bring joyful discoveries.",
+    "Gudi Padwa wishes from your little forest fox."
+  ],
+  "eid": [
+    "Eid Mubarak! Wishing you peace and joy.",
+    "May your Eid be filled with kindness and togetherness.",
+    "Warm Eid greetings from the forest."
+  ],
+  "ram": [
+    "Happy Ram Navami! Wishing you peace and joy.",
+    "May Ram Navami bring reflection and kindness.",
+    "Warm wishes on Ram Navami."
+  ],
+  "mahavir": [
+    "Wishing you a peaceful Mahavir Jayanti.",
+    "May compassion and nonviolence guide the day.",
+    "Warm Mahavir Jayanti greetings."
+  ],
+  "easter": [
+    "Happy Easter! Wishing you a joyful day.",
+    "A springtime greeting of hope and renewal. Happy Easter!",
+    "May your Easter be peaceful and bright."
+  ],
+  "buddha": [
+    "Wishing you peace on Buddha Purnima.",
+    "A moment for mindfulness and compassion.",
+    "Warm Buddha Purnima wishes from the forest."
+  ],
+  "rakhi": [
+    "Happy Raksha Bandhan! Celebrate the bonds you cherish.",
+    "Wishing you and your loved ones a joyful Rakhi.",
+    "A little festive sparkle for Raksha Bandhan."
+  ],
+  "janmashtami": [
+    "Happy Janmashtami! May your day be filled with joy.",
+    "Wishing you a peaceful Krishna Janmashtami.",
+    "A little flute-inspired forest magic. Happy Janmashtami!"
+  ],
+  "ganesh": [
+    "Happy Ganesh Chaturthi! Wishing you wisdom and joy.",
+    "Ganpati Bappa Morya! May your festival be joyful.",
+    "A little festival magic for Ganesh Chaturthi."
+  ],
+  "onam": [
+    "Happy Onam! Wishing you warmth and togetherness.",
+    "A floral greeting from the forest. Happy Onam!",
+    "May Onam bring joy to your home."
+  ],
+  "dussehra": [
+    "Happy Dussehra! May goodness and wisdom flourish.",
+    "Wishing you a joyful Vijayadashami.",
+    "A new beginning and a little festival sparkle. Happy Dussehra!"
+  ],
+  "diwali": [
+    "Happy Diwali! May your day be filled with light and joy.",
+    "The forest is imagining a thousand little lamps. Happy Diwali!",
+    "Wishing you a peaceful festival of lights."
+  ],
+  "bhaiduj": [
+    "Happy Bhai Dooj! Celebrate your cherished connections.",
+    "Warm Bhai Dooj greetings from the forest.",
+    "Wishing you a joyful Bhai Dooj."
+  ],
+  "gurunanak": [
+    "Wishing you a peaceful Guru Nanak Jayanti.",
+    "May kindness and service brighten the day.",
+    "Warm Gurpurab wishes from the forest."
+  ],
+  "vasant": [
+    "Happy Vasant Panchami! Celebrate learning and creativity.",
+    "A little springtime inspiration for Vasant Panchami.",
+    "Wishing you a bright Vasant Panchami."
+  ],
+  "vaisakhi": [
+    "Happy Vaisakhi! Wishing you joy and renewal.",
+    "A warm harvest-season greeting from the forest.",
+    "May Vaisakhi bring a little extra sunshine."
+  ]
+};
+export const KITSUNE_FIXED_DATES = {
+  "01-01": "newYear",
+  "01-26": "republic",
+  "02-19": "shivaji",
+  "04-14": "ambedkar",
+  "05-01": "maharashtra",
+  "08-15": "independence",
+  "10-02": "gandhi",
+  "12-24": "christmasEve",
+  "12-25": "christmas",
+  "12-31": "yearEnd"
+};
+export const KITSUNE_FESTIVAL_DATES = {
+  "2026": {
+    "01-14": "sankranti",
+    "01-23": "vasant",
+    "02-15": "shivratri",
+    "03-03": "holi",
+    "03-04": "holi",
+    "03-19": "gudi",
+    "03-21": "eid",
+    "03-26": "ram",
+    "03-31": "mahavir",
+    "04-05": "easter",
+    "05-01": "buddha",
+    "05-27": "eid",
+    "08-26": "onam",
+    "08-28": "rakhi",
+    "09-04": "janmashtami",
+    "09-14": "ganesh",
+    "10-20": "dussehra",
+    "11-08": "diwali",
+    "11-11": "bhaiduj",
+    "11-24": "gurunanak"
+  },
+  "2027": {
+    "01-14": "sankranti",
+    "02-11": "vasant",
+    "03-06": "shivratri",
+    "03-10": "eid",
+    "03-22": "holi",
+    "03-23": "holi",
+    "03-28": "easter",
+    "04-07": "gudi",
+    "04-14": "vaisakhi",
+    "04-15": "ram",
+    "04-19": "mahavir",
+    "05-17": "eid",
+    "05-20": "buddha",
+    "08-17": "rakhi",
+    "08-25": "janmashtami",
+    "09-04": "ganesh",
+    "09-12": "onam",
+    "10-09": "dussehra",
+    "10-29": "diwali",
+    "10-31": "bhaiduj",
+    "11-14": "gurunanak"
+  }
+};
+export function kitsuneTimePeriod(date=new Date()) {
+    const h=date.getHours();
+    return h<5?'lateNight':h<7?'dawn':h<12?'morning':h<17?'afternoon':h<21?'evening':'night';
+}
+export function kitsuneOccasions(date=new Date()) {
+    const md=String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+    return [...new Set([KITSUNE_FESTIVAL_DATES[date.getFullYear()]?.[md],KITSUNE_FIXED_DATES[md]].filter(Boolean))];
+}
+export function kitsuneDialoguePool({date=new Date(),startup=false,rest=false,progress=false,random=Math.random}={}) {
+    const d=KITSUNE_DIALOGUES, time=d[kitsuneTimePeriod(date)], weekday=d[['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][date.getDay()]];
+    const occasions=kitsuneOccasions(date), festival=occasions.flatMap(k=>KITSUNE_FESTIVAL_LINES[k]||[]);
+    const day=date.getDate(), last=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+    const calendar=day===1?d.firstDay:day===last?d.lastDay:day===15?d.midMonth:[];
+    if(startup)return festival.length?festival:rest?d.rest:[...time,...time,...weekday,...calendar];
+    const r=random();
+    if(festival.length&&r<.18)return festival;
+    if(rest)return [...d.rest,...time,...d.playful];
+    if(r<.22)return time;
+    if(r<.34)return [...weekday,...calendar];
+    if(r<.48)return d.philosophy;
+    if(r<.62)return d.quotes;
+    if(r<.75)return d.playful;
+    if(r<.86)return d.creative;
+    if(r<.94)return d.reflection;
+    return progress?d.progress:d.playful;
+}
+export function pickKitsuneLine(pool,recent=[],random=Math.random){
+    const choices=[...new Set(pool)].filter(t=>!recent.includes(t));
+    const options=choices.length?choices:[...new Set(pool)].filter(t=>t!==recent.at(-1));
+    const usable=options.length?options:pool;
+    return usable[Math.floor(random()*usable.length)]||'';
+}
+
 const KEY='standout_kitsune_v1';
 // Track visible app use, not mission completion or streaks.
 const LAST_SEEN_KEY='standout_kitsune_last_seen_v1';
@@ -68,7 +537,7 @@ if(entering){
     root.style.setProperty('transition','none','important');
 }
 root.append(bubble,mascot,hidden);document.body.append(root);
-let bubbleTimer,lastBubble=-Infinity,lastText='',nextIdle=Date.now()+45000;
+let bubbleTimer,lastBubble=-Infinity,lastText='',recentDialogue=[],nextIdle=Date.now()+45000;
 let comebackDays=0, lastSeenWritten=0;
 // Inspect the previous timestamp before updating it. A visible heartbeat prevents
 // a long-running foreground session from being mistaken for an absence.
@@ -325,7 +794,15 @@ function gate(){if(!p.visible||(!p.reactions&&!pending?.manual&&!active?.manual)
     if((comebackDays>0&&greetingAt!==null)||bubble.dataset.comeback==='true')return;
     if(pending&&!active){const item=pending;pending=null;play(item);}else showDeadlineReminder();}
 function positionBounds(){const w=root.offsetWidth||mascot.offsetWidth||76,h=mascot.offsetHeight||root.offsetHeight||76;return {w,h,maxX:Math.max(8,innerWidth-w-8),maxY:Math.max(8,innerHeight-h-8)};}function position(){syncLayer();const r=anchor.getBoundingClientRect(),style=getComputedStyle(anchor);const show=r.width>0&&r.height>0&&style.visibility!=='hidden'&&style.display!=='none';root.hidden=false;const {w,h,maxX,maxY}=positionBounds();const x=customPosition?8+customPosition.x*(maxX-8):show?r.left+(r.width-w)/2:innerWidth-w-16;const y=customPosition?8+customPosition.y*(maxY-8):show?r.top-h+3:innerHeight-h-80;root.style.left=Math.max(8,Math.min(maxX,x))+'px';root.style.top=Math.max(8,Math.min(maxY,y))+'px';root.style.zIndex=cardPreviewOpen()?'10':'2147483647';root.style.opacity=cardPreviewOpen()?'.32':'';}
-function speak(m,force=false,customText=null,isComeback=false){if(!p.bubbles||!p.visible||blocked()||(!force&&Date.now()-lastBubble<15000))return;hideBubble();const pool=lines[m]||lines.idle;const choices=pool.filter(t=>t!==lastText);lastText=customText??(choices.length?choices:pool)[Math.floor(Math.random()*(choices.length||pool.length))];bubble.textContent=lastText;if(isComeback)bubble.dataset.comeback='true';bubble.hidden=false;lastBubble=Date.now();if(greetingAt===null)greetingAt=lastBubble;clearTimeout(bubbleTimer);bubbleTimer=setTimeout(hideBubble,isComeback?6500:4200);}
+function speak(m,force=false,customText=null,isComeback=false,context=false,startup=false){
+    if(!p.bubbles||!p.visible||blocked()||(!force&&Date.now()-lastBubble<15000))return;
+    hideBubble();
+    const pool=context?kitsuneDialoguePool({startup,rest:momentum.getState().restMode||momentum.getState().energy===0,progress:prev.missions>0}):lines[m]||lines.idle;
+    lastText=customText??pickKitsuneLine(pool,recentDialogue);
+    recentDialogue.push(lastText);if(recentDialogue.length>12)recentDialogue.shift();
+    bubble.textContent=lastText;if(isComeback)bubble.dataset.comeback='true';bubble.hidden=false;lastBubble=Date.now();if(greetingAt===null)greetingAt=lastBubble;
+    clearTimeout(bubbleTimer);bubbleTimer=setTimeout(hideBubble,isComeback?6500:context?Math.max(4200,Math.min(7500,lastText.length*65)):4200);
+}
 const dialog=el('dialog','ks-dialog');dialog.id='kitsune-dialog';dialog.setAttribute('aria-label','Kitsune companion');document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});function base(){return prev.focus?'focus':momentum.getState().restMode||momentum.getState().energy===0||new Date().getHours()>=22||new Date().getHours()<6?'rest':'idle';}function apply(m){if(m!=='portal')finishEntryMotion();mode=m;for(const n of [root,dialog]){n.dataset.state=m;n.dataset.motion=String(p.motion);}}function play(item){if(!p.visible||(!p.reactions&&!item.manual))return;active=item;clearTimeout(timer);apply(base());void root.offsetWidth;
     if(item.startup&&p.motion&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
         // Let the equipped portal open first; backwards fill keeps the fox hidden during the delay.
@@ -341,7 +818,7 @@ const dialog=el('dialog','ks-dialog');dialog.id='kitsune-dialog';dialog.setAttri
     void root.offsetWidth;
     releaseEntry();
     if(item.startup&&greetingAt===null)greetingAt=Date.now();
-    speak(item.m,item.manual||!rare.includes(item.m),item.comeback?comebackMessage(item.comeback):item.text||null,Boolean(item.comeback));chime(item.m);timer=setTimeout(()=>{timer=null;active=null;apply(base());gate();},item.ms);}
+    speak(item.m,item.manual||!rare.includes(item.m),item.comeback?comebackMessage(item.comeback):item.text||null,Boolean(item.comeback),Boolean(item.startup||(item.manual&&item.m==='curious'&&Math.random()<.85)),Boolean(item.startup));chime(item.m);timer=setTimeout(()=>{timer=null;active=null;apply(base());gate();},item.ms);}
 function react(m,ms=1800,manual=false){if((!p.reactions&&!manual)||!p.visible)return;const item={m,ms,manual};if(manual&&!entering&&!blocked()){pending=null;active=null;clearTimeout(timer);timer=null;play(item);return;}enqueue(item);gate();}
 function render(){if(active){enqueue(active);active=null;}clearTimeout(timer);timer=null;mascot.replaceChildren(fox(stage));mascot.hidden=!p.visible;hidden.hidden=p.visible;if(!p.visible||!p.bubbles)hideBubble();mascot.title=`${p.name||'Kitsune'} · ${FORMS[stage][1]}`;apply(base());root.dataset.costume=costume();dialog.dataset.costume=costume();paintSpirit();position();}function save(){try{localStorage.setItem(KEY,JSON.stringify(p));}catch{status.textContent='Preferences could not be saved on this device.';}render();}const status=el('p','ks-status');let profileTab='spirit';
 function paintSpirit(){const s=momentum.getState();const dormant=s.energy===0?Math.min(1,stage+1):0;for(const host of [root,dialog]){host.dataset.spiritState=s.restMode?'resting':s.energy>=90?'radiant':s.energy>=60?'awakened':s.energy>=30?'resting':'dormant';for(const fox of host.querySelectorAll('.ks-fox')){const tails=[...fox.querySelectorAll('.ks-tail')];tails.forEach((tail,i)=>{tail.dataset.spiritDormant=String(dormant>0&&i>=tails.length-dormant);});}}}
@@ -365,5 +842,5 @@ function buildSpiritPane(pane){
 function onSpiritChange(e){paintSpirit();const pane=dialog.querySelector('.ks-spirit-pane');if(pane)buildSpiritPane(pane);const d=e.detail||{};if(!p.visible||!p.reactions||entering)return;let item=null;if(d.milestone)item={m:'spirit-awaken',ms:2400,text:`${d.milestone} day milestone! A little moment to celebrate.`};else if(d.energyAfter>d.energyBefore){const full=d.energyAfter===100;item={m:full||d.energyBefore===0?'spirit-awaken':'spirit-restore',ms:full?2400:1800,text:full?'Radiant again!':d.energyBefore===0?'A little magic returns.':'A little more starlight.'};}else if(d.shieldUsed)item={m:'spirit-shield',ms:1800,text:'A spirit shield protected a quiet day.'};if(item){enqueue(item);gate();}}
 window.addEventListener('standout:spirit-change',onSpiritChange);
 window.addEventListener('standout:open-spirit',()=>open('spirit'));
-function open(view='spirit'){if(document.getElementById('welcomeIntro'))return;hideBubble();dialog.replaceChildren();const panel=el('div','ks-panel');const close=button('ks-close','×',()=>dialog.close());close.setAttribute('aria-label','Close companion');const name=el('h2','ks-name',p.name||'Kitsune');const sub=el('p','ks-sub',`${FORMS[stage][1]} · ${stage+1}/9 tails`);const progress=el('p','ks-progress',stage===8?'Celestial unlocked':`${prev.missions.toLocaleString()} / ${FORMS[stage+1][0].toLocaleString()} · ${FORMS[stage+1][1]}`);const bar=el('progress','ks-bar');bar.max=stage===8?1:FORMS[stage+1][0];bar.value=stage===8?1:Math.min(prev.missions,bar.max);const label=el('label','ks-setting','Name');const input=el('input','ks-input');input.maxLength=28;input.value=p.name;label.append(input);input.addEventListener('change',()=>{p.name=input.value.trim()||'Kitsune';name.textContent=p.name;save();});panel.append(close,fox(stage),name,sub,progress,bar);const spiritPane=el('div','ks-spirit-pane'),customizePane=el('div','ks-customize-pane');spiritPane.id='ks-spirit-pane';customizePane.id='ks-customize-pane';const nav=el('div','ks-profile-nav');const customizeButton=button('ks-profile-nav-button','Customization',()=>selectView('customize'));customizeButton.setAttribute('aria-controls',customizePane.id);const backButton=button('ks-profile-nav-button ks-profile-back','‹ Back to Spirit',()=>selectView('spirit'));backButton.setAttribute('aria-controls',spiritPane.id);nav.append(customizeButton,backButton);function selectView(tab){profileTab=tab;dialog.dataset.ksTab=tab;spiritPane.hidden=tab!=='spirit';customizePane.hidden=tab!=='customize';customizeButton.hidden=tab!=='spirit';backButton.hidden=tab!=='customize';dialog.scrollTop=0;}panel.append(spiritPane,nav,customizePane);buildSpiritPane(spiritPane);selectView(view==='customize'?'customize':'spirit');customizePane.append(label);for(const [key,text] of [['visible','Show companion'],['motion','Animations'],['reactions','Event reactions'],['bubbles','Speech bubbles'],['spontaneous','Spontaneous animations'],['sound','Sound effects']]){const l=el('label','ks-setting',text),c=el('input');c.type='checkbox';c.checked=p[key];c.addEventListener('change',()=>{p[key]=c.checked;save();});l.append(c);customizePane.append(l);}const costumeLabel=el('label','ks-setting','Costume'),select=el('select','ks-input');for(const [v,t] of [['auto','Automatic (December winter)'],['none','Default'],['winter','Winter Festival'],['lights','Festival of Lights'],['stories','God of Stories'],['birthday','Birthday']]){const opt=el('option','',t);opt.value=v;select.append(opt);}select.value=p.costume;select.onchange=()=>{p.costume=select.value;save();};costumeLabel.append(select);customizePane.append(costumeLabel);const collections=el('div','ks-collection-actions');const refreshPreview=()=>{mascot.replaceChildren(fox(stage));const preview=panel.querySelector('.ks-fox');if(preview)preview.replaceWith(fox(stage));paintSpirit();};collections.append(button('ks-input ks-accessory-entry','Accessories',()=>openTreasures('accessory',refreshPreview)),button('ks-input ks-accessory-entry','Portals',()=>openTreasures('portal',refreshPreview)));customizePane.prepend(collections);const resetPosition=button('ks-spirit-buy','Reset companion position',()=>{customPosition=null;savePosition();position();});customizePane.append(resetPosition);const vl=el('label','ks-setting','Sound volume'),range=el('input');range.type='range';range.min=0;range.max=1;range.step=.05;range.value=p.volume;range.onchange=()=>{p.volume=Number(range.value);save();};vl.append(range);customizePane.append(vl);const list=el('details','ks-roadmap');list.append(el('summary','','Evolution roadmap'));FORMS.forEach((f,i)=>list.append(el('p','',`${i+1} · ${f[1]} — ${f[0].toLocaleString()} missions${i<=stage?' ✓':''}`)));customizePane.append(list,status);dialog.append(panel);paintSpirit();apply(mode);if(!dialog.open)dialog.showModal();position();gate();}function tick(){if(document.hidden)return;if(Date.now()-lastSeenWritten>=30000)recordPresence(false);position();const next=snapshot();const newStage=Math.max(stage,p.unlocked,stageFor(next.missions));let r=reactionFor(prev,next);if(r==='evolution'&&newStage===stage)r='celebrate';prev=next;if(newStage!==stage){stage=newStage;p.unlocked=stage;try{localStorage.setItem(KEY,JSON.stringify(p));}catch{}render();if(dialog.open)open(profileTab);}if(r&&!(entering&&r==='portal'))react(r,r==='evolution'?4500:1800);else if(!timer||mode==='idle'||mode==='rest'||mode==='focus')apply(base());gate();if(Date.now()>=nextIdle){nextIdle=Date.now()+90000+Math.random()*60000;if(base()==='idle'&&!blocked()&&!active&&!pending&&!comebackDays&&bubble.hidden){if(p.spontaneous&&Math.random()<.45)react(rare[Math.floor(Math.random()*rare.length)],2200);else speak('idle');}}}p.unlocked=stage;try{localStorage.setItem(KEY,JSON.stringify(p));}catch{}render();position();gate();setInterval(()=>{syncLayer();gate();},100);new MutationObserver(()=>{position();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});document.addEventListener('visibilitychange',gate);dialog.addEventListener('close',()=>{position();gate();});window.addEventListener('resize',position);window.addEventListener('scroll',position,{passive:true});if(typeof ResizeObserver!=='undefined')new ResizeObserver(position).observe(anchor);new MutationObserver(position).observe(anchor,{attributes:true,attributeFilter:['style','class','hidden']});setInterval(tick,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden){recordPresence(true);tick();gate();}});window.addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden){recordPresence(true);tick();gate();}});window.addEventListener('standout:focus-change',tick);window.addEventListener('standout:focus-finished',tick);}
+function open(view='spirit'){if(document.getElementById('welcomeIntro'))return;hideBubble();dialog.replaceChildren();const panel=el('div','ks-panel');const close=button('ks-close','×',()=>dialog.close());close.setAttribute('aria-label','Close companion');const name=el('h2','ks-name',p.name||'Kitsune');const sub=el('p','ks-sub',`${FORMS[stage][1]} · ${stage+1}/9 tails`);const progress=el('p','ks-progress',stage===8?'Celestial unlocked':`${prev.missions.toLocaleString()} / ${FORMS[stage+1][0].toLocaleString()} · ${FORMS[stage+1][1]}`);const bar=el('progress','ks-bar');bar.max=stage===8?1:FORMS[stage+1][0];bar.value=stage===8?1:Math.min(prev.missions,bar.max);const label=el('label','ks-setting','Name');const input=el('input','ks-input');input.maxLength=28;input.value=p.name;label.append(input);input.addEventListener('change',()=>{p.name=input.value.trim()||'Kitsune';name.textContent=p.name;save();});panel.append(close,fox(stage),name,sub,progress,bar);const spiritPane=el('div','ks-spirit-pane'),customizePane=el('div','ks-customize-pane');spiritPane.id='ks-spirit-pane';customizePane.id='ks-customize-pane';const nav=el('div','ks-profile-nav');const customizeButton=button('ks-profile-nav-button','Customization',()=>selectView('customize'));customizeButton.setAttribute('aria-controls',customizePane.id);const backButton=button('ks-profile-nav-button ks-profile-back','‹ Back to Spirit',()=>selectView('spirit'));backButton.setAttribute('aria-controls',spiritPane.id);nav.append(customizeButton,backButton);function selectView(tab){profileTab=tab;dialog.dataset.ksTab=tab;spiritPane.hidden=tab!=='spirit';customizePane.hidden=tab!=='customize';customizeButton.hidden=tab!=='spirit';backButton.hidden=tab!=='customize';dialog.scrollTop=0;}panel.append(spiritPane,nav,customizePane);buildSpiritPane(spiritPane);selectView(view==='customize'?'customize':'spirit');customizePane.append(label);for(const [key,text] of [['visible','Show companion'],['motion','Animations'],['reactions','Event reactions'],['bubbles','Speech bubbles'],['spontaneous','Spontaneous animations'],['sound','Sound effects']]){const l=el('label','ks-setting',text),c=el('input');c.type='checkbox';c.checked=p[key];c.addEventListener('change',()=>{p[key]=c.checked;save();});l.append(c);customizePane.append(l);}const costumeLabel=el('label','ks-setting','Costume'),select=el('select','ks-input');for(const [v,t] of [['auto','Automatic (December winter)'],['none','Default'],['winter','Winter Festival'],['lights','Festival of Lights'],['stories','God of Stories'],['birthday','Birthday']]){const opt=el('option','',t);opt.value=v;select.append(opt);}select.value=p.costume;select.onchange=()=>{p.costume=select.value;save();};costumeLabel.append(select);customizePane.append(costumeLabel);const collections=el('div','ks-collection-actions');const refreshPreview=()=>{mascot.replaceChildren(fox(stage));const preview=panel.querySelector('.ks-fox');if(preview)preview.replaceWith(fox(stage));paintSpirit();};collections.append(button('ks-input ks-accessory-entry','Accessories',()=>openTreasures('accessory',refreshPreview)),button('ks-input ks-accessory-entry','Portals',()=>openTreasures('portal',refreshPreview)));customizePane.prepend(collections);const resetPosition=button('ks-spirit-buy','Reset companion position',()=>{customPosition=null;savePosition();position();});customizePane.append(resetPosition);const vl=el('label','ks-setting','Sound volume'),range=el('input');range.type='range';range.min=0;range.max=1;range.step=.05;range.value=p.volume;range.onchange=()=>{p.volume=Number(range.value);save();};vl.append(range);customizePane.append(vl);const list=el('details','ks-roadmap');list.append(el('summary','','Evolution roadmap'));FORMS.forEach((f,i)=>list.append(el('p','',`${i+1} · ${f[1]} — ${f[0].toLocaleString()} missions${i<=stage?' ✓':''}`)));customizePane.append(list,status);dialog.append(panel);paintSpirit();apply(mode);if(!dialog.open)dialog.showModal();position();gate();}function tick(){if(document.hidden)return;if(Date.now()-lastSeenWritten>=30000)recordPresence(false);position();const next=snapshot();const newStage=Math.max(stage,p.unlocked,stageFor(next.missions));let r=reactionFor(prev,next);if(r==='evolution'&&newStage===stage)r='celebrate';prev=next;if(newStage!==stage){stage=newStage;p.unlocked=stage;try{localStorage.setItem(KEY,JSON.stringify(p));}catch{}render();if(dialog.open)open(profileTab);}if(r&&!(entering&&r==='portal'))react(r,r==='evolution'?4500:1800);else if(!timer||mode==='idle'||mode==='rest'||mode==='focus')apply(base());gate();if(Date.now()>=nextIdle){nextIdle=Date.now()+90000+Math.random()*60000;if(p.reactions&&base()==='idle'&&!blocked()&&!active&&!pending&&!comebackDays&&bubble.hidden){if(p.spontaneous&&Math.random()<.45)react(rare[Math.floor(Math.random()*rare.length)],2200);else speak('idle',false,null,false,Math.random()<.85);}}}p.unlocked=stage;try{localStorage.setItem(KEY,JSON.stringify(p));}catch{}render();position();gate();setInterval(()=>{syncLayer();gate();},100);new MutationObserver(()=>{position();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});document.addEventListener('visibilitychange',gate);dialog.addEventListener('close',()=>{position();gate();});window.addEventListener('resize',position);window.addEventListener('scroll',position,{passive:true});if(typeof ResizeObserver!=='undefined')new ResizeObserver(position).observe(anchor);new MutationObserver(position).observe(anchor,{attributes:true,attributeFilter:['style','class','hidden']});setInterval(tick,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden){recordPresence(true);tick();gate();}});window.addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden){recordPresence(true);tick();gate();}});window.addEventListener('standout:focus-change',tick);window.addEventListener('standout:focus-finished',tick);}
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();}
