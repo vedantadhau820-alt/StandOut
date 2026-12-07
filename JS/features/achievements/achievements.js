@@ -2,272 +2,146 @@
    2. ACHIEVEMENTS SYSTEM
 ========================================================= */
 
-// Achievement definitions
-const achievements = [
-    { id: "mission1", title: "First Step", desc: "Complete your very first mission", unlocked: false },
-    { id: "mission5", title: "On a Roll", desc: "Complete 5 missions", unlocked: false },
-    { id: "mission10", title: "Mission Master", desc: "Complete 10 missions", unlocked: false },
-    { id: "mission15", title: "Halfway Hero", desc: "Complete 15 missions", unlocked: false },
-    { id: "mission20", title: "Goal Getter", desc: "Complete 20 missions", unlocked: false },
-    { id: "mission25", title: "Silver Streak", desc: "Complete 25 missions", unlocked: false },
-    { id: "mission30", title: "Mission Maestro", desc: "Complete 30 missions", unlocked: false },
-    { id: "mission35", title: "Trailblazer", desc: "Complete 35 missions", unlocked: false },
-    { id: "mission40", title: "Achievement Hunter", desc: "Complete 40 missions", unlocked: false },
-    { id: "mission45", title: "Mission Veteran", desc: "Complete 45 missions", unlocked: false },
-    { id: "mission50", title: "Legendary Milestone", desc: "Complete 50 missions", unlocked: false },
-    { id: "mission55", title: "Mastermind", desc: "Complete 55 missions", unlocked: false },
-    { id: "mission60", title: "Champion", desc: "Complete 60 missions", unlocked: false },
-    { id: "mission65", title: "Pathfinder", desc: "Complete 65 missions", unlocked: false },
-    { id: "mission70", title: "Mission Conqueror", desc: "Complete 70 missions", unlocked: false },
-    { id: "mission75", title: "Epic Endeavor", desc: "Complete 75 missions", unlocked: false },
-    { id: "mission80", title: "Trail Master", desc: "Complete 80 missions", unlocked: false },
-    { id: "mission85", title: "Ultimate Achiever", desc: "Complete 85 missions", unlocked: false },
-    { id: "mission90", title: "Hero of Tasks", desc: "Complete 90 missions", unlocked: false },
-    { id: "mission95", title: "Task Titan", desc: "Complete 95 missions", unlocked: false },
-    { id: "mission100", title: "Century Club", desc: "Complete 100 missions", unlocked: false },
-    { id: "mission105", title: "Beyond Limits", desc: "Complete 105 missions", unlocked: false },
-    { id: "mission110", title: "Relentless", desc: "Complete 110 missions", unlocked: false },
-    { id: "mission115", title: "Sky High", desc: "Complete 115 missions", unlocked: false },
-    { id: "mission120", title: "Goal Crusher", desc: "Complete 120 missions", unlocked: false },
-    { id: "mission125", title: "Mission Marathoner", desc: "Complete 125 missions", unlocked: false },
-    { id: "mission130", title: "Infinite Drive", desc: "Complete 130 missions", unlocked: false },
-    { id: "mission135", title: "Peak Performer", desc: "Complete 135 missions", unlocked: false },
-    { id: "mission140", title: "Legend in Making", desc: "Complete 140 missions", unlocked: false },
-    { id: "mission145", title: "Champion of Tasks", desc: "Complete 145 missions", unlocked: false },
-    { id: "mission150", title: "Task Legend", desc: "Complete 150 missions", unlocked: false },
-    { id: "mission155", title: "Milestone Achiever", desc: "Complete 155 missions", unlocked: false },
-    { id: "mission160", title: "Mission Icon", desc: "Complete 160 missions", unlocked: false },
-    { id: "mission165", title: "Epic Journey", desc: "Complete 165 missions", unlocked: false },
-    { id: "mission170", title: "Task Champion", desc: "Complete 170 missions", unlocked: false },
-    { id: "mission175", title: "Master of Milestones", desc: "Complete 175 missions", unlocked: false },
-    { id: "mission180", title: "Legendary Achiever", desc: "Complete 180 missions", unlocked: false },
-    { id: "mission185", title: "Ultimate Victor", desc: "Complete 185 missions", unlocked: false },
-    { id: "mission190", title: "Task Hero", desc: "Complete 190 missions", unlocked: false },
-    { id: "mission195", title: "Mission Elite", desc: "Complete 195 missions", unlocked: false },
-    { id: "mission200", title: "Two Hundred Triumphs", desc: "Complete 200 missions", unlocked: false },
-    { id: "mission205", title: "Beyond Achievement", desc: "Complete 205 missions", unlocked: false },
-    { id: "mission210", title: "Victory Streak", desc: "Complete 210 missions", unlocked: false },
-    { id: "mission215", title: "Unstoppable", desc: "Complete 215 missions", unlocked: false },
-    { id: "mission220", title: "Peak Achiever", desc: "Complete 220 missions", unlocked: false },
-    { id: "mission225", title: "Mission Overlord", desc: "Complete 225 missions", unlocked: false },
-    { id: "mission230", title: "Epic Victor", desc: "Complete 230 missions", unlocked: false },
-    { id: "mission235", title: "Champion of Goals", desc: "Complete 235 missions", unlocked: false },
-    { id: "mission240", title: "Task Mastermind", desc: "Complete 240 missions", unlocked: false },
-    { id: "mission245", title: "Legendary Hero", desc: "Complete 245 missions", unlocked: false },
-    { id: "mission250", title: "Ultimate Legend", desc: "Complete 250 missions", unlocked: false },
+import { getMissionMilestone, getMissionMilestoneCount, getMissionCatalogueSize } from "../missions/progression.js";
 
-    // Every 10 missions: 260 → 500
-    { id: "mission260", title: "Elite Tenacity", desc: "Complete 260 missions", unlocked: false },
-    { id: "mission270", title: "Relentless Force", desc: "Complete 270 missions", unlocked: false },
-    { id: "mission280", title: "Master of Progress", desc: "Complete 280 missions", unlocked: false },
-    { id: "mission290", title: "Unbreakable", desc: "Complete 290 missions", unlocked: false },
-    { id: "mission300", title: "Three Hundred Triumphs", desc: "Complete 300 missions", unlocked: false },
-    { id: "mission310", title: "Elite Performer", desc: "Complete 310 missions", unlocked: false },
-    { id: "mission320", title: "Mission Commander", desc: "Complete 320 missions", unlocked: false },
-    { id: "mission330", title: "Goal Dominator", desc: "Complete 330 missions", unlocked: false },
-    { id: "mission340", title: "Task Conqueror", desc: "Complete 340 missions", unlocked: false },
-    { id: "mission350", title: "Master of the Journey", desc: "Complete 350 missions", unlocked: false },
-    { id: "mission360", title: "Limit Breaker", desc: "Complete 360 missions", unlocked: false },
-    { id: "mission370", title: "Unstoppable Achiever", desc: "Complete 370 missions", unlocked: false },
-    { id: "mission380", title: "Mission Legend", desc: "Complete 380 missions", unlocked: false },
-    { id: "mission390", title: "Peak of Progress", desc: "Complete 390 missions", unlocked: false },
-    { id: "mission400", title: "Four Hundred Triumphs", desc: "Complete 400 missions", unlocked: false },
-    { id: "mission410", title: "Task Titan Elite", desc: "Complete 410 missions", unlocked: false },
-    { id: "mission420", title: "Mission Vanguard", desc: "Complete 420 missions", unlocked: false },
-    { id: "mission430", title: "Goal Master", desc: "Complete 430 missions", unlocked: false },
-    { id: "mission440", title: "Legendary Progress", desc: "Complete 440 missions", unlocked: false },
-    { id: "mission450", title: "Mission Grandmaster", desc: "Complete 450 missions", unlocked: false },
-    { id: "mission460", title: "Beyond Greatness", desc: "Complete 460 missions", unlocked: false },
-    { id: "mission470", title: "Task Overlord", desc: "Complete 470 missions", unlocked: false },
-    { id: "mission480", title: "Ultimate Performer", desc: "Complete 480 missions", unlocked: false },
-    { id: "mission490", title: "Legendary Streak", desc: "Complete 490 missions", unlocked: false },
-    { id: "mission500", title: "Five Hundred Triumphs", desc: "Complete 500 missions", unlocked: false },
+// The agreed 100 achievement families, in mission order.
+const familyNames = Object.freeze([
+    "Beginner", "First Steps", "Uncharted", "Rising Star", "Trailblazer",
+    "Beyond Ordinary", "Pathfinder", "Inner Spark", "Momentum", "Awakening",
+    "Warrior's Spirit", "Iron Will", "Vanguard", "Knightfall", "Unbroken",
+    "Fearless", "Against All Odds", "Limit Breaker", "Relentless", "The Conqueror",
+    "Veteran", "Crown of Victory", "Mastermind", "Extraordinary", "Architect of Destiny",
+    "Magnum Opus", "Unrivalled", "Kingmaker", "Paragon", "Glory Incarnate",
+    "Living Legend", "Sovereign", "Crownless King", "Mythborn", "Immortal",
+    "Unshakable", "Golden Era", "Apex", "Legacy Forged", "Rise of a Titan",
+    "Inferno", "Stormbringer", "Thunderborn", "Frostbound", "Maelstrom",
+    "Obsidian Heart", "Phoenix Rising", "Leviathan", "Eye of the Storm", "Elemental Ascension",
+    "Oracle", "Enigma", "Philosopher's Stone", "Arcane Order", "Phantom",
+    "Dreamwalker", "Forgotten Prophecy", "Keeper of Time", "Threads of Fate", "Transcendence",
+    "Celestia", "Eternal Eclipse", "Nebula", "Supernova", "Starforged",
+    "Cosmic Symphony", "Children of Stardust", "Astral Odyssey", "Singularity", "Event Horizon",
+    "Voidwalker", "Fourth Dimension", "Shattered Reality", "Chronos", "Paradox",
+    "Anomaly Zero", "Continuum", "Nexus Prime", "Multiverse Incarnate", "Omniverse",
+    "Timeless", "Everlasting", "Origin", "Genesis", "Absolute Zero",
+    "Unbound", "Limitless", "Eternal Flame", "Primordial One", "Infinity Incarnate",
+    "Echoes of Glory", "Last of Legends", "Deus Ex Machina", "First Light", "Omega Protocol",
+    "Unwritten Destiny", "End of Time", "Beyond Eternity", "Impossible Infinity", "STANDOUT",
+]);
+const romanLevels = ["I", "II", "III", "IV", "V"];
 
-    // Every 20 missions: 520 → 2000
-
-{ id: "mission520", title: "Relentless Achiever", desc: "Complete 520 missions", unlocked: false },
-{ id: "mission540", title: "Unyielding Force", desc: "Complete 540 missions", unlocked: false },
-{ id: "mission560", title: "Master of Discipline", desc: "Complete 560 missions", unlocked: false },
-{ id: "mission580", title: "Limitless Drive", desc: "Complete 580 missions", unlocked: false },
-{ id: "mission600", title: "Six Hundred Triumphs", desc: "Complete 600 missions", unlocked: false },
-{ id: "mission620", title: "Unstoppable Force", desc: "Complete 620 missions", unlocked: false },
-{ id: "mission640", title: "Elite Discipline", desc: "Complete 640 missions", unlocked: false },
-{ id: "mission660", title: "Relentless Legend", desc: "Complete 660 missions", unlocked: false },
-{ id: "mission680", title: "Master of Progress", desc: "Complete 680 missions", unlocked: false },
-{ id: "mission700", title: "Seven Hundred Triumphs", desc: "Complete 700 missions", unlocked: false },
-{ id: "mission720", title: "Beyond Limits", desc: "Complete 720 missions", unlocked: false },
-{ id: "mission740", title: "Supreme Achiever", desc: "Complete 740 missions", unlocked: false },
-{ id: "mission760", title: "Unbreakable Will", desc: "Complete 760 missions", unlocked: false },
-{ id: "mission780", title: "Infinite Momentum", desc: "Complete 780 missions", unlocked: false },
-{ id: "mission800", title: "Eight Hundred Triumphs", desc: "Complete 800 missions", unlocked: false },
-{ id: "mission820", title: "Elite Performer", desc: "Complete 820 missions", unlocked: false },
-{ id: "mission840", title: "Immortal Drive", desc: "Complete 840 missions", unlocked: false },
-{ id: "mission860", title: "Legendary Force", desc: "Complete 860 missions", unlocked: false },
-{ id: "mission880", title: "Master of Tenacity", desc: "Complete 880 missions", unlocked: false },
-{ id: "mission900", title: "Nine Hundred Triumphs", desc: "Complete 900 missions", unlocked: false },
-{ id: "mission920", title: "Limitless Achiever", desc: "Complete 920 missions", unlocked: false },
-{ id: "mission940", title: "Ultimate Discipline", desc: "Complete 940 missions", unlocked: false },
-{ id: "mission960", title: "Relentless Champion", desc: "Complete 960 missions", unlocked: false },
-{ id: "mission980", title: "Legendary Momentum", desc: "Complete 980 missions", unlocked: false },
-{ id: "mission1000", title: "Millennium Master", desc: "Complete 1000 missions", unlocked: false },
-{ id: "mission1020", title: "Beyond Mastery", desc: "Complete 1020 missions", unlocked: false },
-{ id: "mission1040", title: "Elite Tenacity", desc: "Complete 1040 missions", unlocked: false },
-{ id: "mission1060", title: "Unstoppable Legend", desc: "Complete 1060 missions", unlocked: false },
-{ id: "mission1080", title: "Master of Progress", desc: "Complete 1080 missions", unlocked: false },
-{ id: "mission1100", title: "Eleven Hundred Triumphs", desc: "Complete 1100 missions", unlocked: false },
-{ id: "mission1120", title: "Limitless Force", desc: "Complete 1120 missions", unlocked: false },
-{ id: "mission1140", title: "Supreme Discipline", desc: "Complete 1140 missions", unlocked: false },
-{ id: "mission1160", title: "Relentless Achiever", desc: "Complete 1160 missions", unlocked: false },
-{ id: "mission1180", title: "Immortal Momentum", desc: "Complete 1180 missions", unlocked: false },
-{ id: "mission1200", title: "Twelve Hundred Triumphs", desc: "Complete 1200 missions", unlocked: false },
-{ id: "mission1220", title: "Elite Master", desc: "Complete 1220 missions", unlocked: false },
-{ id: "mission1240", title: "Unbreakable Legend", desc: "Complete 1240 missions", unlocked: false },
-{ id: "mission1260", title: "Infinite Achiever", desc: "Complete 1260 missions", unlocked: false },
-{ id: "mission1280", title: "Master of Tenacity", desc: "Complete 1280 missions", unlocked: false },
-{ id: "mission1300", title: "Thirteen Hundred Triumphs", desc: "Complete 1300 missions", unlocked: false },
-{ id: "mission1320", title: "Limitless Champion", desc: "Complete 1320 missions", unlocked: false },
-{ id: "mission1340", title: "Relentless Force", desc: "Complete 1340 missions", unlocked: false },
-{ id: "mission1360", title: "Elite Momentum", desc: "Complete 1360 missions", unlocked: false },
-{ id: "mission1380", title: "Unstoppable Achiever", desc: "Complete 1380 missions", unlocked: false },
-{ id: "mission1400", title: "Fourteen Hundred Triumphs", desc: "Complete 1400 missions", unlocked: false },
-{ id: "mission1420", title: "Beyond Limits", desc: "Complete 1420 missions", unlocked: false },
-{ id: "mission1440", title: "Supreme Achiever", desc: "Complete 1440 missions", unlocked: false },
-{ id: "mission1460", title: "Immortal Legend", desc: "Complete 1460 missions", unlocked: false },
-{ id: "mission1480", title: "Master of Progress", desc: "Complete 1480 missions", unlocked: false },
-{ id: "mission1500", title: "Fifteen Hundred Triumphs", desc: "Complete 1500 missions", unlocked: false },
-{ id: "mission1520", title: "Elite Discipline", desc: "Complete 1520 missions", unlocked: false },
-{ id: "mission1540", title: "Relentless Legend", desc: "Complete 1540 missions", unlocked: false },
-{ id: "mission1560", title: "Unbreakable Force", desc: "Complete 1560 missions", unlocked: false },
-{ id: "mission1580", title: "Infinite Drive", desc: "Complete 1580 missions", unlocked: false },
-{ id: "mission1600", title: "Sixteen Hundred Triumphs", desc: "Complete 1600 missions", unlocked: false },
-{ id: "mission1620", title: "Limitless Achiever", desc: "Complete 1620 missions", unlocked: false },
-{ id: "mission1640", title: "Elite Performer", desc: "Complete 1640 missions", unlocked: false },
-{ id: "mission1660", title: "Unstoppable Force", desc: "Complete 1660 missions", unlocked: false },
-{ id: "mission1680", title: "Master of Tenacity", desc: "Complete 1680 missions", unlocked: false },
-{ id: "mission1700", title: "Seventeen Hundred Triumphs", desc: "Complete 1700 missions", unlocked: false },
-{ id: "mission1720", title: "Relentless Champion", desc: "Complete 1720 missions", unlocked: false },
-{ id: "mission1740", title: "Beyond Mastery", desc: "Complete 1740 missions", unlocked: false },
-{ id: "mission1760", title: "Immortal Achiever", desc: "Complete 1760 missions", unlocked: false },
-{ id: "mission1780", title: "Legendary Momentum", desc: "Complete 1780 missions", unlocked: false },
-{ id: "mission1800", title: "Eighteen Hundred Triumphs", desc: "Complete 1800 missions", unlocked: false },
-{ id: "mission1820", title: "Supreme Discipline", desc: "Complete 1820 missions", unlocked: false },
-{ id: "mission1840", title: "Infinite Force", desc: "Complete 1840 missions", unlocked: false },
-{ id: "mission1860", title: "Unbreakable Legend", desc: "Complete 1860 missions", unlocked: false },
-{ id: "mission1880", title: "Elite Tenacity", desc: "Complete 1880 missions", unlocked: false },
-{ id: "mission1900", title: "Nineteen Hundred Triumphs", desc: "Complete 1900 missions", unlocked: false },
-{ id: "mission1920", title: "Limitless Legend", desc: "Complete 1920 missions", unlocked: false },
-{ id: "mission1940", title: "Relentless Achiever", desc: "Complete 1940 missions", unlocked: false },
-{ id: "mission1960", title: "Master of Progress", desc: "Complete 1960 missions", unlocked: false },
-{ id: "mission1980", title: "Unstoppable Force", desc: "Complete 1980 missions", unlocked: false },
-{ id: "mission2000", title: "Two Thousand Triumphs", desc: "Complete 2000 missions", unlocked: false },
+// Explicitly preserve the first two generated titles from the agreed plan.
+const firstGenerated = ["Dawn of Eternity", "Starweaver"];
+// Distinct naming patterns. Each pair is selected by mixed-radix arithmetic;
+// no randomness, network requests or per-device naming state is involved.
+const patterns = [
+    { left: ["Aether", "Astral", "Lunar", "Solar", "Velvet", "Silent", "Ancient", "Silver", "Forgotten", "Celestial"], right: ["Monarch", "Voyager", "Warden", "Pilgrim", "Cartographer", "Emissary", "Muse", "Nomad", "Herald", "Keeper"], join: (a,b) => `${a} ${b}` },
+    { left: ["Ashes", "Echoes", "Dawn", "Wings", "Shadows", "Dreams", "Fragments", "Whispers", "Embers", "Visions"], right: ["Creation", "Tomorrow", "the Unknown", "the Cosmos", "the Horizon", "Silence", "the Stars", "the Abyss", "Aether", "Oblivion"], join: (a,b) => `${a} of ${b}` },
+    { left: ["Moon", "Sun", "Dusk", "Nova", "Sky", "Light", "Fate", "Cloud", "Rune", "Dawn"], right: ["weaver", "binder", "forger", "waker", "rider", "singer", "shaper", "seeker", "smith", "ward"], join: (a,b) => `${a}${b}` },
+    { left: ["Protocol", "Project", "Archive", "Signal", "Directive", "Sequence", "Operation", "Vector", "Matrix", "Codex"], right: ["Aurora", "Omega", "Zenith", "Axiom", "Orion", "Aeon", "Helix", "Solstice", "Equinox", "Meridian"], join: (a,b) => `${a} ${b}` },
+    { left: ["Beyond", "Across", "Through", "Above", "Beneath", "Within", "After", "Before", "Between", "Outside"], right: ["Existence", "the Veil", "the Glass", "the Dream", "the Twilight", "the Threshold", "the Dawn", "the Night", "the Silence", "the Labyrinth"], join: (a,b) => `${a} ${b}` },
+    { left: ["Lux", "Astra", "Vita", "Vox", "Nox", "Lumen", "Ignis", "Umbra", "Veritas", "Aurum"], right: ["Aeterna", "Nova", "Arcana", "Caelum", "Prima", "Ultima", "Solara", "Ventura", "Aurora", "Stella"], join: (a,b) => `${a} ${b}` },
+    { left: ["Aure", "Cael", "Aeth", "Sol", "Lun", "Vesper", "Nex", "Astr", "Ely", "Vire"], right: ["ion", "ara", "ium", "eon", "aris", "oria", "ith", "eron", "elia", "yn"], join: (a,b) => `${a}${b}` },
+    { left: ["Silent", "Gentle", "Golden", "Infinite", "Frozen", "Radiant", "Hidden", "Velvet", "Quiet", "Hollow"], right: ["Thunder", "Silence", "Reverie", "Miracle", "Compass", "Tide", "Horizon", "Lantern", "Crown", "Harmony"], join: (a,b) => `${a} ${b}` },
+    { left: ["When", "Where", "Until", "While", "As"], right: ["Stars Align", "Time Sleeps", "Dreams Awaken", "Horizons Meet", "Light Returns", "Worlds Collide", "Silence Speaks", "Daybreak Comes", "Winds Change", "Hope Blooms"], join: (a,b) => `${a} ${b}` },
+    { left: ["Atlas", "Aether", "Nyx", "Eos", "Helios", "Selene", "Gaia", "Hyperion", "Iris", "Aion"], right: ["Ascendant", "Reborn", "Unveiled", "Awakened", "Ascends", "Unbound", "Eternal", "Reimagined", "Illuminated", "Remembered"], join: (a,b) => `${a} ${b}` }
 ];
 
-// =========================================================
-// ACHIEVEMENT DATA SYNC
-// =========================================================
-
-function syncAchievements() {
-
-    let savedAchievements = [];
-
-    try {
-        const stored =
-            JSON.parse(localStorage.getItem("achievements"));
-
-        if (Array.isArray(stored)) {
-            // Ignore malformed entries before accessing achievement properties.
-            savedAchievements = stored.filter(
-                item => item && typeof item === "object" && !Array.isArray(item)
-            );
+// Round-robin patterns for variety, reserving every handcrafted name.
+const reservedNames = new Set([...familyNames, ...firstGenerated].map(s => s.toLowerCase()));
+const generatedPool = [];
+for (let i = 0; i < Math.max(...patterns.map(p => p.left.length * p.right.length)); i++) {
+    for (const p of patterns) {
+        if (i >= p.left.length * p.right.length) continue;
+        const name = p.join(p.left[i % p.left.length], p.right[Math.floor(i / p.left.length)]);
+        const key = name.toLowerCase();
+        if (!reservedNames.has(key)) {
+            reservedNames.add(key);
+            generatedPool.push(name);
         }
-
-    } catch (error) {
-
-        console.warn(
-            "Failed to load saved achievements:",
-            error
-        );
-
     }
-
-    // Build the new achievement list
-    // using the CURRENT achievements array
-    const syncedAchievements = achievements.map(current => {
-
-        const old = savedAchievements.find(
-            saved => saved.id === current.id
-        );
-
-        // New achievement
-        if (!old) {
-
-            return {
-                ...current,
-                unlocked: false,
-                unlockedAt: null
-            };
-
-        }
-
-        // Existing achievement
-        // Keep progress, but use current
-        // title / description / order.
-        return {
-            ...current,
-            unlocked: old.unlocked === true,
-            unlockedAt: old.unlockedAt || null
-        };
-
-    });
-
-    // Save the synchronized list
-    localStorage.setItem(
-        "achievements",
-        JSON.stringify(syncedAchievements)
-    );
-
-    return syncedAchievements;
 }
 
+function getFamilyName(familyIndex) {
+    if (familyIndex < familyNames.length) return familyNames[familyIndex];
+    const generatedIndex = familyIndex - familyNames.length;
+    if (generatedIndex < firstGenerated.length) return firstGenerated[generatedIndex];
+    const offset = generatedIndex - firstGenerated.length;
+    const cycle = Math.floor(offset / generatedPool.length);
+    const base = generatedPool[offset % generatedPool.length];
+    return cycle === 0 ? base : `${base} [Era ${cycle + 1}]`;
+}
 
-// Actual achievement data used by the app
-let achievementsData = syncAchievements();
+function makeAchievement(index) {
+    const threshold = getMissionMilestone(index);
+    const title = `${getFamilyName(Math.floor(index / 5))} - ${romanLevels[index % 5]}`;
+    return { id: `mission${threshold}`, title, desc: threshold === 1 ? "Complete your very first mission" : `Complete ${threshold} missions`, unlocked: false };
+}
 
-
-// Add any new achievement definitions that
-// don't exist in the user's saved data.
-//
-// This allows old users who previously had
-// achievements only up to 250 to receive
-// the newer achievements up to 1000.
-
-const savedAchievementMap =
-    new Map(
-        achievementsData.map(
-            achievement => [
-                achievement.id,
-                achievement
-            ]
-        )
-    );
-
-achievements.forEach(achievement => {
-
-    if (!savedAchievementMap.has(achievement.id)) {
-
-        achievementsData.push({
-            ...achievement
-        });
-
+function validMissionThreshold(id) {
+    if (typeof id !== "string" || !/^mission[1-9]\d*$/.test(id)) return 0;
+    const n = Number(id.slice(7));
+    return getMissionMilestone(getMissionMilestoneCount(n) - 1) === n ? n : 0;
+}
+function readAchievements(key = "achievements") {
+    try {
+        const stored = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(stored) ? stored.filter(a => a && typeof a === "object" && !Array.isArray(a)) : [];
+    } catch (error) {
+        console.warn("Failed to load saved achievements:", error);
+        return [];
     }
+}
 
-});
+const achievements = [];
+let achievementsData = [];
 
-// Save the migrated achievement list
-localStorage.setItem(
-    "achievements",
-    JSON.stringify(achievementsData)
-);
+function ensureDefinitions(completed) {
+    const size = getMissionCatalogueSize(completed);
+    while (achievements.length < size) achievements.push(makeAchievement(achievements.length));
+}
+
+// Old IDs remain identical. Only labels change. Recovered historical unlocks
+// have unknown dates unless an exact saved unlock record exists.
+function reconcileAchievements(saved, completed) {
+    const previous = new Map();
+    let highestSaved = 0;
+    for (const entry of Array.isArray(saved) ? saved : []) {
+        const threshold = validMissionThreshold(entry?.id);
+        if (!threshold) continue;
+        const old = previous.get(entry.id);
+        if (!old || (entry.unlocked === true && (!old.unlocked || (!old.unlockedAt && entry.unlockedAt)))) previous.set(entry.id, entry);
+        if (entry.unlocked === true) highestSaved = Math.max(highestSaved, threshold);
+    }
+    ensureDefinitions(Math.max(completed, highestSaved));
+    return achievements.map(current => {
+        const old = previous.get(current.id);
+        const unlocked = old?.unlocked === true || validMissionThreshold(current.id) <= completed;
+        return { ...current, unlocked, unlockedAt: old?.unlocked === true ? (old.unlockedAt || null) : null };
+    });
+}
+
+function syncAchievements() {
+    // A previous experimental achievement patch archived original mission IDs.
+    // Include those records if present; ignore its non-mission achievements.
+    const saved = [...readAchievements("standoutLegacyAchievementsV1"), ...readAchievements()];
+    const completed = Math.max(0, Number(localStorage.getItem("completedMissionCount")) || 0);
+    achievementsData = reconcileAchievements(saved, completed);
+    localStorage.setItem("achievements", JSON.stringify(achievementsData));
+    return achievementsData;
+}
+
+function extendAchievements(completed) {
+    ensureDefinitions(completed);
+    if (achievementsData.length >= achievements.length) return false;
+    for (let i = achievementsData.length; i < achievements.length; i++) {
+        achievementsData.push({ ...achievements[i], unlockedAt: null });
+    }
+    localStorage.setItem("achievements", JSON.stringify(achievementsData));
+    return true;
+}
+
+// Initial migration is deliberately silent: no popups, new rewards or dates.
+syncAchievements();
 
 const quotes = [
     "Discipline is the bridge between goals and achievement.",
@@ -540,10 +414,11 @@ function showAchievementPopup(title, desc) {
 ========================================================= */
 
 function checkMissionAchievements(milestones = [], completedCount = 0) {
-    const completed = Number(completedCount) || 0;
-    (Array.isArray(milestones) ? milestones : []).forEach(milestone => {
-        if (completed === Number(milestone)) unlockAchievement(`mission${milestone}`);
-    });
+    const completed = Math.max(0, Number(completedCount) || 0);
+    const extended = extendAchievements(completed);
+    const index = getMissionMilestoneCount(completed) - 1;
+    if (getMissionMilestone(index) === completed) unlockAchievement(`mission${completed}`);
+    if (extended) renderAchievements();
 }
 
 function updateMissionProgressCounters({
@@ -577,12 +452,9 @@ function updateMissionProgressCounters({
     }
 
     const completed = Math.max(0, Number(completedCount) || 0);
-    const sortedMilestones = (Array.isArray(milestones) ? milestones : [])
-        .map(Number)
-        .filter(threshold => Number.isFinite(threshold) && threshold > 0)
-        .sort((left, right) => left - right);
-    const nextThreshold = sortedMilestones.find(threshold => threshold > completed);
-
+    extendAchievements(completed);
+    const nextIndex = getMissionMilestoneCount(completed);
+    const nextThreshold = getMissionMilestone(nextIndex);
     const nextCount = document.getElementById("nextAchievementRemaining");
     const nextDetail = document.getElementById("nextAchievementDetail");
     const nextBar = document.getElementById("nextAchievementBar");
@@ -599,9 +471,7 @@ function updateMissionProgressCounters({
         return;
     }
 
-    const previousThreshold = sortedMilestones
-        .filter(threshold => threshold < nextThreshold)
-        .reduce((max, threshold) => Math.max(max, threshold), 0);
+    const previousThreshold = nextIndex > 0 ? getMissionMilestone(nextIndex - 1) : 0;
     const needed = nextThreshold - completed;
     const progress = nextThreshold > previousThreshold
         ? Math.max(0, Math.min(100,
@@ -666,7 +536,7 @@ function closeMotivationPopup() {
 export const achievementsFeature = Object.freeze({
     get definitions() { return achievements; },
     get data() { return achievementsData; },
-    set data(value) { achievementsData = value; },
+    set data(value) { achievementsData = reconcileAchievements(value, Math.max(0, Number(window.completedMissionCount) || 0)); },
     sync: syncAchievements,
     render: renderAchievements,
     unlock: unlockAchievement,
@@ -688,7 +558,7 @@ Object.defineProperties(window, {
         configurable: true,
         enumerable: true,
         get: () => achievementsData,
-        set: value => { achievementsData = value; }
+        set: value => { achievementsData = reconcileAchievements(value, Math.max(0, Number(window.completedMissionCount) || 0)); }
     }
 });
 
