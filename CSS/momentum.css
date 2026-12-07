@@ -2090,9 +2090,6 @@
 }
 
 /* Kitsune Spirit — scoped to the companion, preserving the report styles above. */
-#kitsune-dialog .ks-spirit-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid color-mix(in srgb,var(--ks-text) 14%,transparent);margin:4px 0}
-#kitsune-dialog .ks-spirit-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ks-text);opacity:.6;font-size:12px;font-weight:600;padding:11px 5px;min-height:40px}
-#kitsune-dialog .ks-spirit-tabs button[aria-selected=true]{opacity:1;color:var(--ks-accent);border-bottom-color:var(--ks-accent)}
 #kitsune-dialog .ks-spirit-pane,#kitsune-dialog .ks-customize-pane{display:grid;gap:12px;min-width:0}
 #kitsune-dialog [hidden]{display:none!important}
 #kitsune-dialog .ks-spirit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.05em}
@@ -2135,3 +2132,41 @@
 #kitsune-dialog[data-ks-tab=spirit] .ks-spirit-pane{gap:9px}
 #kitsune-dialog[data-ks-tab=spirit] .ks-spirit-stats{padding:8px 0}
 #kitsune-dialog[data-ks-tab=spirit] .ks-spirit-control{padding:7px 0}
+
+/* Original gem opens Spirit. */
+#momentumCore[data-spirit-entry=true]{cursor:pointer;pointer-events:auto;user-select:none}
+#momentumCore[data-spirit-entry=true]:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* A separate customization view instead of two tabs. */
+#kitsune-dialog .ks-profile-nav{display:flex;justify-content:center;align-items:center;min-width:0;margin:0 0 3px}
+#kitsune-dialog .ks-profile-nav-button{font:inherit;font-size:12px;font-weight:600;text-align:center;color:var(--ks-accent);background:transparent;border:1px solid color-mix(in srgb,var(--ks-accent) 35%,transparent);border-radius:5px;min-height:36px;padding:7px 18px;width:100%}
+#kitsune-dialog .ks-profile-back{border-color:color-mix(in srgb,var(--ks-text) 16%,transparent);color:var(--ks-text)}
+#kitsune-dialog .ks-collection-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;margin:0 auto 4px}
+#kitsune-dialog .ks-collection-actions .ks-accessory-entry{flex:1 1 100px;max-width:150px;width:auto;min-height:40px;text-align:center;justify-content:center;margin:0;color:var(--ks-accent);border-color:color-mix(in srgb,var(--ks-accent) 35%,transparent);font-size:12px}
+
+/* Minimal Spirit profile — keep customization and gem artwork unchanged. */
+#kitsune-dialog[data-ks-tab=spirit] .ks-panel{gap:7px;padding:16px 18px}
+#kitsune-dialog[data-ks-tab=spirit] .ks-panel>.ks-fox{width:min(102px,30vw)}
+#kitsune-dialog[data-ks-tab=spirit] .ks-name{font-size:18px;line-height:1.15}
+#kitsune-dialog[data-ks-tab=spirit] .ks-sub,#kitsune-dialog[data-ks-tab=spirit] .ks-progress{font-size:10px}
+#kitsune-dialog[data-ks-tab=spirit] .ks-bar{height:3px;margin:0 0 7px}
+#kitsune-dialog[data-ks-tab=spirit] .ks-spirit-pane{gap:9px}
+#kitsune-dialog .ks-spirit-head{font-size:10px;letter-spacing:.035em}
+#kitsune-dialog .ks-spirit-head strong{font-size:18px}
+#kitsune-dialog .ks-spirit-track{height:4px}
+#kitsune-dialog .ks-spirit-stats{padding:9px 0}
+#kitsune-dialog .ks-spirit-stat{gap:3px}
+#kitsune-dialog .ks-spirit-stat strong{font-size:21px}
+#kitsune-dialog .ks-spirit-stat span{font-size:10px}
+#kitsune-dialog .ks-spirit-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#kitsune-dialog[data-ks-tab=spirit] .ks-spirit-control{border:0;padding:0;min-height:38px;font-size:11px;gap:4px}
+#kitsune-dialog .ks-spirit-controls .ks-spirit-control+.ks-spirit-control{border-left:1px solid color-mix(in srgb,var(--ks-text) 12%,transparent);padding-left:10px}
+#kitsune-dialog .ks-spirit-control input{appearance:none;width:30px;height:17px;margin:0;border:1px solid color-mix(in srgb,var(--ks-text) 28%,transparent);border-radius:20px;background:color-mix(in srgb,var(--ks-text) 10%,transparent);position:relative;cursor:pointer}
+#kitsune-dialog .ks-spirit-control input::before{content:"";position:absolute;width:11px;height:11px;left:2px;top:2px;border-radius:50%;background:var(--ks-text)}
+#kitsune-dialog .ks-spirit-control input:checked{background:var(--ks-accent);border-color:var(--ks-accent)}
+#kitsune-dialog .ks-spirit-control input:checked::before{left:15px;background:var(--ks-panel)}
+#kitsune-dialog .ks-spirit-control input:focus-visible{outline:2px solid var(--ks-accent);outline-offset:3px}
+#kitsune-dialog .ks-spirit-buy{min-height:34px;padding:6px;font-size:11px}
+#kitsune-dialog .ks-spirit-journey summary{font-size:11px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--ks-text) 12%,transparent)}
+#kitsune-dialog .ks-spirit-journey:not([open])>:not(summary){display:none}
+#kitsune-dialog[data-ks-tab=spirit] .ks-profile-nav{margin:0}
+#kitsune-dialog[data-ks-tab=spirit] .ks-profile-nav-button{min-height:36px;font-size:11px}

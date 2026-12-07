@@ -87,7 +87,7 @@ function persist(s,h,detail){
  // Avoid rewriting storage or dispatching UI events on every heartbeat.
  if(localStorage.getItem(STATE)!==ss)localStorage.setItem(STATE,ss);
  if(localStorage.getItem(HISTORY)!==hs)localStorage.setItem(HISTORY,hs);
- state=s;history=h;const sig=ss+'|'+hs;if(sig!==lastSignature){lastSignature=sig;emit(detail||{type:'refresh'});}
+ state=s;history=h;renderCore();const sig=ss+'|'+hs;if(sig!==lastSignature){lastSignature=sig;emit(detail||{type:'refresh'});}
 }
 function sync(){
  if(!started)return;
@@ -99,9 +99,90 @@ function getLevel(){const [min,name,icon]=levels.filter(x=>state.momentum>=x[0])
 function registerProof(){sync();const day=today();if(state.lastProofDate===day)return false;change((s,h)=>applyActivity(s,h,day,{type:'mission',key:`manual-proof:${day}`}));return true;}
 function setRestMode(value){return change((s,h)=>{s.restMode=Boolean(value);if(value)s.restToday=true;if(s.lastProofDate!==today()&&s.restToday)h[today()]=entry(s,'rest');return {type:'rest'};});}
 function addShieldPoints(amount=1){const n=Math.max(0,Math.floor(Number(amount)||0));if(n)change(s=>{s.shields+=n;return {type:'shield-purchase'};});return state.shields;}
+    function createMomentumNode(tagName, className = "", text = null) {
+        const node = document.createElement(tagName);
+        if (className) node.className = className;
+        if (text !== null) node.textContent = String(text);
+        return node;
+    }
+
+    function createMomentumLight(level, stateClass, energy) {
+        const light = createMomentumNode(
+            "span",
+            `last-light last-light-${level.icon} ${stateClass} ${energy}`
+        );
+        light.setAttribute("aria-hidden", "true");
+
+        light.append(
+            createMomentumNode("span", "light-aura"),
+            createMomentumNode("span", "light-orbit orbit-one"),
+            createMomentumNode("span", "light-orbit orbit-two"),
+            createMomentumNode("span", "light-orbit orbit-three")
+        );
+
+        const flame = createMomentumNode("span", "light-flame");
+        flame.append(
+            createMomentumNode("span", "flame-outer"),
+            createMomentumNode("span", "flame-inner"),
+            createMomentumNode("span", "flame-core")
+        );
+        light.append(flame);
+        return light;
+    }
+
+
+// Keep the original gem; open the companion Spirit profile, not the old panel.
+function ensureSpiritCore(){
+ const missions=document.getElementById('missions');if(!missions)return null;
+ let header=document.getElementById('momentumMissionHeader');
+ if(!header){
+   const title=missions.querySelector('h2'),points=missions.querySelector('p');if(!title||!points)return null;
+   header=createMomentumNode('div');header.id='momentumMissionHeader';
+   const group=createMomentumNode('div','momentum-title-group');group.append(title,points);header.append(group);
+   const list=document.getElementById('mission-list');if(list?.parentNode===missions)missions.insertBefore(header,list);else missions.append(header);
+ }
+ let slot=header.querySelector('#momentumCoreSlot');if(!slot){slot=createMomentumNode('div','momentum-core-slot');slot.id='momentumCoreSlot';header.append(slot);}
+ let core=slot.querySelector('#momentumCore');
+ if(!core||core.tagName!=='BUTTON'||core.dataset.spiritEntry!=='true'){
+   const display=createMomentumNode('button','momentum-core-button');display.type='button';display.id='momentumCore';display.dataset.spiritEntry='true';display.setAttribute('aria-haspopup','dialog');display.setAttribute('aria-controls','kitsune-dialog');display.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('standout:open-spirit')));
+   if(core)core.replaceWith(display);else slot.append(display);core=display;
+ }
+ // Do not restore the old expandable Momentum panel.
+ document.getElementById('momentumPanelSlot')?.remove();
+ return core;
+}
+    function renderCore() {
+        const core = ensureSpiritCore();
+        if (!core) return;
+
+        const level = getLevel();
+        const energy = state.energy>=80?"strong":state.energy>=55?"healthy":state.energy>=30?"risk":"critical";
+        const missedToday = state.lastProofDate !== today();
+        const coreState = state.energy <= 0
+            ? "extinguished"
+            : missedToday && state.lastProofDate
+                ? "fading"
+                : "alive";
+
+        const light = createMomentumLight(level, coreState, energy);
+        const text = createMomentumNode("span", "momentum-core-text");
+        text.append(
+            createMomentumNode("strong", "", state.momentum),
+            createMomentumNode("small", "", level.name)
+        );
+
+        const signature = `${state.momentum}|${level.name}|${coreState}|${energy}`;
+        if(core.dataset.renderSignature===signature)return;
+        core.dataset.renderSignature=signature;
+        core.replaceChildren(light, text);
+        core.setAttribute("aria-label", `Open Kitsune Spirit — ${state.momentum} day streak, ${level.name}`);
+    }
+
+
+
 function renameReports(){for(const header of document.querySelectorAll('.monthly-section-header')){for(const n of header.querySelectorAll('h3,p,.monthly-report-eyebrow')){const t=n.textContent.trim();const replacements={'MOMENTUM':'SPIRIT','Momentum Journey':'Spirit Journey','Momentum Trend':'Spirit Trend','Your Momentum journey across the month.':'Your consistency journey across the month.','See how Momentum moved day by day.':'See how your day streak changed over time.'};if(replacements[t])n.textContent=replacements[t];}}for(const n of document.querySelectorAll('.momentum-journey-label,.momentum-longest > span')){const t=n.textContent.trim();if(t==='THIS MONTH MOMENTUM')n.textContent='MONTH-END STREAK';if(t==='Longest Momentum')n.textContent='Longest streak';}}
 function init(){if(started)return;started=true;sync();renameReports();document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});window.addEventListener('focus',sync);window.addEventListener('storage',e=>{if(!e.key||[STATE,HISTORY,'missionHistory','goalsData','standout_daily_challenge'].includes(e.key))sync();});setInterval(()=>{if(!document.hidden)sync();},1500);}
-export const momentum={getState:()=>({...state,observedKeys:[...(state.observedKeys||[])]}),getHistory:()=>({...history}),getLevel,registerProof,addShieldPoints,reload:sync,render:()=>emit(),sync,setRestMode,setAutoShields:value=>change(s=>{s.autoShields=Boolean(value);return {type:'settings'};}),reset:()=>{localStorage.removeItem(STATE);localStorage.removeItem(HISTORY);testDate=null;sync();},testSet(days=0){change(s=>{s.momentum=Math.max(0,Math.floor(Number(days)||0));s.bestMomentum=Math.max(s.bestMomentum,s.momentum);s.energy=100;s.lastProofDate=today();s.lastCheckDate=today();s.inactiveRun=0;return {type:'test'};});},testMissDays(days=1){const n=Math.floor(Number(days));if(n<1||!Number.isFinite(n))return;testDate=addDays(state.lastCheckDate||today(),n);sync();},testResetDate(){testDate=null;sync();},testStatus(){console.table(state);}};
+export const momentum={getState:()=>({...state,observedKeys:[...(state.observedKeys||[])]}),getHistory:()=>({...history}),getLevel,registerProof,addShieldPoints,reload:sync,render:()=>{renderCore();emit();},sync,setRestMode,setAutoShields:value=>change(s=>{s.autoShields=Boolean(value);return {type:'settings'};}),reset:()=>{localStorage.removeItem(STATE);localStorage.removeItem(HISTORY);testDate=null;sync();},testSet(days=0){change(s=>{s.momentum=Math.max(0,Math.floor(Number(days)||0));s.bestMomentum=Math.max(s.bestMomentum,s.momentum);s.energy=100;s.lastProofDate=today();s.lastCheckDate=today();s.inactiveRun=0;return {type:'test'};});},testMissDays(days=1){const n=Math.floor(Number(days));if(n<1||!Number.isFinite(n))return;testDate=addDays(state.lastCheckDate||today(),n);sync();},testResetDate(){testDate=null;sync();},testStatus(){console.table(state);}};
 if(typeof window!=='undefined'&&typeof document!=='undefined'){
  window.Momentum=momentum;
  window.MomentumTest={set:momentum.testSet,missDays:momentum.testMissDays,resetDate:momentum.testResetDate,status:momentum.testStatus,reset:momentum.reset,spark:()=>momentum.testSet(0),flame:()=>momentum.testSet(3),burning:()=>momentum.testSet(7),beacon:()=>momentum.testSet(14),guardian:()=>momentum.testSet(30),radiant:()=>momentum.testSet(60),eternal:()=>momentum.testSet(100),oneDay:()=>momentum.testMissDays(1),twoDays:()=>momentum.testMissDays(2),threeDays:()=>momentum.testMissDays(3)};
