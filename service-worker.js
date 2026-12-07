@@ -1,4 +1,4 @@
-const CACHE_NAME = "standout-v2.9.beta";
+const CACHE_NAME = "standout-v2.9.beta.1";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -13,7 +13,7 @@ const FONT_AWESOME_CACHE =
   "standout-fontawesome-v2";
 
 const BACKGROUND_CACHE =
-  "standout-background-v3";
+  "standout-background-v4";
 
 const WELCOME_CACHE =
   "standout-welcome-v1";
@@ -208,6 +208,7 @@ const BACKGROUND_ASSETS = [
   "/Music/m6.mp3",
   "/Music/CardMint.mp3",
   "/Music/DailyChallenge.mp3",
+  "/Music/victiory.mp3",
 
   // Video
   "/AchievedGoal.mp4",
@@ -260,7 +261,10 @@ self.addEventListener("install", event => {
       try {
         const assetURL = resolveAppURL(path);
         const response = await fetch(assetURL, { cache: "no-cache" });
-        if (response.ok) await appCache.put(assetURL, response.clone());
+        if (response.ok) 
+          if (response.ok && response.status !== 206) {
+    await cache.put(request, response.clone());
+}
         else console.warn("⚠️ Shell file unavailable:", path, response.status);
       } catch (error) {
         console.warn("⚠️ Shell cache failed:", path, error);
@@ -294,6 +298,9 @@ self.addEventListener("install", event => {
       } finally {
         reportProgress();
       }
+      if (event.request.headers.has("range")) {
+    return;
+}
     }
 
     broadcast({ type: "STANDOUT_UPDATE_READY", percent: 100, cacheName: CACHE_NAME });
