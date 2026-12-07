@@ -87,6 +87,29 @@ function renderWrapped(data){
  content.append(button('Download yearly recap',()=>download(w),'so-legacy-btn primary so-full-width'),note('Based on retained records. Activities follow the existing occurrence dates (including early completions); known active days use recorded dates where possible. Older undated records are excluded from annual totals.'));
 }
 function download(w){const body=[`STANDOUT WRAPPED — ${w.year}`,`Recorded completions: ${w.completed}`,`Recorded focus time: ${focusDuration(w.focus?.total||0)}`,`Focus sessions: ${w.focus?.rows.length||0}`,`Recorded daily challenges: ${w.challenges}`,`Known active days: ${w.activeDays}`,`Goals achieved: ${w.goals.length}`,`Masteries completed: ${w.masteries.length}`,`Dated cards acquired: ${w.cards.length}`,`Badges: ${w.badges.length}`,`Achievements: ${w.achievements.length}`,`Recorded activity IP change: ${signed(w.net)}`,`Most active recorded month: ${w.bestMonth===null?'—':MONTHS[w.bestMonth]}`,`Top recorded mission: ${w.top?.[0]||'—'}`,'',...w.months.map((m,i)=>`${MONTHS[i]}: ${m.completed} recorded completions, ${signed(m.net)} recorded IP change`),'','Based on retained occurrence records; undated historical data is excluded.'].join('\n');const url=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));const a=el('a');a.href=url;a.download=`StandOut-Wrapped-${w.year}.txt`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+// Daily quotes — supplied by the app owner. Edit only this array to add quotes.
+const DAILY_QUOTES = Object.freeze([
+    "I don't know how, but I will",
+    "Even If There's 1% Chance",
+    "Smooth Sea Never Made A Sailor",
+    "Not Every Closed Door Is Locked, Push",
+    "Until It's Done Tell None",
+    "Until Death All Defeats Are Psychological",
+    "Victim Have Graves, Survivor Have Scars",
+    "His Worry Was About Tommorow And He Died Today",
+    "The Magic You Are Looking For Is In The Work You Are Avoiding",
+    "You Have Two Lives, And Second Begins, When You Realize You Have Only One",
+    "I Have No Prime, I'll Evolve Until I Die",
+    "If You Are Drowned To The Bottom Of Ocean Don't Come Without A Pearl.",
+    "Everything Is Possible Just Believe In Yourself",
+    "A Lot Will Go Wrong Before Everything Goes Right",
+    "When You Ask Krishn For A Crown, He Gives You War To Win First"
+]);
+export function isWrappedWeek(date){return date.getMonth()===11&&date.getDate()>=25;}
+export function dailyQuote(date){
+ const day=Math.round((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(2026,11,8))/86400000);
+ return DAILY_QUOTES[((day%DAILY_QUOTES.length)+DAILY_QUOTES.length)%DAILY_QUOTES.length];
+}
 function init(){
  if($('soLegacyDialog'))return;
  const trigger=$('monthlyBadgeNavBt'),counters=$('missionProgressCounters');if(!trigger||!counters)return;
@@ -94,6 +117,34 @@ function init(){
  dialog.addEventListener('close',()=>{content.replaceChildren();if(returnFocus instanceof HTMLElement)returnFocus.focus();});
  // The old logo ID intentionally stays unchanged. Its existing badge button is separate.
  trigger.setAttribute('role','button');trigger.tabIndex=0;trigger.setAttribute('aria-label','Open Legacy Profile');trigger.setAttribute('aria-haspopup','dialog');trigger.addEventListener('click',()=>open('profile'));trigger.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open('profile');}});
- const current=Number(dateKey(new Date()).slice(0,4));const banner=button('',()=>open('wrapped'),'so-wrapped-shortcut');banner.id='soWrappedShortcut';banner.setAttribute('aria-haspopup','dialog');add(banner,el('span','so-wrapped-icon','✦'),add(el('span','so-wrapped-copy'),el('strong','','StandOut Wrapped'),el('small','',`Your ${current} story, in review`)),el('span','so-wrapped-arrow','›'));counters.after(banner);
+ // Keep the original shortcut's sizing, theme and placement in both modes.
+ const banner=button('',()=>{if(isWrappedWeek(new Date()))open('wrapped');},'so-wrapped-shortcut');
+ banner.id='soWrappedShortcut';
+ const icon=el('span','so-wrapped-icon','✦'),subtitle=el('small'),copy=add(el('span','so-wrapped-copy'),el('strong','','StandOut Wrapped'),subtitle),arrow=el('span','so-wrapped-arrow','›');
+ const quote=el('span','so-daily-quote');
+ quote.style.cssText='position:absolute;inset:4px 12px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(10px,3.25vw,12px);font-weight:600;line-height:1.25;overflow-wrap:anywhere;pointer-events:none;';
+ banner.style.position='relative';
+ add(banner,icon,copy,arrow,quote);counters.after(banner);
+ let shownKey='';
+ function refreshShortcut(){
+   const now=new Date(),key=`${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+   if(shownKey===key)return;shownKey=key;
+   const recap=isWrappedWeek(now);
+   subtitle.textContent=`Your ${now.getFullYear()} story, in review`;
+   // Invisible original children still establish the identical box height.
+   for(const node of [icon,copy,arrow]){node.style.visibility=recap?'':'hidden';if(recap)node.removeAttribute('aria-hidden');else node.setAttribute('aria-hidden','true');}
+   quote.style.display=recap?'none':'flex';
+   banner.dataset.mode=recap?'wrapped':'quote';
+   banner.style.cursor=recap?'':'default';banner.style.pointerEvents=recap?'':'none';
+   banner.tabIndex=recap?0:-1;
+   if(recap){banner.removeAttribute('aria-disabled');banner.removeAttribute('aria-label');banner.setAttribute('aria-haspopup','dialog');quote.textContent='';}
+   else{quote.textContent='"'+dailyQuote(now)+'"';banner.removeAttribute('aria-haspopup');banner.setAttribute('aria-disabled','true');banner.setAttribute('aria-label',quote.textContent);}
+ }
+ refreshShortcut();
+ // Also refresh if the app is left open overnight or resumed after midnight.
+ setInterval(refreshShortcut,15000);
+ document.addEventListener('visibilitychange',refreshShortcut);
+ window.addEventListener('pageshow',refreshShortcut);
+ window.addEventListener('focus',refreshShortcut);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
