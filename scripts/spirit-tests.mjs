@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {migrateSpirit,advanceSpirit,applyActivity,finishDay,spiritState,dateKey,addDays} from '../JS/features/momentum/momentum.js';
+const d='2026-12-07', mission={type:'mission',key:'mission:one'};
+let s=migrateSpirit({momentum:24,bestMomentum:42,energy:85,shields:3,lastProofDate:'12/06/2026',lastCheckDate:'12/06/2026',totalProofDays:80},d),h={};
+assert.equal(s.momentum,24);assert.equal(s.shields,3);assert.equal(s.bestMomentum,42);assert.equal(s.energy,85);assert.equal(s.lastProofDate,'2026-12-06');
+advanceSpirit(s,h,'2026-12-08');assert.equal(s.energy,85);assert.equal(s.momentum,24);assert.equal(h[d].status,'grace');
+advanceSpirit(s,h,'2026-12-11');assert.equal(s.shields,0);assert.equal(s.energy,85);assert.equal(s.momentum,24);assert.equal(h['2026-12-10'].status,'shield');
+advanceSpirit(s,h,'2026-12-12');assert.equal(s.energy,70);assert.equal(s.momentum,0);assert.equal(s.bestMomentum,42);
+advanceSpirit(s,h,'2026-12-17');assert.equal(s.energy,0);assert.equal(spiritState(s.energy),'Deep Meditation');
+advanceSpirit(s,h,'2026-12-17',()=>[mission]);assert.equal(s.energy,25);assert.equal(s.momentum,1);assert.equal(s.totalProofDays,81);
+advanceSpirit(s,h,'2026-12-17',()=>[mission]);assert.equal(s.energy,25);assert.equal(s.momentum,1);
+advanceSpirit(s,h,'2026-12-17',()=>[mission,{type:'mission',key:'mission:two'},{type:'goal',key:'goal:1'},{type:'challenge',key:'challenge:1'}]);assert.equal(s.energy,75);assert.equal(s.momentum,1);
+s.restMode=true;s.restToday=true;advanceSpirit(s,h,'2027-01-07');assert.equal(s.energy,75);assert.equal(s.momentum,1);assert.equal(h['2027-01-06'].status,'rest');
+s=migrateSpirit({momentum:6,energy:75,lastProofDate:'2026-12-06',shields:2},d);h={};let r=applyActivity(s,h,d,mission);assert.equal(s.momentum,7);assert.equal(s.shields,3);assert.equal(r.milestone,7);assert.equal(s.energy,100);assert.equal(applyActivity(s,h,d,mission),null);
+assert.equal(dateKey(new Date('2026-12-06T18:30:00Z')),d);assert.equal(addDays('2026-12-31',1),'2027-01-01');
+s=migrateSpirit({momentum:3,energy:50,shields:2,lastProofDate:'2026-12-06'},d);h={};s.autoShields=false;advanceSpirit(s,h,'2026-12-09');assert.equal(s.shields,2);assert.equal(s.energy,35);assert.equal(s.momentum,0);
+s=migrateSpirit({energy:50,momentum:3,lastProofDate:'2026-12-06'},d);h={};applyActivity(s,h,d,{type:'goal',key:'goal:1'});advanceSpirit(s,h,'2026-12-08');assert.equal(s.energy,80);assert.equal(s.momentum,3);assert.equal(h[d].status,'activity');
+console.log('PASS: migration, grace, per-day shields, absence, recovery, deduplication, rest, milestones, calendar boundaries, manual shield mode, other activity');

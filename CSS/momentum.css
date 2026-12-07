@@ -2088,3 +2088,50 @@
 #momentumToast {
     z-index: 1000000 !important;
 }
+
+/* Kitsune Spirit — scoped to the companion, preserving the report styles above. */
+#kitsune-dialog .ks-spirit-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid color-mix(in srgb,var(--ks-text) 14%,transparent);margin:4px 0}
+#kitsune-dialog .ks-spirit-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ks-text);opacity:.6;font-size:12px;font-weight:600;padding:11px 5px;min-height:40px}
+#kitsune-dialog .ks-spirit-tabs button[aria-selected=true]{opacity:1;color:var(--ks-accent);border-bottom-color:var(--ks-accent)}
+#kitsune-dialog .ks-spirit-pane,#kitsune-dialog .ks-customize-pane{display:grid;gap:12px;min-width:0}
+#kitsune-dialog [hidden]{display:none!important}
+#kitsune-dialog .ks-spirit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.05em}
+#kitsune-dialog .ks-spirit-head strong{font-size:19px;letter-spacing:-.02em;color:var(--ks-accent);font-variant-numeric:tabular-nums}
+#kitsune-dialog .ks-spirit-track{height:5px;border-radius:2px;background:color-mix(in srgb,var(--ks-text) 12%,transparent);overflow:hidden}
+#kitsune-dialog .ks-spirit-fill{height:100%;background:var(--ks-accent);transition:width .4s ease;border-radius:2px}
+#kitsune-dialog .ks-spirit-note{margin:0;font-size:11px;line-height:1.55;opacity:.75}
+#kitsune-dialog .ks-spirit-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0;border-block:1px solid color-mix(in srgb,var(--ks-text) 12%,transparent)}
+#kitsune-dialog .ks-spirit-stat{display:grid;gap:4px;justify-items:center;text-align:center;padding:2px 4px}
+#kitsune-dialog .ks-spirit-stat+.ks-spirit-stat{border-left:1px solid color-mix(in srgb,var(--ks-text) 12%,transparent)}
+#kitsune-dialog .ks-spirit-stat strong{font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ks-text)}
+#kitsune-dialog .ks-spirit-stat span{font-size:10px;opacity:.75}
+#kitsune-dialog .ks-spirit-stat svg{width:17px;height:17px;stroke:var(--ks-accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#kitsune-dialog .ks-spirit-control{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--ks-text) 10%,transparent);font-size:12px;line-height:1.4}
+#kitsune-dialog .ks-spirit-control input{flex:none}
+#kitsune-dialog .ks-spirit-buy{background:transparent;color:var(--ks-accent);border:1px solid color-mix(in srgb,var(--ks-accent) 40%,transparent);border-radius:5px;font-size:11px;min-height:40px;padding:8px}
+#kitsune-dialog .ks-spirit-journey{display:grid;gap:9px}
+#kitsune-dialog .ks-spirit-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#kitsune-dialog .ks-spirit-day{display:grid;place-items:center;min-height:27px;aspect-ratio:1.2;border-radius:3px;font-size:10px;color:var(--ks-text);background:color-mix(in srgb,var(--ks-text) 6%,transparent);border:1px solid transparent;font-variant-numeric:tabular-nums}
+#kitsune-dialog .ks-spirit-day[data-kind=active]{background:color-mix(in srgb,var(--ks-accent) 33%,transparent);border-color:color-mix(in srgb,var(--ks-accent) 55%,transparent)}
+#kitsune-dialog .ks-spirit-day:is([data-kind=shield],[data-kind=rest],[data-kind=grace]){border-color:color-mix(in srgb,var(--ks-accent) 55%,transparent)}
+#kitsune-dialog .ks-spirit-day[data-kind=record]{background:color-mix(in srgb,var(--ks-accent) 15%,transparent)}
+#kitsune-dialog .ks-spirit-legend{display:flex;flex-wrap:wrap;gap:4px 9px;font-size:9px;opacity:.75}
+:is(#kitsune-companion,#kitsune-dialog) .ks-tail[data-spirit-dormant=true]{opacity:.22;transition:opacity .65s ease;filter:saturate(.3)}
+:is(#kitsune-companion,#kitsune-dialog)[data-spirit-state=radiant][data-state=idle] .ks-halo{opacity:.4;animation:ks-twinkle 3s ease-in-out infinite}
+:is(#kitsune-companion,#kitsune-dialog)[data-spirit-state=resting][data-state=idle] .ks-tail{animation-duration:7s}
+:is(#kitsune-companion,#kitsune-dialog)[data-spirit-state=dormant][data-state=idle] .ks-tail{animation-duration:9s}
+:is(#kitsune-companion,#kitsune-dialog)[data-state=spirit-restore] .ks-body{animation:ks-jump .85s ease-in-out 2}
+:is(#kitsune-companion,#kitsune-dialog)[data-state=spirit-awaken] .ks-body{animation:ks-evolve 2.2s ease-out both}
+:is(#kitsune-companion,#kitsune-dialog)[data-state=spirit-shield] .ks-halo{opacity:.95;animation:ks-spirit-barrier 1.4s ease-out both}
+:is(#kitsune-companion,#kitsune-dialog):is([data-state=spirit-restore],[data-state=spirit-awaken]) .ks-sparks{opacity:1;animation:ks-twinkle .45s ease-in-out infinite}
+:is(#kitsune-companion,#kitsune-dialog):is([data-state=spirit-restore],[data-state=spirit-awaken]) .ks-face-happy{display:inline}
+:is(#kitsune-companion,#kitsune-dialog):is([data-state=spirit-restore],[data-state=spirit-awaken]) .ks-eyes{display:none}
+@keyframes ks-spirit-barrier{0%{opacity:0;transform:scale(.75);transform-origin:center}45%{opacity:1;transform:scale(1.07);transform-origin:center}100%{opacity:0;transform:scale(1.18);transform-origin:center}}
+@media(prefers-reduced-motion:reduce){#kitsune-dialog .ks-spirit-fill,#kitsune-dialog .ks-tail,#kitsune-companion .ks-tail{transition:none!important}}
+
+/* Keep the main Spirit view compact; the calendar expands only on request. */
+#kitsune-dialog[data-ks-tab=spirit] .ks-panel{gap:8px}
+#kitsune-dialog[data-ks-tab=spirit] .ks-panel>.ks-fox{width:min(122px,38vw)}
+#kitsune-dialog[data-ks-tab=spirit] .ks-spirit-pane{gap:9px}
+#kitsune-dialog[data-ks-tab=spirit] .ks-spirit-stats{padding:8px 0}
+#kitsune-dialog[data-ks-tab=spirit] .ks-spirit-control{padding:7px 0}

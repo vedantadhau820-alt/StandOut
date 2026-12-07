@@ -1,19 +1,16 @@
+// Updated for the Spirit profile: the legacy dashboard no longer exists.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-
 const root = new URL('../', import.meta.url);
-const source = await readFile(new URL('JS/features/momentum/momentum.js', root), 'utf8');
-const renderStart = source.indexOf('function renderCore()');
-const renderEnd = source.indexOf('/* =========================================================\n       RENDER EVERYTHING', renderStart);
-assert.ok(renderStart >= 0 && renderEnd > renderStart, 'Momentum render functions must remain present');
-const renderers = source.slice(renderStart, renderEnd);
-assert.doesNotMatch(renderers, /\.innerHTML\s*=/, 'Momentum renderers must not assign HTML strings');
-assert.match(source, /function createMomentumNode\(/, 'DOM helper must create elements explicitly');
-assert.match(source, /function createMomentumLight\(/, 'Core artwork must be built from DOM nodes');
-assert.match(renderers, /core\.replaceChildren\(light, text\)/, 'Core must replace its children atomically');
-assert.match(renderers, /panel\.replaceChildren\(fragment\)/, 'Panel must replace its children atomically');
-assert.match(renderers, /createMomentumNode\("strong", "", state\.momentum\)/, 'Momentum count must be inserted as text');
-assert.match(renderers, /createMomentumNode\("strong", "", `\$\{state\.energy\}%`\)/, 'Energy value must be inserted as text');
-assert.match(renderers, /energyFill\.style\.width = `\$\{Math\.min\(100, Math\.max\(0, Number\(state\.energy\) \|\| 0\)\)\}%`/, 'Energy bar width must be numerically bounded');
-assert.match(renderers, /progressFill\.style\.width = `\$\{progress\}%`/, 'Progress bar width must use the bounded computed progress');
-console.log('[Momentum DOM Tests] PASSED (core artwork, panel, text-only dynamic values, and bounded progress styles).');
+const kit=await readFile(new URL('JS/features/kitsune.js',root),'utf8');
+const model=await readFile(new URL('JS/features/momentum/momentum.js',root),'utf8');
+const css=await readFile(new URL('CSS/momentum.css',root),'utf8');
+assert.doesNotMatch(model,/createMissionHeader\(|createCore\(|createPanel\(/);
+const pane=kit.slice(kit.indexOf('function buildSpiritPane('),kit.indexOf('function onSpiritChange('));
+assert.ok(pane.length>1000);
+assert.doesNotMatch(pane,/\.innerHTML\s*=/);
+for(const label of ['Day streak','Shields','Best streak','Spirit Journey','Rest Mode','Shield shop'])assert.ok(pane.includes(label),label);
+assert.match(kit,/customizePane\.append\(list,status\)/);
+assert.match(css,/#kitsune-dialog \.ks-spirit-tabs/);
+assert.match(kit,/data-spirit-control/);
+console.log('PASS: Spirit DOM structure, text-safe controls, removed Momentum dashboard, preserved customization');
