@@ -13,7 +13,7 @@ const FONT_AWESOME_CACHE =
   "standout-fontawesome-v2";
 
 const BACKGROUND_CACHE =
-  "standout-background-v4";
+  "standout-background-v5";
 
 const WELCOME_CACHE =
   "standout-welcome-v1";
