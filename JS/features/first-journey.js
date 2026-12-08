@@ -1,6 +1,7 @@
 import {playFeatureTone,stopFeatureTone} from './sound/sound.js';
 import {historyRows,list,dateKey} from './legacy/model.js';
 import {readFocus} from './focus/model.js';
+import {getSkillXP} from './skills.js';
 const KEY='standout_first_journey_v1';
 const HAMMER_KEY='standout_mjolnir_tiers_v1';
 const get=(id)=>document.getElementById(id);
@@ -97,7 +98,7 @@ const tierCount=()=>{const s=tierState();return Math.max(s.cleared,s.skippedThro
 export function evaluateHammer({completed=0,skillXP=0,goalsAchieved=0,focusSessions=0}={},cleared=0){
  const count=nonnegative(cleared),tier=count+1,targets=hammerTargets(tier);
  const rows=['Missions','Skill XP','Goals','Focus sessions'].map((name,i)=>{const value=nonnegative([completed,skillXP,goalsAchieved,focusSessions][i]);const target=targets[i];return {name,value,target,met:value>=target};});
- const met=rows.filter(r=>r.met).length;return {rows,met,required:2,ready:met>=2,tier,cleared:count,complete:false};
+ const met=rows.filter(r=>r.met).length;return {rows,met,required:4,ready:met===4,tier,cleared:count,complete:false};
 }
 export function startingTier(data,cleared=0){
  // Skip only tiers with ALL FOUR targets met. Binary search keeps even very large imports fast.
@@ -106,7 +107,7 @@ export function startingTier(data,cleared=0){
  while(hi-lo>1){const mid=lo+Math.floor((hi-lo)/2);if(full(mid))lo=mid;else hi=mid;}
  return lo+1;
 }
-function scanHammer(){const today=dateKey(Date.now());const rows=historyRows(window.missionHistory??read('missionHistory',{})).filter(r=>r.key<=today);const completed=rows.reduce((s,r)=>s+r.completed,0);const xp=Math.max(0,...skills().map(s=>Math.max(0,Number(s.dataset.xp)||0)+100*Math.max(0,Number(s.dataset.level)||0)));const goalCount=goals().filter(g=>g.achieved===true).length;const focusCount=readFocus().history.filter(s=>s.endedAt<=Date.now()).length;return {completed,skillXP:xp,goalsAchieved:goalCount,focusSessions:focusCount};}
+function scanHammer(){const today=dateKey(Date.now());const rows=historyRows(window.missionHistory??read('missionHistory',{})).filter(r=>r.key<=today);const completed=rows.reduce((s,r)=>s+r.completed,0);const xp=Math.max(0,...skills().map(s=>getSkillXP(s)));const goalCount=goals().filter(g=>g.achieved===true).length;const focusCount=readFocus().history.filter(s=>s.endedAt<=Date.now()).length;return {completed,skillXP:xp,goalsAchieved:goalCount,focusSessions:focusCount};}
 export function getHammerProgress(){const data=scanHammer(),state=tierState();if(!state.calibrated){const skippedThrough=startingTier(data,tierCount())-1;persistTier({...state,skippedThrough,calibrated:true});}return evaluateHammer(data,tierCount());}
 function clearTier(progress){const state=tierState();return persistTier({...state,cleared:Math.max(state.cleared,progress.tier),calibrated:true});}
 // Original vector art: layered metal, broken faces, leather grip, stone platform and smooth lightning.
@@ -140,7 +141,7 @@ function charge(){if(playing||holding||!hammer?.open)return;stopMusic();hammer.c
  resultTimer=setTimeout(()=>{if(!hammer.open)return;hammer.classList.remove('is-lifting','is-stumble','is-failing');hammer.classList.add(progress.ready?'is-lifted':'is-grounded');playing=false;showResult(progress);},reduced?30:progress.ready?(stumble?8400:6800):3000);
  },1800);}
 function release(){if(!holding)return;holding=false;clearTimeout(holdTimer);holdTimer=null;hammer?.classList.remove('is-holding');}
-function renderPaths(progress){const paths=hammerBody.querySelector('.fj-paths');paths.replaceChildren();for(const r of progress.rows){paths.append(add(make('div','fj-path'+(r.met?' is-met':'')),make('span','',r.name),make('b','',`${Math.min(r.value,r.target)}/${r.target}${r.met?' ✓':''}`)));}const count=hammerBody.querySelector('.fj-count');count.replaceChildren(make('span','',`Tier ${progress.tier}`),make('span','',`${progress.met}/4 · 2 needed`));}
+function renderPaths(progress){const paths=hammerBody.querySelector('.fj-paths');paths.replaceChildren();for(const r of progress.rows){paths.append(add(make('div','fj-path'+(r.met?' is-met':'')),make('span','',r.name),make('b','',`${Math.min(r.value,r.target)}/${r.target}${r.met?' ✓':''}`)));}const count=hammerBody.querySelector('.fj-count');count.replaceChildren(make('span','',`Tier ${progress.tier}`),make('span','',`${progress.met}/4 · All required`));}
 export function openHammer(){styles();if(!hammer){[hammer,hammerBody]=dialog('fj-hammer','fj-trial');hammer.addEventListener('close',()=>{if(!hammer.open)clearTrial();});hammer.addEventListener('cancel',clearTrial);}if(hammer.open)return;clearTrial();hammerBody.replaceChildren();title(hammerBody,'WORTHY METER','Mjolnir',()=>{clearTrial();hammer.close();});const art=make('div','fj-scene');art.innerHTML=scene;const cloud=make('div','fj-result');cloud.setAttribute('role','status');cloud.setAttribute('aria-live','polite');art.append(cloud);const hold=button('',()=>{},'fj-btn fj-hold');hold.append(make('span','','Hold to lift'));hold.setAttribute('aria-label','Hold to lift Mjolnir');for(const target of [hold,art]){target.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;try{target.setPointerCapture(e.pointerId);}catch{}charge();});for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])target.addEventListener(event,release);target.addEventListener('contextmenu',e=>e.preventDefault());}hold.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)charge();}});hold.addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();release();}});const accessible=button('Try lift without holding',()=>charge(),'fj-btn fj-quiet fj-accessible');accessible.textContent='Tap to lift';accessible.setAttribute('aria-label','Try lift without holding');const music=button('Play music',()=>{music.hidden=true;playMusic();},'fj-btn fj-quiet fj-music');music.hidden=true;hammerBody.append(art,add(make('div','fj-controls'),make('div','fj-muted fj-count'),make('div','fj-paths'),hold,accessible,music));renderPaths(getHammerProgress());hammer.showModal();}
 if(typeof window!=='undefined')window.addEventListener('pagehide',clearTrial);
 function svgIcon(paths,cls=''){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');if(cls)svg.setAttribute('class',cls);for(const d of paths){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);svg.append(p);}return svg;}

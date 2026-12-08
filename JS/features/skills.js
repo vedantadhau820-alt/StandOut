@@ -8,8 +8,12 @@ function getSkillList() {
 }
 
 function persistSkills() {
+    // Persist the canonical record even if an unrelated dashboard save fails.
+    const list = getSkillList();
+    if (list) localStorage.setItem("skills", list.innerHTML);
     window.saveData?.();
 }
+const skillKey = name => String(name ?? "").normalize("NFC").trim().toLowerCase();
 
 function addSkill() {
     const input = document.getElementById("skillInput");
@@ -100,30 +104,35 @@ export function cumulativeXP(level, xp) {
     return Math.min(Number.MAX_SAFE_INTEGER, safe(level) * 100 + safe(xp));
 }
 
+// One reader for the card, mission reward and Mjolnir. Prefer stored XP,
+// using old visible counters only when the corresponding attribute is absent.
+export function getSkillXP(skill) {
+    if (!skill) return 0;
+    const level = skill.dataset.level ?? skill.querySelector(".skill-level")?.textContent.match(/\d+/)?.[0] ?? 0;
+    const xp = skill.dataset.xp ?? skill.querySelector(".xp-count")?.textContent.match(/\d+/)?.[0] ?? 0;
+    return cumulativeXP(level, xp);
+}
 // Legacy compatibility entry point: migrate old level/remainder data once.
 function checkSkillLevelUp(skillDiv) {
     if (!skillDiv) return;
-    const level = skillDiv.dataset.level ?? skillDiv.querySelector(".skill-level")?.textContent.match(/\d+/)?.[0] ?? 0;
-    skillDiv.dataset.xp = String(cumulativeXP(level, skillDiv.dataset.xp));
+    skillDiv.dataset.xp = String(getSkillXP(skillDiv));
     delete skillDiv.dataset.level;
     skillDiv.querySelectorAll(".skill-level, .progress, small, .remove-btn").forEach(el => el.remove());
 }
 
-function increaseSkillXP(skillName, amount) {
-    const targetName = String(skillName ?? "").trim();
+export function increaseSkillXP(skillName, amount) {
+    const targetName = skillKey(skillName);
     const points = Number(amount);
-    if (!targetName || !Number.isFinite(points)) return;
-
-    document.querySelectorAll("#skill-list .skill").forEach(skill => {
-        const name = skill.querySelector("strong")?.textContent.trim() ?? "";
-        if (name !== targetName) return;
-
-        checkSkillLevelUp(skill);
-        let xp = Number.parseInt(skill.dataset.xp, 10);
-        if (!Number.isFinite(xp)) xp = 0;
-        skill.dataset.xp = String(cumulativeXP(0, xp + points));
-        persistSkills();
-    });
+    if (!targetName || !Number.isSafeInteger(points) || points <= 0) return false;
+    const matches = Array.from(document.querySelectorAll("#skill-list .skill")).filter(skill =>
+        skillKey(skill.querySelector("strong")?.textContent) === targetName);
+    // Ambiguous old duplicate names must not earn XP twice.
+    const skill = matches.find(s => s.querySelector("strong")?.textContent.trim() === String(skillName).trim()) || matches[0];
+    if (!skill) return false;
+    checkSkillLevelUp(skill);
+    skill.dataset.xp = String(cumulativeXP(0, Number(skill.dataset.xp) + points));
+    persistSkills();
+    return true;
 }
 
 function deleteSkill(skillName) {

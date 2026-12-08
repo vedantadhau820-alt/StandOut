@@ -1,4 +1,4 @@
-import { createSkill, removeSkillRecord, cumulativeXP } from './skills.js';
+import { createSkill, removeSkillRecord, cumulativeXP, getSkillXP } from './skills.js';
 
 export const milestones = Object.freeze([
     [1, 'First step'], [5, 'Foundation'], [15, 'Practice'],
@@ -116,25 +116,25 @@ function ensureCardStyle() {
 }
 function init() {
     const root = document.getElementById('skill-tree-root');
-    const list = document.getElementById('skill-list');
-    if (!root || !list) return;
+    if (!root || !document.getElementById('skill-list')) return;
     ensureCardStyle();
-    let selected = null;
+    let selected = null, selectedName = '', previousNodes = [];
     let signature = '';
     let opened = false;
     function read() {
-        return Array.from(list.querySelectorAll('.skill')).map((el, i) => ({
+        return Array.from(document.querySelectorAll('#skill-list .skill')).map((el, i) => ({
             el, i, name: el.querySelector('strong')?.textContent.trim() || 'Skill',
-            xp: totalXP(el.dataset.level ?? el.querySelector('.skill-level')?.textContent.match(/\d+/)?.[0], el.dataset.xp)
+            xp: getSkillXP(el)
         }));
     }
     function render(force = false) {
         const skills = read();
         const next = JSON.stringify(skills.map(s => [s.name, s.xp]));
-        if (!force && signature === next && (!skills.length || skills.some(s => s.el === selected))) return;
-        signature = next;
-        if (!skills.some(s => s.el === selected)) selected = skills[0]?.el || null;
+        if (!force && signature === next && previousNodes.length === skills.length && skills.every((s,i)=>s.el===previousNodes[i])) return;
+        signature = next; previousNodes=skills.map(s=>s.el);
+        if (!skills.some(s => s.el === selected)) selected = skills.find(s=>s.name===selectedName)?.el || skills[0]?.el || null;
         const active = skills.find(s => s.el === selected);
+        selectedName=active?.name||'';
         const panel = element('div', 'st-panel');
         const head = element('div', 'st-head');
         const heading = element('div');
@@ -193,12 +193,17 @@ function init() {
             for(const name of missing) createSkill(name);
             window.saveData?.();render(true);
         }));
-        panel.append(element('p','st-foot','Linked missions earn 1 Skill XP.'));
+        panel.append(element('p','st-foot','Eligible linked missions earn 1 Skill XP.'));
         if (!active) opened=false;
         root.replaceChildren(panel);
         if(opened) panel.querySelector('.st-dialog')?.showModal();
     }
-    new MutationObserver(()=>render()).observe(list,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-xp','data-level']});
+    // Observe the backing list, including a replacement during restore/hydration.
+    let observedList=null;
+    const observer=new MutationObserver(()=>render());
+    const attach=()=>{const list=document.getElementById('skill-list');if(list===observedList)return;observer.disconnect();observedList=list;if(list)observer.observe(list,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-xp','data-level']});render();};
+    attach();
+    new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});
     render(true);
 }
 if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();

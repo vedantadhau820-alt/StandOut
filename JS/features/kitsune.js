@@ -2,6 +2,7 @@ import {featureSoundMode, playFeatureTone, stopFeatureTone} from './sound/sound.
 import { momentum, spiritState, dateKey, addDays } from './momentum/momentum.js';
 import {openTreasures,decoratePortal} from './treasures/ui.js';
 import {decorateFox} from './treasures/accessories.js';
+import {equippedCosmetic} from './treasures/model.js';
 // StandOut Kitsune — cosmetic only; no writes to mission, skill or reward data.
 export const FORMS = Object.freeze([[0,'Awakening'],[25,'Wanderer'],[100,'Spirit'],[250,'Mystic'],[500,'Ascended'],[750,'Guardian'],[1000,'Eternal'],[1500,'Divine'],[2000,'Celestial']]);
 export function stageFor(n){return FORMS.reduce((stage,f,i)=>Number(n)>=f[0]?i:stage,0);}
@@ -619,15 +620,15 @@ function finishEntryMotion(){
     scene.overlay.remove();mascot.style.removeProperty('visibility');
 }
 function cinematicEntrance(){
-    if(!p.motion||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||typeof Element.prototype.animate!=='function'||blocked()||cardPreviewOpen()||document.querySelector('dialog[open]'))return false;
+    if(!equippedCosmetic('portal')||!p.motion||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||typeof Element.prototype.animate!=='function'||blocked()||cardPreviewOpen()||document.querySelector('dialog[open]'))return false;
     position();const target=mascot.querySelector('.ks-fox');if(!target)return false;
     const rect=target.getBoundingClientRect();if(!rect.width||!rect.height)return false;
     const overlay=el('div','ks-cinematic');overlay.setAttribute('aria-hidden','true');overlay.dataset.costume=root.dataset.costume||costume();overlay.dataset.state='idle';overlay.dataset.motion='true';
     const accent=getComputedStyle(root).getPropertyValue('--ks-accent').trim()||'#86c9a8';overlay.style.setProperty('--ks-accent',accent);
     const shade=el('div','ks-cinematic-shade'),gateArt=el('div','ks-cinematic-gate'),traveller=el('div','ks-cinematic-traveller');
     const copy=fox(stage);const portal=copy.querySelector('.tr-live-portal');
-    if(portal){portal.classList.remove('tr-live-portal');for(const k of ['x','y','width','height'])portal.removeAttribute(k);gateArt.append(portal);}
-    else gateArt.innerHTML=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="ks-default-gate"><stop offset="0" stop-color="#030509"/><stop offset=".68" stop-color="#080d18"/><stop offset=".85" stop-color="currentColor" stop-opacity=".36"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="url(#ks-default-gate)"/><g class="tr-gate-rotor" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="44" stroke-width=".6" stroke-dasharray="1 3"/><circle cx="50" cy="50" r="39" stroke-width="1.2"/><circle cx="50" cy="50" r="35" stroke-width=".6"/><path d="M50 3L55 13 50 20 45 13Z M97 50L87 55 80 50 87 45Z M50 97L45 87 50 80 55 87Z M3 50L13 45 20 50 13 55Z"/></g></svg>`;
+    if(!portal)return false; // No default gate: only an owned, equipped portal may appear.
+    portal.classList.remove('tr-live-portal');for(const k of ['x','y','width','height'])portal.removeAttribute(k);gateArt.append(portal);
     const tails=target.querySelectorAll('.ks-tail');copy.querySelectorAll('.ks-tail').forEach((tail,i)=>{if(tails[i]?.dataset.spiritDormant)tail.dataset.spiritDormant=tails[i].dataset.spiritDormant;});
     traveller.append(copy);overlay.append(shade,gateArt);const particles=[];for(let i=0;i<22;i++){const dot=el('i','ks-cinematic-particle');overlay.append(dot);particles.push(dot);}overlay.append(traveller);
     document.body.append(overlay);if(typeof overlay.showPopover==='function'){overlay.setAttribute('popover','manual');try{overlay.showPopover();}catch{overlay.removeAttribute('popover');}}
@@ -882,7 +883,9 @@ function speak(m,force=false,customText=null,isComeback=false,context=false,star
     bubble.textContent=lastText;if(isComeback)bubble.dataset.comeback='true';bubble.hidden=false;lastBubble=Date.now();if(greetingAt===null)greetingAt=lastBubble;
     clearTimeout(bubbleTimer);bubbleTimer=setTimeout(hideBubble,isComeback?6500:context?Math.max(4200,Math.min(7500,lastText.length*65)):4200);
 }
-const dialog=el('dialog','ks-dialog');dialog.id='kitsune-dialog';dialog.setAttribute('aria-label','Kitsune companion');document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});function base(){return prev.focus?'focus':momentum.getState().restMode||momentum.getState().energy===0||new Date().getHours()>=22||new Date().getHours()<6?'rest':'idle';}function apply(m){if(m!=='portal')finishEntryMotion();mode=m;for(const n of [root,dialog]){n.dataset.state=m;n.dataset.motion=String(p.motion);}}function play(item){if(!p.visible||(!p.reactions&&!item.manual))return;active=item;clearTimeout(timer);apply(base());void root.offsetWidth;
+const dialog=el('dialog','ks-dialog');dialog.id='kitsune-dialog';dialog.setAttribute('aria-label','Kitsune companion');document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});function base(){return prev.focus?'focus':momentum.getState().restMode||momentum.getState().energy===0||new Date().getHours()>=22||new Date().getHours()<6?'rest':'idle';}function apply(m){if(m!=='portal')finishEntryMotion();mode=m;for(const n of [root,dialog]){n.dataset.state=m;n.dataset.motion=String(p.motion);}}function play(item){if(!p.visible||(!p.reactions&&!item.manual))return;
+    if(item.m==='portal'&&!equippedCosmetic('portal'))item={...item,m:base()};
+    active=item;clearTimeout(timer);apply(base());void root.offsetWidth;
     const say=()=>{if(item.startup&&greetingAt===null)greetingAt=Date.now();speak(item.m,item.manual||!rare.includes(item.m),item.comeback?comebackMessage(item.comeback):item.text||null,Boolean(item.comeback),Boolean(item.startup||(item.manual&&Math.random()<.55)),Boolean(item.startup));chime(item.m);};
     if(item.m==='portal'&&cinematicEntrance()){
         // No local portal or duplicate fox during the flight. The real mascot stays at its saved coordinates.

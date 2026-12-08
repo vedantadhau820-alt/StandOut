@@ -3,6 +3,7 @@
  * Runtime state and legacy services are accessed through explicit window bridges.
  */
 import { canEarnMissionImprovementPoint } from "./progression.js";
+import { increaseSkillXP } from "../skills.js";
 
 const COMPLETED_MISSION_COUNT_KEY = "completedMissionCount";
 let completedMissionCountState = 0;
@@ -197,28 +198,24 @@ try {
     console.warn("[StandOut] Mission history could not be recorded:", error);
 }
 
+    // Each successful linked occurrence earns exactly one XP, even after the IP cap.
+    // Award before unrelated season/UI effects and never depend on an old global bridge.
+    if (linkedSkill) {
+        try {
+            increaseSkillXP(linkedSkill, 1);
+        } catch (error) {
+            console.warn("[StandOut] Linked skill XP could not be saved:", error);
+        }
+    }
+
     /* =====================================================
    SEASON XP
 ===================================================== */
 
-    if (
-        window.StandOutSeason &&
-        typeof window.StandOutSeason.addXP === "function"
-    ) {
-
-        window.StandOutSeason.addXP(
-            10,
-            "Mission"
-        );
-
-    }
-
-    if (
-        window.Momentum &&
-        typeof window.Momentum.reload === "function"
-    ) {
-        window.Momentum.reload();
-    }
+    try { window.StandOutSeason?.addXP?.(10, "Mission"); }
+    catch (error) { console.warn("[StandOut] Season XP update failed:", error); }
+    try { window.Momentum?.reload?.(); }
+    catch (error) { console.warn("[StandOut] Momentum refresh failed:", error); }
 
     localStorage.setItem(
         "dailyImprovementCount",
@@ -234,21 +231,6 @@ try {
     const missionCounter = document.getElementById("missionCounter");
     if (missionCounter) {
         missionCounter.textContent = window.completedMissions;
-    }
-
-
-    /* =====================================================
-       SKILL XP
-    ===================================================== */
-
-    if (linkedSkill) {
-
-        try {
-            window.increaseSkillXP?.(linkedSkill, 1);
-        } catch (error) {
-            console.warn("[StandOut] Linked skill XP could not be updated:", error);
-        }
-
     }
 
 
