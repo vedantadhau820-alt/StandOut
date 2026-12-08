@@ -84,8 +84,8 @@ const builtInCardCatalog = [
    { id: "season_02_exclusive_card", title: "The Cursed Awakening", quote: "A Different World Lies Within.", grade: "S", cost: 0, image: "assets/cards/season-02-the-cursed-awakening.png", limited: true, expiresAt: "2026-10-31T23:29:30Z", season: "season-02", seasonReward: true},
    { id: "season_03_card", title: "Jatayu", quote: "Always Follow Your Dharma, Even If Death Standing Against You.", grade: "S", cost: 0, image: "assets/cards/season-03-Jatayu.jpeg", limited: true, expiresAt: "2026-11-30T23:29:30Z", season: "season-03", seasonReward: true},
    { id: "season_03_exclusive_card", title: "Sita Maa", quote: "Never Lose Hope.", grade: "S", cost: 0, image: "assets/cards/season-03-Sitamaa.jpeg", limited: true, expiresAt: "2026-11-30T23:29:30Z", season: "season-03", seasonReward: true},
-   { id: "season_04_card", title: "Level 15 Card", quote: "Ye naya hindustan hai, ye ghar me ghusega bhi aur marega bhi.", grade: "S", cost: 0, image: "assets/cards/season-04-dhurandhar.jpeg", limited: true, expiresAt: "2026-12-31T23:29:30Z", season: "season-04", seasonReward: true},
-   { id: "season_04_exclusive_card", title: "Level 20 Card", quote: "The Goated Cinema Year.", grade: "S", cost: 0, image: "assets/cards/season-04-2026.jpeg", limited: true, expiresAt: "2026-12-31T23:29:30Z", season: "season-04", seasonReward: true},
+   { id: "season_04_card", title: "Level 15 Card", quote: "Ye naya hindustan hai, ye ghar me ghusega bhi aur marega bhi.", grade: "S", cost: 0, image: "assets/cards/season-04-dhurandar.jpeg", limited: true, expiresAt: "2026-12-31T23:29:30Z", season: "season-04", seasonReward: true},
+   { id: "season_04_exclusive_card", title: "Level 20 Card", quote: "The Goated Cinema Year.", grade: "S", cost: 0, image: "assets/cards/season-04-2026y.jpeg", limited: true, expiresAt: "2026-12-31T23:29:30Z", season: "season-04", seasonReward: true},
    
 ];
 
