@@ -1168,7 +1168,7 @@ function showMintedCard(card) {
     image.className = "mint-reveal-image";
     image.alt = String(card.title ?? "Minted card");
     const imagePath = String(card.image ?? "");
-    if (/^(https?:\/\/|\.\.?\/|Images\/)/i.test(imagePath) && !/["'<>\s]/.test(imagePath)) {
+    if (/^(https?:\/\/|\.\.?\/|Images\/|\/?assets\/cards\/)/i.test(imagePath) && !/["'<>\s]/.test(imagePath)) {
         image.src = imagePath;
     }
     stage.append(light, image);
