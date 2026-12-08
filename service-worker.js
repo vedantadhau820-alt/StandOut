@@ -1,4 +1,4 @@
-const CACHE_NAME = "Standout-v2.9 beta ";
+const CACHE_NAME = "Standout-v2.9 beta -journey.1";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -33,6 +33,7 @@ const FONT_AWESOME_FILES = [
 
 
 const APP_SHELL = [
+  "/JS/features/first-journey.js",
   "/",
   "/index.html",
   "/manifest.json",

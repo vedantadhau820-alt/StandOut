@@ -1,3 +1,4 @@
+import {featureSoundMode, playFeatureTone, stopFeatureTone} from "../sound/sound.js";
 import {PREFS_KEY, SEEN_KEY, BACKUP_KEY, OPTIONS, preferences, preferenceGroup, briefing, initialSnapshot, candidates, dayKey} from "./center-model.js";
 /** Local notification inbox. Existing globals and backup keys remain compatible. */
 export function notificationCategory(title = '') {
@@ -89,7 +90,11 @@ export function initializeNotifications({ storage, dom, now = () => new Date(), 
         try { const Audio = window.AudioContext || window.webkitAudioContext; if(Audio){audioContext ||= new Audio(); audioContext.resume().catch(()=>{});} } catch {}
     }
     function chime() {
-        if (!prefs().sounds || audioContext?.state !== 'running') return;
+        if (!prefs().sounds) return;
+        const mode = featureSoundMode('notification');
+        if (mode === 'none') return;
+        if (mode === 'custom') { void playFeatureTone('notification', {volume:.65}); return; }
+        if (audioContext?.state !== 'running') return;
         try { const t=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=660;gain.gain.setValueAtTime(0.04,t);gain.gain.exponentialRampToValueAtTime(.001,t+.16);osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+.18); } catch {}
     }
 
@@ -313,7 +318,7 @@ export function initializeNotifications({ storage, dom, now = () => new Date(), 
         const p=prefs(), form=element('div','notification-settings-form');
         const note=element('p','notification-footnote','Choose which new notifications you receive. Existing messages remain in your inbox. These settings apply to in-app alerts only.');
         form.append(note);
-        function update(key,value){ const next={...prefs(),[key]:value};local.setJSON(PREFS_KEY,preferences(next));if(key==='sounds'&&value)unlockAudio();if(key==='popups'&&!value){toastQueue.length=0;clearTimeout(toastTimer);toastActive=false;if(popup)popup.style.display='none';} }
+        function update(key,value){ const next={...prefs(),[key]:value};local.setJSON(PREFS_KEY,preferences(next));if(key==='sounds'){if(value)unlockAudio();else stopFeatureTone('notification');}if(key==='popups'&&!value){toastQueue.length=0;clearTimeout(toastTimer);toastActive=false;if(popup)popup.style.display='none';} }
         for(const [key,label,description] of OPTIONS){
             const row=element('label','notification-setting-row'),copy=element('span','notification-setting-copy');
             copy.append(element('strong','',label),element('small','',description));
@@ -321,7 +326,7 @@ export function initializeNotifications({ storage, dom, now = () => new Date(), 
             if(key==='summary'){const timing=element('label','notification-setting-row notification-subsetting','Summary time (device time)');const time=element('input');time.type='time';time.value=p.summaryTime;time.setAttribute('aria-label','Summary time');time.addEventListener('change',()=>update('summaryTime',time.value));timing.append(time);form.append(timing);}
             if(key==='backup'){const timing=element('label','notification-setting-row notification-subsetting','Remind after');const select=element('select');for(const days of [7,14,30]){const opt=element('option','',days+' days');opt.value=days;select.append(opt);}select.value=p.backupDays;select.setAttribute('aria-label','Backup interval');select.addEventListener('change',()=>update('backupDays',Number(select.value)));timing.append(select);form.append(timing);}
         }
-        form.append(action('Reset notification preferences','notification-reset',()=>{local.setJSON(PREFS_KEY,preferences());renderPreferences();}));settingsPanel.replaceChildren(form);
+        form.append(action('Reset notification preferences','notification-reset',()=>{local.setJSON(PREFS_KEY,preferences());stopFeatureTone('notification');renderPreferences();}));settingsPanel.replaceChildren(form);
     }
     function selectView(next){
         view=next;

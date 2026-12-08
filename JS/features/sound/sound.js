@@ -10,7 +10,11 @@ const DEFAULT_SOUND_SETTINGS = {
     mission: "default",
     mint: "default",
     dailyChallenge: "default",
-    musicCard: "default"
+    musicCard: "default",
+    notification: "default",
+    kitsune: "default",
+    exhibition: "default",
+    mjolnir: "default"
 };
 
 
@@ -23,7 +27,9 @@ const SOUND_FILES = {
     mission: "Music/Complete.mp3",
     mint: "Music/CardMint.mp3",
     dailyChallenge: "Music/DailyChallenge.mp3",
-    musicCard: "Music/MusicCard.mp3"
+    musicCard: "Music/MusicCard.mp3",
+    exhibition: "Music/victiory.mp3",
+    mjolnir: "Music/worthy.mp3"
 };
 
 
@@ -182,6 +188,99 @@ function saveSoundSettings() {
     }
 }
 
+
+// Extra feature channels preserve existing notification and Kitsune master switches.
+const featureSoundTypes = new Set(["notification", "kitsune", "exhibition", "mjolnir"]);
+const featurePlayers = new Map();
+export function featureSoundMode(type) {
+    const value = soundSettings[type];
+    return ["default", "custom", "none"].includes(value) ? value : "default";
+}
+function disposeAudio(audio) {
+    if (!audio) return;
+    audio.onended = null;
+    audio.onerror = null;
+    try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch {}
+    if (audio._objectUrl) {
+        URL.revokeObjectURL(audio._objectUrl);
+        audio._objectUrl = null;
+    }
+}
+export function stopFeatureTone(type) {
+    const player = featurePlayers.get(type);
+    if (!player) return;
+    featurePlayers.delete(type);
+    clearTimeout(player.timer);
+    disposeAudio(player.audio);
+}
+// Custom sounds and Exhibition music use an independent cancellable channel.
+// Built-in notification/Kitsune synthesis remains in their original modules.
+export async function playFeatureTone(type, options = {}) {
+    if (!featureSoundTypes.has(type)) return null;
+    stopFeatureTone(type);
+    const mode = featureSoundMode(type);
+    if (mode === "none" || (mode === "default" && !SOUND_FILES[type])) return null;
+    const player = { audio: null, timer: null };
+    featurePlayers.set(type, player);
+    const valid = () => featurePlayers.get(type) === player;
+    const fail = (error) => {
+        if (!valid()) return;
+        stopFeatureTone(type);
+        options.onError?.(error);
+    };
+    try {
+        if (mode === "custom") {
+            const custom = await getCustomTone(type);
+            if (!valid()) return null;
+            if (!custom?.blob) { fail(); return null; }
+            const url = URL.createObjectURL(custom.blob);
+            try { player.audio = new Audio(url); player.audio._objectUrl = url; }
+            catch (error) { URL.revokeObjectURL(url); throw error; }
+        } else {
+            player.audio = new Audio(SOUND_FILES[type]);
+        }
+        const a = player.audio;
+        a.volume = Math.max(0, Math.min(1, Number(options.volume ?? .7) || 0));
+        a.loop = type === "exhibition" && options.loop === true;
+        a.preload = "auto";
+        a.onerror = fail;
+        a.onended = () => { if (valid()) stopFeatureTone(type); };
+        // Bound short effects, including pending playback, but never truncate looping music.
+        if (!a.loop && type !== "mjolnir") player.timer = setTimeout(() => { if (valid()) stopFeatureTone(type); }, type === "notification" ? 3000 : 5000);
+        await a.play();
+        return valid() ? a : null;
+    } catch (error) {
+        if (valid()) { console.warn("Feature sound unavailable:", type, error); fail(error); }
+        return null;
+    }
+}
+window.addEventListener("pagehide", () => {
+    for (const type of featureSoundTypes) stopFeatureTone(type);
+    stopPreview();
+});
+
+// The two default chimes are synthesized by the existing feature modules.
+// Create equivalent small WAV previews locally, without a new asset or library.
+function defaultChimePreview(type) {
+    const rate = 22050, notes = type === "notification" ? [660] : [523, 784];
+    const n = Math.ceil(rate * (.20 + .09 * (notes.length - 1)));
+    const buffer = new ArrayBuffer(44 + n * 2), view = new DataView(buffer);
+    const str = (offset, text) => [...text].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)));
+    str(0, "RIFF"); view.setUint32(4, 36 + n * 2, true); str(8, "WAVE");
+    str(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true); view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true); str(36, "data"); view.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) {
+        let sample = 0;
+        notes.forEach((f, j) => {
+            const t = i / rate - j * .09;
+            if (t >= 0 && t < .20) sample += .07 * Math.min(1, t / .012) * Math.exp(-t * 23) * Math.sin(2 * Math.PI * f * t);
+        });
+        view.setInt16(44 + i * 2, Math.round(sample * 32767), true);
+    }
+    const url = URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+    const a = new Audio(url); a._objectUrl = url; return a;
+}
 
 /* =========================================================
    ACTIVE EVENT SOUND
@@ -393,6 +492,8 @@ function updateSoundSetting(type, value) {
         return;
     }
 
+    if (!["default", "none", "custom"].includes(value)) return;
+    if (featureSoundTypes.has(type)) stopFeatureTone(type);
     soundSettings[type] = value;
 
     saveSoundSettings();
@@ -407,6 +508,8 @@ function updateSoundSetting(type, value) {
 
 let previewAudio = null;
 let previewType = null;
+let previewRequestId = 0;
+let previewPendingType = null;
 
 
 /* =========================================================
@@ -414,16 +517,13 @@ let previewType = null;
 ========================================================= */
 
 function stopPreview() {
+    previewRequestId++;
+    previewPendingType = null;
     if (!previewAudio) {
         return;
     }
 
-    previewAudio.pause();
-    previewAudio.currentTime = 0;
-
-    if (previewAudio._objectUrl) {
-        URL.revokeObjectURL(previewAudio._objectUrl);
-    }
+    disposeAudio(previewAudio);
 
     if (previewType) {
         const prefix = {
@@ -455,7 +555,7 @@ function stopPreview() {
 
 async function previewTone(type) {
     // Click the same button while playing to stop
-    if (previewAudio && previewType === type) {
+    if ((previewAudio && previewType === type) || previewPendingType === type) {
         stopPreview();
         return;
     }
@@ -470,13 +570,17 @@ async function previewTone(type) {
         return;
     }
 
+    const requestId = ++previewRequestId;
+    previewPendingType = type;
     let audio = null;
 
     if (setting === "custom") {
         try {
             const custom = await getCustomTone(type);
 
+            if (requestId !== previewRequestId) return;
             if (!custom || !custom.blob) {
+                previewPendingType = null;
                 console.warn("Custom tone not found:", type);
                 return;
             }
@@ -485,19 +589,25 @@ async function previewTone(type) {
             audio = new Audio(url);
             audio._objectUrl = url;
         } catch (error) {
+            if (requestId === previewRequestId) previewPendingType = null;
             console.error("Failed to load preview:", error);
             return;
         }
+    } else if (type === "notification" || type === "kitsune") {
+        audio = defaultChimePreview(type);
     } else {
         const src = SOUND_FILES[type];
 
         if (!src) {
+            previewPendingType = null;
             return;
         }
 
         audio = new Audio(src);
     }
 
+    if (requestId !== previewRequestId) { disposeAudio(audio); return; }
+    previewPendingType = null;
     previewAudio = audio;
     previewType = type;
     audio.volume = 0.7;
@@ -518,6 +628,15 @@ async function previewTone(type) {
         button.textContent = "■";
     }
 
+    audio.onerror = () => {
+        if (previewAudio === audio) {
+            stopPreview();
+            if (featureSoundTypes.has(type)) {
+                const status = document.getElementById(`${type}ToneName`);
+                if (status) status.textContent = "Audio unavailable";
+            }
+        }
+    };
     audio.onended = () => {
         if (previewAudio === audio) {
             stopPreview();
@@ -531,6 +650,10 @@ async function previewTone(type) {
 
         if (previewAudio === audio) {
             stopPreview();
+            if (featureSoundTypes.has(type)) {
+                const status = document.getElementById(`${type}ToneName`);
+                if (status) status.textContent = "Preview unavailable";
+            }
         }
     }
 }
@@ -570,6 +693,7 @@ async function updateToneControls(type) {
             console.error("Failed to read custom tone:", error);
         }
 
+        if (soundSettings[type] !== "custom") return;
         if (choose) {
             choose.textContent = custom?.name ? "Change" : "Choose";
             choose.title = custom?.name || "";
@@ -616,7 +740,7 @@ async function updateToneControls(type) {
         }
 
         if (preview) {
-            preview.disabled = false;
+            preview.disabled = featureSoundTypes.has(type);
         }
 
         if (fileName) {
@@ -629,7 +753,27 @@ async function updateToneControls(type) {
    INITIALIZE ACCOUNT SOUND SETTINGS
 ========================================================= */
 
+const extraToneRows = [
+    ["notification", "Notifications", "In-app alerts · enable in notification preferences"],
+    ["kitsune", "Kitsune", "Reactions · enable sound in Spirit settings"],
+    ["exhibition", "Exhibition Mode", "Looping Trophy Room music"],
+    ["mjolnir", "Mjolnir", "Music on a successful lift"]
+];
+function addFeatureSoundRows() {
+    const host = document.getElementById("achievementTone")?.closest(".sound-settings") || document.querySelector(".sound-settings");
+    if (!host) return;
+    for (const [type, label, description] of extraToneRows) {
+        if (document.getElementById(`${type}Tone`)) continue;
+        const row = document.createElement("div");
+        row.className = "sound-setting-row";
+        // Match the original rows; these names are constants, never user input.
+        row.innerHTML = `<div class="sound-setting-info"><strong>${label}</strong><span>${description}</span><span id="${type}ToneName" aria-live="polite" style="overflow-wrap:anywhere"></span></div><div class="sound-setting-control"><select id="${type}Tone" aria-label="${label} sound"><option value="default">Default</option><option value="none">None</option><option value="custom">Custom</option></select><input type="file" id="${type}ToneFile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.webm" hidden><button type="button" class="tone-upload-btn" id="${type}ChooseBtn" aria-label="Choose ${label} audio">Choose</button><button type="button" class="tone-preview-btn" id="${type}PreviewBtn" aria-label="Preview ${label} sound" disabled>▶</button></div>`;
+        host.append(row);
+    }
+}
+
 async function initializeSoundSettings() {
+    addFeatureSoundRows();
     // Open database
     try {
         await openSoundDB();
@@ -672,7 +816,8 @@ async function initializeSoundSettings() {
             file: "musicCardToneFile",
             choose: "musicCardChooseBtn",
             preview: "musicCardPreviewBtn"
-        }
+        },
+        ...extraToneRows.map(([type]) => ({type, select: `${type}Tone`, file: `${type}ToneFile`, choose: `${type}ChooseBtn`, preview: `${type}PreviewBtn`}))
     ];
 
     configs.forEach(config => {
@@ -688,6 +833,8 @@ async function initializeSoundSettings() {
 
         // Restore saved setting
         select.value = soundSettings[config.type];
+        if (select.dataset.toneBound === "true") return;
+        select.dataset.toneBound = "true";
 
         // Handle setting changes
         select.addEventListener("change", () => {
@@ -716,14 +863,20 @@ async function initializeSoundSettings() {
                 }
 
                 // Validate audio file
-                if (!file.type.startsWith("audio/")) {
+                if (!file.type.startsWith("audio/") && !(featureSoundTypes.has(config.type) && /\.(mp3|wav|ogg|m4a|aac|flac|opus|webm)$/i.test(file.name) && (!file.type || file.type === "application/octet-stream" || file.type === "video/webm"))) {
                     alert("Please choose an audio file.");
                     fileInput.value = "";
                     return;
                 }
 
+                if (featureSoundTypes.has(config.type) && file.size > 50 * 1024 * 1024) {
+                    alert("Choose an audio file smaller than 50 MB.");
+                    fileInput.value = "";
+                    return;
+                }
                 try {
                     stopPreview();
+                    if (featureSoundTypes.has(config.type)) stopFeatureTone(config.type);
 
                     // Save custom sound in IndexedDB
                     await saveCustomTone(
@@ -779,10 +932,11 @@ async function initializeSoundSettings() {
    INITIALIZE
 ========================================================= */
 
-document.addEventListener(
-    "DOMContentLoaded",
-    initializeSoundSettings
-);
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeSoundSettings, {once:true});
+} else {
+    initializeSoundSettings();
+}
 
 
 /* =========================================================
@@ -802,6 +956,9 @@ export const sound = Object.freeze({
     openSoundDB,
     saveCustomTone,
     getCustomTone,
+    featureSoundMode,
+    playFeatureTone,
+    stopFeatureTone,
     stopAllAppAudio,
     stopActiveTone,
     playAppTone,
@@ -845,7 +1002,7 @@ Object.defineProperty(window, "soundSettings", {
     get: () => soundSettings,
     set: (value) => {
         if (value && typeof value === "object" && !Array.isArray(value)) {
-            soundSettings = value;
+            soundSettings = { ...DEFAULT_SOUND_SETTINGS, ...value };
         }
     }
 });
