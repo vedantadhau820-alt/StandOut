@@ -13,7 +13,7 @@ const FONT_AWESOME_CACHE =
   "standout-fontawesome-v2";
 
 const BACKGROUND_CACHE =
-  "standout-background-v5";
+  "standout-background-v6";
 
 const WELCOME_CACHE =
   "standout-welcome-v1";
@@ -210,6 +210,7 @@ const BACKGROUND_ASSETS = [
   "/Music/CardMint.mp3",
   "/Music/DailyChallenge.mp3",
   "/Music/victiory.mp3",
+  "/Music/worthy.mp3",
 
   // Video
   "/AchievedGoal.mp4",
