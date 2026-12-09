@@ -1,3 +1,4 @@
+import { exportCapsules, decodeCapsules, replaceCapsules } from '../time-capsule/model.js';
 /**
  * StandOut complete backup validation and restore.
  * Supports the previous STANDOUT_COMPLETE v4 format and the current v5 format.
@@ -180,6 +181,7 @@ async function restoreStandOutBackupFile() {
         // Build and validate all LocalStorage values before any destructive
         // IndexedDB or LocalStorage changes are attempted.
         const storagePayload = buildStoragePayload(backup);
+        const capsulePayload = backup.timeCapsules === undefined ? null : decodeCapsules(backup.timeCapsules);
 
         const confirmed = window.confirm(
             "Restore this StandOut backup? Your current app data will be replaced. " +
@@ -190,6 +192,7 @@ async function restoreStandOutBackupFile() {
         // Capture the current state so a failed restore can roll back both
         // LocalStorage and feature-owned IndexedDB data.
         const previousStorage = captureLocalStorage();
+        const previousCapsules = capsulePayload === null ? null : decodeCapsules(await exportCapsules());
         const previousCards = backup.customCards !== undefined
             ? await customCards.getAll()
             : null;
@@ -223,10 +226,12 @@ async function restoreStandOutBackupFile() {
             }
 
             await replaceLocalStorage(storagePayload);
+            if (capsulePayload !== null) await replaceCapsules(capsulePayload);
         } catch (restoreError) {
             console.error("[StandOut Restore] Restore failed; rolling back:", restoreError);
             try {
                 await replaceLocalStorage(previousStorage);
+                if (previousCapsules !== null) await replaceCapsules(previousCapsules);
                 if (previousCards) await customCards.replaceAll(previousCards);
                 if (previousCardCatalog) window.cardCatalog = previousCardCatalog;
                 if (hasBackgroundPayload) {

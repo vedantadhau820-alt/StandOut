@@ -35,6 +35,7 @@ function renderProfile(data){
  add(content,banner,add(el('div','so-legacy-row'),button('Edit profile',()=>{editing=true;render();},'so-legacy-btn primary'),button('View Wrapped ↗',()=>open('wrapped'))));
  content.append(add(el('div','so-legacy-row'),button('♛  Titles',()=>openTreasures('title',()=>render())),button('Profile Frames',()=>openTreasures('frame',()=>render())),button('Banners',()=>openTreasures('banner',()=>render()))));
  content.append(button('✦  Open Trophy Room',()=>import('../personalization/trophy.js').then(m=>m.openTrophyRoom()).catch(()=>window.customAlert?.('Could not open Trophy Room.')),'so-legacy-btn so-full-width so-trophy-entry'));
+ content.append(button('⌛  Time Capsule',()=>import('../time-capsule/ui.js').then(m=>m.openTimeCapsule()).catch(e=>{console.error(e);window.customAlert?.('Could not open Time Capsule.');}),'so-legacy-btn so-full-width so-capsule-entry'));
  add(content,add(el('div','so-legacy-stats'),stat('Improvement Points',fmt(data.balance)),stat('Cards owned',fmt(stats.cards)),stat('Achievements',fmt(stats.achievements.length)),stat('Badges',fmt(stats.badges.length)),stat('Goals achieved',fmt(stats.goals)),stat('Masteries',fmt(stats.masteries))));
  const gallery=el('div','so-profile-cards');
  for(const id of p.featured){const c=byId.get(id);if(c)add(gallery,add(el('div','so-profile-card'),image(c.image,String(c.title||id),'so-profile-card-art'),el('strong','',c.title||id),el('small','',`Grade ${String(c.grade||'—').toUpperCase()}`)));}

@@ -1,3 +1,4 @@
+import { exportCapsules } from '../time-capsule/model.js';
 /**
  * StandOut complete backup creation and JSON download.
  * LocalStorage is captured in full; feature-owned IndexedDB data is added
@@ -79,6 +80,7 @@ async function createBackupPayload() {
         createdAt: new Date().toISOString(),
         timezone: "Asia/Kolkata",
         localStorage: collectLocalStorage(),
+        timeCapsules: await exportCapsules(),
         runtimeState: collectRuntimeState(),
         customCards: cloneJSON(cards, []),
         cardCatalog: Array.isArray(window.cardCatalog)

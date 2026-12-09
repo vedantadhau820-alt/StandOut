@@ -1,3 +1,4 @@
+import { clearCapsules } from '../time-capsule/model.js';
 import { resetApplicationUI } from "./reset-ui.js";
 
 /**
@@ -85,6 +86,7 @@ async function resetData() {
            4. RESET ALL LOCAL STORAGE
         ===================================================== */
 
+        await clearCapsules();
         localStorage.clear();
 
         window.ownedCards = {};
