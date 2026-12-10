@@ -52,5 +52,5 @@ export function bonusStatus(now=Date.now(),s=state()){
 function applyReward(s,r,now){s.lastReward=r.id;if(r.benefit)s.expires[r.id]=Math.max(s.expires[r.id],now+DURATION);if(r.lc)s.cards+=r.lc;commit(s,r.ip||0);return r;}
 export function bonusDraw(){return exclusive(()=>{const s=state(),now=Date.now(),b=bonusStatus(now,s);if(b.claimed||!b.eligible)throw Error('Weekly bonus unavailable.');s.bonusWeek=b.week;return applyReward(s,chooseReward(),now);});}
 // Paid spins: unlimited once today's free spin is claimed, same weighted odds as the free spin.
-export const EXCHANGES=Object.freeze({ip:{cost:40},lc:{cost:40}});
+export const EXCHANGES=Object.freeze({ip:{cost:10},lc:{cost:20}});
 export function redeem(currency){return exclusive(()=>{const offer=EXCHANGES[currency];if(!offer)throw Error('Unknown spin type.');const s=state(),now=Date.now();if(s.lastDay<dayKey(now))throw Error('Use today’s free spin first.');if(currency==='ip'&&points.getBalance()<offer.cost)throw Error('Not enough IP.');if(currency==='lc'&&s.cards<offer.cost)throw Error('Not enough LC.');if(currency==='lc')s.cards-=offer.cost;const r=chooseReward();s.lastReward=r.id;if(r.benefit)s.expires[r.id]=Math.max(s.expires[r.id],now+DURATION);if(r.lc)s.cards+=r.lc;commit(s,(r.ip||0)-(currency==='ip'?offer.cost:0));return r;});}
