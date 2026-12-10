@@ -1,5 +1,5 @@
-import { clearCapsules } from '../time-capsule/model.js';
 import { resetApplicationUI } from "./reset-ui.js";
+import { background } from "../background/background.js";
 
 /**
  * StandOut full application reset orchestration.
@@ -86,7 +86,25 @@ async function resetData() {
            4. RESET ALL LOCAL STORAGE
         ===================================================== */
 
-        await clearCapsules();
+        // The image is a Blob in AppBackgroundDB, not localStorage.
+        // Wait for its removal before reporting a successful reset.
+        await background.removeCustomBackground();
+        background.applyBackground(null);
+
+        const backgroundInput = document.getElementById("backgroundFileInput");
+        if (backgroundInput) backgroundInput.value = "";
+
+        for (const [id, value] of [
+            ["backgroundOpacity", "100"],
+            ["backgroundOverlay", "35"],
+            ["backgroundBlur", "0"]
+        ]) {
+            const control = document.getElementById(id);
+            if (control) control.value = value;
+        }
+        // Refresh labels and in-memory appearance; clear its saved settings below.
+        background.updateBackgroundAppearance();
+
         localStorage.clear();
 
         window.ownedCards = {};
@@ -200,6 +218,10 @@ async function resetData() {
 
         document.documentElement.style.removeProperty(
             "--background-blur"
+        );
+
+        document.documentElement.style.removeProperty(
+            "--background-overlay"
         );
 
         document.documentElement.style.removeProperty(
