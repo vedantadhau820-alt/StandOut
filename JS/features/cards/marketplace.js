@@ -1,3 +1,7 @@
+/* STANDOUT SUPER POWERS */
+import {superDefinition, SUPER_POWERS} from "./super-powers.js";
+/* NIYATI INTEGRATION */
+import { marketplaceRate } from "../niyati/model.js";
 import { cardCatalogue } from "./catalogue.js";
 import { points } from "../economy/points.js";
 
@@ -123,7 +127,9 @@ function writeSpecialCardState(state) {
 
 function getSpecialDefinition(cardOrId) {
     const id = typeof cardOrId === "string" ? cardOrId : cardOrId?.id;
-    return SPECIAL_CARD_DEFINITIONS[id] || null;
+    const activation = window.ownedCards?.[id]?.specialActivation;
+    if (Object.hasOwn(SUPER_POWERS,activation?.powerType)) return SUPER_POWERS[activation.powerType];
+    return (Object.hasOwn(SPECIAL_CARD_DEFINITIONS,id) ? SPECIAL_CARD_DEFINITIONS[id] : null) || superDefinition(cardCatalogue.getById(id));
 }
 
 function getSpecialActivation(cardId, owned = window.ownedCards || {}) {
@@ -180,6 +186,7 @@ function activateSpecialCard(cardId) {
     const activatedAt = getISTTodayKey();
     data.specialActivation = {
         activatedAt,
+        ...(Object.hasOwn(SUPER_POWERS,definition.type) ? {powerType:definition.type} : {}),
         expiresAt: addCalendarMonthsToKey(activatedAt, 3),
         nextRewardDate: definition.intervalDays ? addDaysToKey(activatedAt, definition.intervalDays) : null
     };
@@ -258,7 +265,7 @@ function processSpecialCardRewards() {
 
 function getDiscountedCardCost(card) {
     const cost = Math.max(0, Number(card?.cost) || 0);
-    return isSpecialDiscountActive() ? Math.round(cost * 0.8) : cost;
+    return Math.round(cost * (1 - Math.max(isSpecialDiscountActive() ? 0.2 : 0, marketplaceRate())));
 }
 
 
@@ -624,9 +631,7 @@ function createCardElement(card, { owned = false, canBuy = false, mintDate = "" 
     } else {
         const discountedCost = getDiscountedCardCost(card);
         buyButton.disabled = !canBuy;
-        buyButton.textContent = isSpecialDiscountActive()
-            ? `${discountedCost} pts · 20% OFF`
-            : `${cost} pts`;
+        buyButton.textContent = discountedCost < cost ? `${discountedCost} pts · ${isSpecialDiscountActive() ? 20 : 10}% OFF` : `${cost} pts`;
         if (canBuy && !isExpired(card)) {
             buyButton.addEventListener("click", () => buyCard(card.id));
         }
@@ -757,7 +762,7 @@ function buyCard(cardId) {
     }
 
     window.customConfirm(
-        `Mint "${card.title}" for ${purchaseCost} points${purchaseCost < card.cost ? " (20% Sunday discount)" : ""}?\nThis is permanent.`,
+        `Mint "${card.title}" for ${purchaseCost} points${purchaseCost < card.cost ? " (discount applied)" : ""}?\nThis is permanent.`,
         () => {
             // Re-check mutable conditions after confirmation to prevent stale or
             // repeated confirmation callbacks from charging for the same card.
@@ -796,6 +801,7 @@ function buyCard(cardId) {
             }
 
             const finalPurchaseCost = getDiscountedCardCost(card);
+            if (finalPurchaseCost !== purchaseCost) { window.customAlert("Price changed. Please confirm the new price."); renderMarketplace(window.currentMarketplaceFilter); return; }
             if (window.completedMissions < finalPurchaseCost) {
                 window.customAlert("Not enough Improvement Points.");
                 return;

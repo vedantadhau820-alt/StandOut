@@ -1,4 +1,5 @@
-const CACHE_NAME = "Standout-v3.0beta-capsule-1796844818609";
+/* STANDOUT SUPER POWERS */
+const CACHE_NAME = "Standout-v3.0beta-capsule-1796844818609-niyati.1-super-powers.1";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -33,6 +34,10 @@ const FONT_AWESOME_FILES = [
 
 
 const APP_SHELL = [
+  "/JS/features/cards/super-powers.js",
+  "/JS/features/niyati/model.js",
+  "/JS/features/niyati/ui.js",
+  "/JS/features/niyati/niyati.css",
   "/JS/features/time-capsule/model.js",
   "/JS/features/time-capsule/ui.js",
   "/JS/features/time-capsule/time-capsule.css",

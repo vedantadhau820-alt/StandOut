@@ -1,8 +1,10 @@
+/* NIYATI INTEGRATION */
+import { missionReward } from "../niyati/model.js";
 /**
  * Mission completion and reward orchestration.
  * Runtime state and legacy services are accessed through explicit window bridges.
  */
-import { canEarnMissionImprovementPoint } from "./progression.js";
+import { DAILY_IMPROVEMENT_LIMIT } from "./progression.js";
 import { increaseSkillXP } from "../skills.js";
 
 const COMPLETED_MISSION_COUNT_KEY = "completedMissionCount";
@@ -172,15 +174,14 @@ function completeMission(btn) {
     // Normal and Hardcore missions share one daily 10-point allowance.
     // Hardcore still has its separate failure penalty, but no longer bypasses
     // the reward cap or the daily task count.
-    const canEarnImprovementPoint = canEarnMissionImprovementPoint({
-        dailyCount: window.dailyImprovementCount
-    });
+    const earnedIP = missionReward(window.dailyImprovementCount, DAILY_IMPROVEMENT_LIMIT);
+    const canEarnImprovementPoint = earnedIP > 0;
 
     if (canEarnImprovementPoint) {
         window.completedMissionCount++;
-        window.completedMissions++;
+        window.completedMissions += earnedIP;
 
-        window.dailyImprovementCount++;
+        window.dailyImprovementCount += earnedIP;
     }
 
 
@@ -193,7 +194,7 @@ try {
 }
 
 try {
-    window.recordMissionPerformance?.(li, "completed", canEarnImprovementPoint ? 1 : 0);
+    window.recordMissionPerformance?.(li, "completed", earnedIP);
 } catch (error) {
     console.warn("[StandOut] Mission history could not be recorded:", error);
 }
@@ -332,21 +333,7 @@ try {
         console.warn("[StandOut] Momentum proof could not be registered:", error);
     }
 
-    window.showPopup?.(
-        canEarnImprovementPoint
-            ? (
-                isHardcore
-                    ? "🔥 Hardcore mission completed! +1 Improvement Point."
-                    : repeat === "none"
-                        ? "Mission completed! Improvement point gained."
-                        : "Mission completed! It will return for the next occurrence."
-            )
-            : (
-                repeat === "none"
-                    ? "Mission completed! No Improvement Point gained. Daily 10-task limit reached."
-                    : "Mission completed! No Improvement Point gained. Daily 10-task limit reached. It will return for the next occurrence."
-            )
-    );
+    window.showPopup?.(earnedIP ? `Mission completed! +${earnedIP} Improvement Point${earnedIP===1?"":"s"}.` : "Mission completed! Daily IP limit reached." );
 
 
     window.saveData?.();
