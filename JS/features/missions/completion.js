@@ -1,10 +1,11 @@
-/* NIYATI INTEGRATION */
-import { missionReward } from "../niyati/model.js";
 /**
  * Mission completion and reward orchestration.
  * Runtime state and legacy services are accessed through explicit window bridges.
  */
+/* NIYATI INTEGRATION */
 import { DAILY_IMPROVEMENT_LIMIT } from "./progression.js";
+import { missionReward } from "../niyati/model.js";
+import { getTodayKey } from "../data/daily-cycle.js";
 import { increaseSkillXP } from "../skills.js";
 
 const COMPLETED_MISSION_COUNT_KEY = "completedMissionCount";
@@ -24,6 +25,45 @@ Object.defineProperty(window, "completedMissionCount", {
     get: () => completedMissionCountState,
     set: value => { completedMissionCountState = Number(value) || 0; }
 });
+
+// One-time, conservative migration of the old IP-based counter. Only repair
+// today's count if complete history evidence agrees with the stored value.
+// Never change the IP balance or historical achievement totals.
+const TASK_CAP_MIGRATION_KEY = "standout_mission_task_cap_v2";
+function repairLegacyTaskCounter() {
+    try {
+        if (localStorage.getItem(TASK_CAP_MIGRATION_KEY) === "1") return;
+        const today = getTodayKey();
+        const stored = Number(localStorage.getItem("dailyImprovementCount")) || 0;
+        if (localStorage.getItem("lastImprovementDate") === today && stored > 0) {
+            const history = JSON.parse(localStorage.getItem("missionHistory") || "{}");
+            const rewards = [];
+            const seen = new Set();
+            for (const [bucket, day] of Object.entries(history || {})) {
+                if (!Array.isArray(day?.events)) continue;
+                for (const event of day.events) {
+                    if (event?.status !== "completed" || event.type === "daily-challenge" || event.missionId === "daily-challenge") continue;
+                    const stamp = event.timestamp ? new Date(event.timestamp) : null;
+                    const date = stamp && Number.isFinite(stamp.getTime()) ? getTodayKey(stamp) : bucket;
+                    if (date !== today) continue;
+                    const delta = Number(event.pointsDelta);
+                    if (delta !== 1 && delta !== 2) continue;
+                    if (event.key && seen.has(event.key)) continue;
+                    if (event.key) seen.add(event.key);
+                    rewards.push(delta);
+                }
+            }
+            if (rewards.includes(2) && rewards.reduce((sum, n) => sum + n, 0) === stored) {
+                localStorage.setItem("dailyImprovementCount", String(rewards.length));
+                window.dailyImprovementCount = rewards.length;
+            }
+        }
+        localStorage.setItem(TASK_CAP_MIGRATION_KEY, "1");
+    } catch (error) {
+        console.warn("[StandOut] Could not reconcile old daily task counter:", error);
+    }
+}
+repairLegacyTaskCounter();
 
 function completeMission(btn) {
     // Mission completion must not depend on unrelated dashboard rendering.
@@ -171,17 +211,15 @@ function completeMission(btn) {
 
     const isHardcore = li.dataset.hardcore === "true";
 
-    // Normal and Hardcore missions share one daily 10-point allowance.
-    // Hardcore still has its separate failure penalty, but no longer bypasses
-    // the reward cap or the daily task count.
+    // The cap counts eligible mission completions, not the IP awarded.
+    // Niyati changes reward size without changing the number of task slots.
     const earnedIP = missionReward(window.dailyImprovementCount, DAILY_IMPROVEMENT_LIMIT);
     const canEarnImprovementPoint = earnedIP > 0;
 
     if (canEarnImprovementPoint) {
         window.completedMissionCount++;
         window.completedMissions += earnedIP;
-
-        window.dailyImprovementCount += earnedIP;
+        window.dailyImprovementCount++;
     }
 
 
@@ -323,8 +361,7 @@ try {
 
 
     // A successful mission is Momentum proof regardless of whether it is
-    // normal or Hardcore. Hardcore missions intentionally do not increment
-    // dailyImprovementCount, so Momentum must not depend on that counter.
+    // normal or Hardcore, including completions after the daily reward cap.
     // registerProof is idempotent per IST day; the legacy click detector can
     // safely remain as a compatibility fallback for other completion paths.
     try {
@@ -333,7 +370,12 @@ try {
         console.warn("[StandOut] Momentum proof could not be registered:", error);
     }
 
-    window.showPopup?.(earnedIP ? `Mission completed! +${earnedIP} Improvement Point${earnedIP===1?"":"s"}.` : "Mission completed! Daily IP limit reached." );
+    const recurrenceMessage = repeat === "none" ? "" : " It will return for the next occurrence.";
+    window.showPopup?.(
+        canEarnImprovementPoint
+            ? `${isHardcore ? "🔥 Hardcore mission" : "Mission"} completed! +${earnedIP} Improvement Point${earnedIP === 1 ? "" : "s"}.${recurrenceMessage}`
+            : `Mission completed! No Improvement Point gained. Daily 10-task limit reached.${recurrenceMessage}`
+    );
 
 
     window.saveData?.();

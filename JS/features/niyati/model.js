@@ -4,14 +4,14 @@ import { getSkillXP } from '../skills.js';
 export const KEY = 'standout_niyati_v1';
 export const DURATION = 86400000;
 export const REWARDS = Object.freeze([
-  {id:'boost', label:'2 IP / mission', detail:'24 hours', chance:5, benefit:true},
-  {id:'market', label:'10% Marketplace', detail:'24 hours', chance:7, benefit:true},
-  {id:'kitsune', label:'40% Kitsune', detail:'Portals & accessories · 24 hours', chance:3, benefit:true},
-  {id:'ip', label:'+10 IP', detail:'Improvement Points', chance:5, ip:10},
-  {id:'lc1', label:'+1 LC', detail:'Lucky Cards', chance:30, lc:1},
-  {id:'lc2', label:'+2 LC', detail:'Lucky Cards', chance:25, lc:2},
-  {id:'lc5', label:'+5 LC', detail:'Lucky Cards', chance:15, lc:5},
-  {id:'lc10', label:'+10 LC', detail:'Lucky Cards', chance:10, lc:10}
+  {id:'boost', label:'2 IP / mission', detail:'24 hours', chance:12.5, benefit:true},
+  {id:'market', label:'10% Marketplace', detail:'24 hours', chance:12.5, benefit:true},
+  {id:'kitsune', label:'40% Kitsune', detail:'Portals & accessories · 24 hours', chance:12.5, benefit:true},
+  {id:'ip', label:'+10 IP', detail:'Improvement Points', chance:12.5, ip:10},
+  {id:'lc1', label:'+1 LC', detail:'Lucky Cards', chance:12.5, lc:1},
+  {id:'lc2', label:'+2 LC', detail:'Lucky Cards', chance:12.5, lc:2},
+  {id:'lc5', label:'+5 LC', detail:'Lucky Cards', chance:12.5, lc:5},
+  {id:'lc10', label:'+10 LC', detail:'Lucky Cards', chance:12.5, lc:10}
 ].map(Object.freeze));
 const integer = v => Number.isSafeInteger(Number(v)) ? Math.max(0,Number(v)) : 0;
 export function dayKey(now=Date.now()) { return new Date(now+19800000).toISOString().slice(0,10); }
@@ -20,10 +20,10 @@ export function state() {
   return {cards:integer(raw.cards), bonusWeek:typeof raw.bonusWeek==='string'?raw.bonusWeek:'', skillWeek:typeof raw.skillWeek==='string'?raw.skillWeek:'', skillBaseline:raw.skillBaseline&&typeof raw.skillBaseline==='object'?raw.skillBaseline:{}, lastDay:typeof raw.lastDay==='string'?raw.lastDay:'', lastReward:REWARDS.some(r=>r.id===raw.lastReward)?raw.lastReward:'', expires:Object.fromEntries(REWARDS.filter(r=>r.benefit).map(r=>[r.id,integer(raw.expires?.[r.id])]))};
 }
 export function active(id, now=Date.now()) { return (state().expires[id]||0)>now; }
-export function missionReward(dailyCount, cap=10, now=Date.now()) { return Math.max(0,Math.min(active('boost',now)?2:1,cap-integer(dailyCount))); }
+export function missionReward(dailyCount, cap=10, now=Date.now()) { return integer(dailyCount)<cap ? (active('boost',now)?2:1) : 0; }
 export function marketplaceRate(now=Date.now()) { return active('market',now)?0.1:0; }
 export function treasureCost(kind,base,now=Date.now()) { return ['portal','accessory'].includes(kind)&&active('kitsune',now)?Math.round(base*0.6):base; }
-export function chooseReward(r=Math.random()) {let roll=r*100;return REWARDS.find(x=>(roll-=x.chance)<0)||REWARDS[REWARDS.length-1];}
+export function chooseReward(r=Math.random()) {return REWARDS[Math.min(7,Math.max(0,Math.floor(r*8)))];}
 function notify(){ try { window.dispatchEvent(new Event('standout:niyati')); window.renderMarketplace?.(window.currentMarketplaceFilter||'ALL'); } catch {} }
 function commit(next,ipDelta=0){
   const prior=localStorage.getItem(KEY), balance=points.getBalance(), oldBalance=localStorage.getItem('completedMissions');
@@ -51,6 +51,6 @@ export function bonusStatus(now=Date.now(),s=state()){
 }
 function applyReward(s,r,now){s.lastReward=r.id;if(r.benefit)s.expires[r.id]=Math.max(s.expires[r.id],now+DURATION);if(r.lc)s.cards+=r.lc;commit(s,r.ip||0);return r;}
 export function bonusDraw(){return exclusive(()=>{const s=state(),now=Date.now(),b=bonusStatus(now,s);if(b.claimed||!b.eligible)throw Error('Weekly bonus unavailable.');s.bonusWeek=b.week;return applyReward(s,chooseReward(),now);});}
-// Paid spins: unlimited once today's free spin is claimed, same weighted odds as the free spin.
-export const EXCHANGES=Object.freeze({ip:{cost:10},lc:{cost:20}});
-export function redeem(currency){return exclusive(()=>{const offer=EXCHANGES[currency];if(!offer)throw Error('Unknown spin type.');const s=state(),now=Date.now();if(s.lastDay<dayKey(now))throw Error('Use today’s free spin first.');if(currency==='ip'&&points.getBalance()<offer.cost)throw Error('Not enough IP.');if(currency==='lc'&&s.cards<offer.cost)throw Error('Not enough LC.');if(currency==='lc')s.cards-=offer.cost;const r=chooseReward();s.lastReward=r.id;if(r.benefit)s.expires[r.id]=Math.max(s.expires[r.id],now+DURATION);if(r.lc)s.cards+=r.lc;commit(s,(r.ip||0)-(currency==='ip'?offer.cost:0));return r;});}
+// Fixed exchanges never call the random selector or advance a draw counter.
+export const EXCHANGES=Object.freeze({ip:{reward:'market',cost:40},lc:{reward:'kitsune',cost:40}});
+export function redeem(currency){return exclusive(()=>{const offer=EXCHANGES[currency];if(!offer)throw Error('Unknown exchange.');const s=state(),now=Date.now();if(s.expires[offer.reward]>now)throw Error('Benefit already active.');if(currency==='ip'&&points.getBalance()<offer.cost)throw Error('Not enough IP.');if(currency==='lc'&&s.cards<offer.cost)throw Error('Not enough LC.');if(currency==='lc')s.cards-=offer.cost;s.expires[offer.reward]=now+DURATION;s.lastReward=offer.reward;commit(s,currency==='ip'?-offer.cost:0);return REWARDS.find(r=>r.id===offer.reward);});}
