@@ -1,5 +1,5 @@
 /* STANDOUT SUPER POWERS */
-const CACHE_NAME = "Standout-v3.0 beta -welcome-disc-1797020599465";
+const CACHE_NAME = "Standout-v3.0 beta -welcome-disc-1797021442339";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -34,6 +34,7 @@ const FONT_AWESOME_FILES = [
 
 
 const APP_SHELL = [
+  "/Music/welcome-theme.mp3",
   "/JS/features/welcome-music.js",
   "/CSS/welcome-music.css",
   "/JS/features/cards/super-powers.js",
