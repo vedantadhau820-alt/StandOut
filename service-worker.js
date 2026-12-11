@@ -1,5 +1,5 @@
 /* STANDOUT SUPER POWERS */
-const CACHE_NAME = "Standout-v3.0 beta -welcome-disc-1797021442339";
+const CACHE_NAME = "Standout-v3.0 beta-welcome-disc";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -14,7 +14,7 @@ const FONT_AWESOME_CACHE =
   "standout-fontawesome-v2";
 
 const BACKGROUND_CACHE =
-  "standout-background-v6";
+  "standout-background-v7";
 
 const WELCOME_CACHE =
   "standout-welcome-v1";
@@ -222,6 +222,7 @@ const BACKGROUND_ASSETS = [
   "/Music/DailyChallenge.mp3",
   "/Music/victiory.mp3",
   "/Music/worthy.mp3",
+  "/Music/welcome-theme.mp3",
 
   // Video
   "/AchievedGoal.mp4",
