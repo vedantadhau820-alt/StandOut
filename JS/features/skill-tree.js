@@ -84,7 +84,11 @@ function ensureCardStyle() {
 #skill-tree-root .st-dialog{width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);}
 #skill-tree-root .st-dialog .st-detail{padding:16px;}
 #skill-tree-root .st-dialog-header{margin-bottom:7px;}
-#skill-tree-root .st-dialog .st-detail-head h3{font-size:22px;line-height:1.2;}
+#skill-tree-root .st-dialog .st-detail-head h3{font-size:22px;line-height:1.2;overflow-wrap:anywhere;min-width:0;margin:0;}
+#skill-tree-root .st-name-group{display:flex;align-items:center;gap:7px;min-width:0;}
+#skill-tree-root .st-rename{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;padding:0;margin:0;border:0;border-radius:5px;background:transparent;box-shadow:none;color:var(--st-accent);cursor:pointer;transform:none;}
+#skill-tree-root .st-rename svg{width:16px;height:16px;display:block;pointer-events:none;}
+#skill-tree-root .st-rename:hover,#skill-tree-root .st-rename:focus-visible{background:var(--st-tint);outline:1px solid var(--st-accent);}
 #skill-tree-root .st-dialog .st-detail-head .st-accent{font-size:15px;white-space:normal;text-align:right;overflow-wrap:anywhere;}
 #skill-tree-root .st-journey-summary{margin:12px 0 5px;padding:11px 12px;display:grid;gap:8px;border:1px solid var(--st-line);border-radius:7px;background:var(--st-tint);}
 #skill-tree-root .st-journey-summary-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;}
@@ -169,7 +173,24 @@ function init() {
             const name = element('h3','',active.name); name.id='st-dialog-title';
             const close = button('st-close','×',()=>dialog.close()); close.setAttribute('aria-label','Close skill details'); close.autofocus=true;
             const header = element('div','st-dialog-header'); header.append(element('span','st-eyebrow','SKILL JOURNEY'),close);
-            title.append(name,element('strong','st-accent',`${active.xp.toLocaleString('en-IN')} XP`));detail.append(header,title);
+            const rename = button('st-rename','',()=>{
+                if (typeof window.openModal !== 'function') return;
+                opened=false;
+                dialog.close();
+                window.openModal('edit-skill', active.el);
+            });
+            rename.setAttribute('aria-label',`Rename ${active.name}`);
+            rename.title='Rename skill';
+            const pencil=document.createElementNS('http://www.w3.org/2000/svg','svg');
+            pencil.setAttribute('viewBox','0 0 24 24'); pencil.setAttribute('fill','none');
+            pencil.setAttribute('stroke','currentColor'); pencil.setAttribute('stroke-width','1.8');
+            pencil.setAttribute('stroke-linecap','round'); pencil.setAttribute('stroke-linejoin','round');
+            pencil.setAttribute('aria-hidden','true');
+            const pencilPath=document.createElementNS('http://www.w3.org/2000/svg','path');
+            pencilPath.setAttribute('d','M12 20H4v-4L16 4a2.83 2.83 0 0 1 4 4L8 20 M14.5 5.5l4 4');
+            pencil.append(pencilPath); rename.append(pencil);
+            const nameGroup=element('div','st-name-group'); nameGroup.append(name,rename);
+            title.append(nameGroup,element('strong','st-accent',`${active.xp.toLocaleString('en-IN')} XP`));detail.append(header,title);
             const info=progress(active.xp);
             const summary=element('div','st-journey-summary');
             const overview=element('div','st-journey-summary-top');overview.append(element('strong','',info.rank),element('small','',`${info.count} / ${milestones.length} milestones`));
@@ -186,7 +207,7 @@ function init() {
             remove.append(element('span','st-remove-icon','−'), element('span','','Remove skill'));
             footer.append(remove); detail.append(footer); dialog.append(detail); panel.append(dialog);
             dialog.addEventListener('click',event=>{if(event.target===dialog) dialog.close();});
-            dialog.addEventListener('close',()=>{if(!dialog.isConnected)return; opened=false;root.querySelector(`.st-branch[data-skill-index="${active.i}"]`)?.focus({preventScroll:true});});
+            dialog.addEventListener('close',()=>{if(!dialog.isConnected || !opened)return; opened=false;root.querySelector(`.st-branch[data-skill-index="${active.i}"]`)?.focus({preventScroll:true});});
         }
         const missing = starters.filter(name=>!skills.some(s=>s.name.toLowerCase()===name.toLowerCase()));
         if (missing.length) panel.append(button('st-starter','Add starter skills',()=>{

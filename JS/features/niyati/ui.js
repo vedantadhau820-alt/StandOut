@@ -14,7 +14,7 @@ function wheel(){
  g.append(svg('circle',{cx:160,cy:160,r:151,fill:'none',stroke:'currentColor','stroke-opacity':'.45'}));
  const labels=['2 IP','10%','40%','10 IP','1 LC','2 LC','5 LC','10 LC'], sub=['Mission','Market','Kitsune','Reward','','','',''];
  REWARDS.forEach((r,i)=>{const slice=svg('g',{transform:`rotate(${i*45} 160 160)`});slice.append(svg('path',{d:'M160 160L105.66 28.81A142 142 0 0 1 214.34 28.81Z',fill:'currentColor','fill-opacity':i%2?'.38':'.18',stroke:'currentColor','stroke-opacity':'.5'}),svg('text',{x:160,y:sub[i]?65:74,'text-anchor':'middle',fill:'var(--ny-text)','font-size':15,'font-weight':600},labels[i]));if(sub[i])slice.append(svg('text',{x:160,y:82,'text-anchor':'middle',fill:'var(--ny-text)','font-size':10},sub[i]));g.append(slice);});
- g.append(svg('circle',{cx:160,cy:160,r:30,fill:'var(--ny-bg)',stroke:'currentColor'}),svg('path',{d:'M160 138L166 154L182 160L166 166L160 182L154 166L138 160L154 154Z',fill:'currentColor'}));art.append(g,svg('path',{d:'M150 3H170L160 22Z',fill:'currentColor'}));return art;
+ g.append(svg('circle',{cx:160,cy:160,r:30,fill:'var(--ny-bg)',stroke:'currentColor'}),svg('path',{d:'M160 138L166 154L182 160L166 166L160 182L154 166L138 160L154 154Z',fill:'currentColor'}));art.append(g,svg('path',{class:'ny-pointer',d:'M150 3H170L160 22Z',fill:'currentColor'}));return art;
 }
 const symbols={boost:'M13 2L4 14H11L10 22L20 10H13Z',market:'M3 4H13L21 12L12 21L3 12ZM8 8H8.01',kitsune:'M3 3L10 8H14L21 3L19 15L12 21L5 15ZM8 13L10 14M16 13L14 14'};
 function rewardIcon(id){const art=svg('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.6,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});art.append(svg('path',{d:symbols[id]}));return art;}
@@ -40,6 +40,8 @@ function update(){
  for(const r of REWARDS.filter(x=>x.benefit)){const row=benefits.querySelector(`[data-reward="${r.id}"]`),left=s.expires[r.id]-now;row.hidden=left<=0;if(left>0){count++;row.querySelector('time').textContent=remaining(s.expires[r.id]);row.querySelector('.ny-track span').style.width=`${Math.min(100,left/DURATION*100)}%`;}}
  benefits.hidden=count===0;
 }
+// Flicks the pointer each time a slice edge passes it, so the ticks slow down with the wheel.
+function tick(art){const disc=art.querySelector('.ny-disc'),pointer=art.querySelector('.ny-pointer');let last;(function frame(){if(!art.classList.contains('ny-spinning'))return;const t=getComputedStyle(disc).transform;if(t!=='none'){const m=new DOMMatrix(t),slice=Math.floor((Math.atan2(m.b,m.a)*180/Math.PI+382.5)%360/45);if(last!==undefined&&slice!==last)pointer.animate([{transform:'rotate(-24deg)'},{transform:'rotate(0deg)'}],{duration:110,easing:'ease-out'});last=slice;}requestAnimationFrame(frame);})();}
 function close(){if(!spinning)dialog.close();}
 function open(){if(dialog?.open)return;previousFocus=document.activeElement;if(!dialog){
  dialog=node('dialog','ny-dialog');dialog.setAttribute('aria-label','Niyati');const head=node('div','ny-head'),title=node('div','ny-title','Niyati'),actions=node('div','ny-head-actions');const x=button('×',close,'ny-close');x.setAttribute('aria-label','Close Niyati');actions.append(x);head.append(title,actions);
@@ -47,17 +49,17 @@ function open(){if(dialog?.open)return;previousFocus=document.activeElement;if(!
   if(spinning||!acknowledged())return;
   spinning=true;x.disabled=true;
   dialog.querySelectorAll('.ny-spin-actions button').forEach(el=>el.disabled=true);
-  result.textContent='';let failure='';
+  result.textContent='';let failure='';const art=dialog.querySelector('.ny-wheel');art.classList.remove('ny-won');
   try{
    const reward=await fn(),idx=REWARDS.findIndex(r=>r.id===reward.id);
    if(idx<0)throw Error('Unknown reward.');
    const desired=(360-idx*45)%360;
-   angle+=1080+(desired-angle%360+360)%360;
+   angle+=2880+(desired-angle%360+360)%360;
    dialog.querySelector('.ny-disc').style.transform=`rotate(${angle}deg)`;
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(r=>setTimeout(r,2050));
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){art.classList.add('ny-spinning');tick(art);await new Promise(r=>setTimeout(r,6100));art.classList.remove('ny-spinning');art.classList.add('ny-won');}
    result.textContent=reward.label;
   }catch(e){failure=e.message||'Spin unavailable';}
-  finally{spinning=false;x.disabled=false;update();if(failure)result.textContent=failure;}
+  finally{art.classList.remove('ny-spinning');spinning=false;x.disabled=false;update();if(failure)result.textContent=failure;}
  }
  const draw=button('Free spin',()=>spin(()=>state().lastDay>=dayKey()?bonusDraw():freeDraw()),'ny-btn ny-draw');
  const notice=node('div','ny-responsible');notice.setAttribute('role','group');notice.setAttribute('aria-labelledby','ny-responsible-title');const noticeTitle=node('strong','','Play responsibly');noticeTitle.id='ny-responsible-title';const noticeText=node('p','','Niyati is a fictional reward system. Rewards have no real-world monetary value. Random outcomes are never guaranteed. Enjoy the experience without chasing rewards.');const accept=button('I understand',()=>{acknowledge();draw.focus();},'ny-btn ny-accept');notice.append(noticeTitle,noticeText,accept);

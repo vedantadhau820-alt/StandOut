@@ -15,7 +15,9 @@ html[data-so-theme] #niyati-nav .top-nav-action-icon{color:var(--so-text,#3b82f6
 .ny-bonus{width:100%;margin:0 0 10px}.ny-dialog .ny-bonus[hidden]{display:none!important}.ny-exchanges{display:grid;gap:7px;margin:12px 0;text-align:left}.ny-ex-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--ny-accent) 25%,transparent);border-radius:7px;font-size:12px}.ny-ex-row button{white-space:nowrap;padding:8px 12px;color:var(--ny-accent)}
 
 /* Unified wheel controls; fixed outcomes are shown before spending. */
-.ny-disc{transition:transform 2s cubic-bezier(.12,.7,.14,1)}
+.ny-disc{transition:transform 6s cubic-bezier(.15,.6,.08,1)}
+.ny-pointer{transform-origin:160px 3px}.ny-wheel.ny-won~.ny-result{font-size:20px;font-weight:700;animation:ny-pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ny-pop{from{transform:scale(.4);opacity:0}}
 .ny-spin-actions{display:grid;gap:8px;margin:10px 0 16px}
 .ny-spin-actions[hidden]{display:none!important}
 .ny-spin-actions .ny-draw{margin:0;min-height:44px}
