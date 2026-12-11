@@ -1,4 +1,4 @@
-import { configureMissionRecurrence, weekdayOf } from "./scheduler.js";
+import { configureMissionRecurrence, weekdayOf, selectedWeekdays } from "./scheduler.js";
 import { getTodayKey } from "../data/daily-cycle.js";
 /**
  * Mission creation, editing, and deletion workflows.
@@ -219,143 +219,62 @@ function addMission() {
 }
 
 function updateMission() {
+    const li = window.missionBeingEdited;
+    if (!li || !li.isConnected) return;
 
-    const li =
-        window.missionBeingEdited;
-
-    if (!li) return;
-
-
-    const newText =
-        document.getElementById(
-            "editMissionInput"
-        ).value.trim();
-
-
-    const newDeadline =
-        document.getElementById(
-            "editMissionDeadline"
-        ).value;
-
-
-    const newRepeat =
-        document.getElementById(
-            "editMissionRepeat"
-        ).value;
-
-
-    const isHardcore =
-        li.dataset.hardcore === "true";
-
-
-    if (!newText) {
-
-        closeModal();
-
+    const newText = document.getElementById("editMissionInput").value.trim();
+    const oldDeadline = li.dataset.deadline || "";
+    const wasHardcore = li.dataset.hardcore === "true";
+    const isHardcore = wasHardcore || (li.dataset.completed !== "true" && !!document.getElementById("editHardcoreToggle")?.checked);
+    const newDeadline = wasHardcore ? oldDeadline : document.getElementById("editMissionDeadline").value;
+    const newRepeat = document.getElementById("editMissionRepeat").value;
+    const newSkill = document.getElementById("editLinkedSkill")?.value ?? li.dataset.skill ?? "";
+    const deadlineChanged = newDeadline !== oldDeadline;
+    const enablingHardcore = isHardcore && !wasHardcore;
+    if (!newText) { closeModal(); return; }
+    if (enablingHardcore && !newDeadline) {
+        customAlert("🔥 Hardcore missions require a deadline.");
         return;
     }
-
-
-    /* =====================================================
-       DEADLINE VALIDATION
-    ===================================================== */
-
-    if (
-        !isHardcore &&
-        newDeadline &&
-        isPastDateTime(newDeadline)
-    ) {
-
-        customAlert(
-            "Deadline cannot be in the past."
-        );
-
+    // Unchanged past deadlines must not prevent a skill-only edit.
+    if ((deadlineChanged || enablingHardcore) && newDeadline && isPastDateTime(newDeadline)) {
+        customAlert("Deadline cannot be in the past.");
         return;
     }
+    const days = [...document.querySelectorAll('#editMissionRepeat + .so-weekdays [aria-pressed="true"]')].map(el => Number(el.dataset.day)).sort((a,b)=>a-b);
+    const enabled = newRepeat !== "none" && !!document.getElementById("editMissionRepeatStreak")?.checked;
+    const scheduleChanged = (li.dataset.repeat || "none") !== newRepeat || (newRepeat === "weekdays" && selectedWeekdays(li.dataset.repeatDays).join(",") !== days.join(",")) || (li.dataset.streakEnabled === "true") !== enabled;
+    let settings = { days, enabled };
+    if (scheduleChanged || deadlineChanged || enablingHardcore) {
+        settings = readRepeatSettings("editMissionRepeat", newRepeat, newDeadline);
+        if (!settings) return;
+    }
 
+    const title = li.querySelector(".mission-text");
+    title.textContent = newText + (isHardcore ? " 🔥" : "");
+    li.dataset.skill = newSkill;
+    // Maintain the previous linked-skill label patch's derived attribute.
+    if (newSkill) title.dataset.linkedSkill = newSkill;
+    else delete title.dataset.linkedSkill;
+    li.dataset.hardcore = String(isHardcore);
 
-    const effectiveDeadline = isHardcore ? li.dataset.deadline : newDeadline;
-    const settings = readRepeatSettings("editMissionRepeat",newRepeat,effectiveDeadline);
-    if (!settings) return;
-
-    /* =====================================================
-       UPDATE TEXT
-    ===================================================== */
-
-    // Mission names are user-controlled text; render them as text, not HTML.
-    li.querySelector(".mission-text").textContent =
-        newText + (isHardcore ? " 🔥" : "");
-
-
-    /* =====================================================
-       UPDATE REPEAT
-    ===================================================== */
-
-    /* =====================================================
-       UPDATE DEADLINE
-    ===================================================== */
-
-    if (!isHardcore) {
-
+    if (deadlineChanged) {
+        li.dataset.deadline = newDeadline;
+        const display = li.querySelector(".deadlineDisplay");
         if (newDeadline) {
-
-            const d =
-                new Date(newDeadline);
-
-            const date =
-                d.toLocaleDateString(
-                    [],
-                    {
-                        day: "numeric",
-                        month: "short"
-                    }
-                );
-
-            const time =
-                d.toLocaleTimeString(
-                    [],
-                    {
-                        hour: "2-digit",
-                        minute: "2-digit"
-                    }
-                );
-
-            li.querySelector(
-                ".deadlineDisplay"
-            ).textContent =
-                `${date}, ${time}`;
-
-            li.dataset.deadline =
-                newDeadline;
-
-        } else {
-
-            li.querySelector(
-                ".deadlineDisplay"
-            ).textContent = "";
-
-            li.dataset.deadline =
-                "";
-        }
-
-
-        /* Reset overdue state */
-
-        li.querySelector(
-            ".overdueMark"
-        )?.replaceChildren();
-
+            const d = new Date(newDeadline);
+            display.textContent = `${d.toLocaleDateString([], {day:"numeric",month:"short"})}, ${d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`;
+        } else display.textContent = "";
+        li.querySelector(".overdueMark")?.replaceChildren();
         delete li.dataset.deducted;
         delete li.dataset.overdueNotified;
         delete li.dataset.warned;
     }
-
-
-    // Use the effective deadline, including an unchanged Hardcore deadline.
-    configureMissionRecurrence(li,newRepeat,settings.days,settings.enabled,li.dataset.deadline ? new Date(li.dataset.deadline) : new Date());
-
+    // Do not recompute the occurrence or reset streak/penalty data on a link-only edit.
+    if (scheduleChanged || deadlineChanged) {
+        configureMissionRecurrence(li, newRepeat, settings.days, settings.enabled, newDeadline ? new Date(newDeadline) : new Date());
+    }
     saveData();
-
     closeModal();
 }
 

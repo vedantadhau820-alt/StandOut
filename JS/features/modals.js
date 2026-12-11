@@ -81,7 +81,7 @@ function openModal(type, skillDiv = null) {
         nodes.push(
             createModalHeading("Add Mission"),
             createModalInput("missionInput", { placeholder: "Enter mission" }),
-            createModalLabel("Link Skill"),
+            createModalLabel("Link Skill", "linkedSkill"),
             createModalSelect("linkedSkill", [["", "None"]]),
             createModalElement("div", { className: "form-group" })
         );
@@ -137,17 +137,26 @@ function openModal(type, skillDiv = null) {
     }
 
     if (type === "edit-mission" && skillDiv) {
-        const oldText = skillDiv.querySelector(".mission-text")?.textContent.replace("🔥", "").trim() || "";
+        const oldText = (skillDiv.querySelector(".mission-text")?.textContent || "").replace(skillDiv.dataset.hardcore === "true" ? /\s+🔥$/u : /$^/, "").trim();
         const oldDeadline = skillDiv.dataset.deadline || "";
         const isHardcore = skillDiv.dataset.hardcore === "true";
         nodes.push(
             createModalHeading("Edit Mission"),
             createModalInput("editMissionInput", { value: oldText }),
+            createModalLabel("Link Skill", "editLinkedSkill"),
+            createModalSelect("editLinkedSkill", [["", "None"]]),
             createModalLabel("Repeat", "editMissionRepeat"),
             createModalSelect("editMissionRepeat", [["none", "Doesn't repeat"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"], ["weekdays", "Specific days"]], skillDiv.dataset.repeat || "none"),
             createModalLabel("Deadline", "editMissionDeadline"),
             createModalInput("editMissionDeadline", { type: "datetime-local", value: oldDeadline, disabled: isHardcore })
         );
+        const toggleRow = createModalElement("div", { className: "toggle-row" });
+        const toggle = createModalElement("label", { className: "toggle" });
+        const checkbox = createModalInput("editHardcoreToggle", { type: "checkbox", disabled: isHardcore || skillDiv.dataset.completed === "true", attributes: { "aria-label": "Hardcore Mode" } });
+        checkbox.checked = isHardcore;
+        toggle.append(checkbox, createModalElement("span", { className: "slider" }));
+        toggleRow.append(toggle, createModalElement("span", { text: "Hardcore Mode", className: "toggle-label" }));
+        nodes.push(toggleRow);
         if (isHardcore) {
             nodes.push(createModalElement("p", { text: "🔥 Hardcore mission — deadline cannot be changed", style: { color: "#ef4444", fontSize: "12px", marginTop: "6px" } }));
         }
@@ -156,6 +165,7 @@ function openModal(type, skillDiv = null) {
         nodes.push(createModalButton("Cancel", "closeModal"));
         content.replaceChildren(...nodes);
         addRepeatControls(content.querySelector("#editMissionRepeat"),skillDiv);
+        populateLinkedSkills(content, "editLinkedSkill", skillDiv.dataset.skill || "");
         window.missionBeingEdited = skillDiv;
         return;
     }
@@ -197,18 +207,24 @@ function openModal(type, skillDiv = null) {
 }
 
 
-function populateLinkedSkills(content) {
-    const select = content.querySelector("#linkedSkill");
+function populateLinkedSkills(content, id = "linkedSkill", current = "") {
+    const select = content.querySelector(`#${id}`);
     if (!select) return;
-
+    const names = new Set();
     document.querySelectorAll("#skill-list strong").forEach(skill => {
         const name = skill.textContent.trim();
-        if (!name) return;
-        const option = document.createElement("option");
-        option.value = name;
-        option.textContent = name;
-        select.append(option);
+        if (!name || names.has(name)) return;
+        names.add(name);
+        select.add(createModalElement("option", { value: name, text: name }));
     });
+    // Preserve links from old backups, even when the skill list is not hydrated yet.
+    if (current && !names.has(current)) {
+        const key = v => v.normalize("NFC").trim().toLowerCase();
+        const matching = [...names].filter(name => key(name) === key(current));
+        if (matching.length === 1) current = matching[0];
+        else select.add(createModalElement("option", { value: current, text: current + " (existing link)" }));
+    }
+    select.value = current;
 }
 
 const modalActionHandlers = Object.freeze({
