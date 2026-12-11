@@ -1,3 +1,4 @@
+import { missionAvailable, awardMissionStreak } from "./scheduler.js";
 /**
  * Mission completion and reward orchestration.
  * Runtime state and legacy services are accessed through explicit window bridges.
@@ -76,7 +77,7 @@ function completeMission(btn) {
 
     const li = btn?.closest("li");
 
-    if (!li) return;
+    if (!li || !missionAvailable(li)) return;
 
 
     const linkedSkill =
@@ -208,6 +209,8 @@ function completeMission(btn) {
     /* =====================================================
        SUCCESSFUL COMPLETION
     ===================================================== */
+
+    awardMissionStreak(li);
 
     const isHardcore = li.dataset.hardcore === "true";
 

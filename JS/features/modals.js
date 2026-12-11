@@ -1,3 +1,4 @@
+import { selectedWeekdays } from "./missions/scheduler.js";
 /**
  * Modal and dialog feature. Preserves modal IDs and behavior using delegated event listeners.
  */
@@ -47,6 +48,27 @@ function createModalButton(text, action, options = {}) {
     });
 }
 
+function addRepeatControls(select, mission = null) {
+    const days = new Set(selectedWeekdays(mission?.dataset.repeatDays));
+    const row = createModalElement("div", {className:"so-weekdays",attributes:{role:"group","aria-label":"Repeat on weekdays"}});
+    for (const [day,label] of [[1,"Mon"],[2,"Tue"],[3,"Wed"],[4,"Thu"],[5,"Fri"],[6,"Sat"],[0,"Sun"]]) {
+        const button = createModalElement("button", {type:"button",text:label,className:"so-weekday",attributes:{"aria-pressed":String(days.has(day)),"data-day":String(day)}});
+        button.addEventListener("click",()=>{if(days.has(day))days.delete(day);else days.add(day);button.setAttribute("aria-pressed",String(days.has(day)));});
+        row.append(button);
+    }
+    const streakRow = createModalElement("div",{className:"so-streak-toggle"});
+    const toggle = createModalElement("label",{className:"toggle"});
+    const checkbox = createModalInput(select.id+"Streak",{type:"checkbox",attributes:{"aria-label":"Mission streak"}});
+    checkbox.checked = mission?.dataset.streakEnabled === "true";
+    toggle.append(checkbox,createModalElement("span",{className:"slider"}));
+    const label = createModalElement("label",{text:"Streak",className:"so-streak-flame",attributes:{for:checkbox.id}});
+    streakRow.append(toggle,label);
+    const update = ()=>{row.hidden=select.value!=="weekdays";streakRow.hidden=select.value==="none";};
+    select.addEventListener("change",update);
+    select.after(row,streakRow);
+    update();
+}
+
 function openModal(type, skillDiv = null) {
     window.StandOutFocus?.clearPending();
     const modal = document.getElementById("modal");
@@ -66,7 +88,7 @@ function openModal(type, skillDiv = null) {
         const group = nodes[nodes.length - 1];
         group.append(
             createModalLabel("Repeat", "missionRepeat"),
-            createModalSelect("missionRepeat", [["none", "Doesn't repeat"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]], "none")
+            createModalSelect("missionRepeat", [["none", "Doesn't repeat"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"], ["weekdays", "Specific days"]], "none")
         );
         nodes.push(
             createModalLabel("Deadline", "missionDeadline"),
@@ -80,6 +102,7 @@ function openModal(type, skillDiv = null) {
         toggleRow.append(toggle, createModalElement("span", { text: "Hardcore Mode", className: "toggle-label" }));
         nodes.push(toggleRow, createModalButton("Add", "addMission"), createModalButton("Cancel", "closeModal"));
         content.replaceChildren(...nodes);
+        addRepeatControls(content.querySelector("#missionRepeat"));
         populateLinkedSkills(content);
         return;
     }
@@ -121,7 +144,7 @@ function openModal(type, skillDiv = null) {
             createModalHeading("Edit Mission"),
             createModalInput("editMissionInput", { value: oldText }),
             createModalLabel("Repeat", "editMissionRepeat"),
-            createModalSelect("editMissionRepeat", [["none", "Doesn't repeat"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]], skillDiv.dataset.repeat || "none"),
+            createModalSelect("editMissionRepeat", [["none", "Doesn't repeat"], ["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"], ["weekdays", "Specific days"]], skillDiv.dataset.repeat || "none"),
             createModalLabel("Deadline", "editMissionDeadline"),
             createModalInput("editMissionDeadline", { type: "datetime-local", value: oldDeadline, disabled: isHardcore })
         );
@@ -132,6 +155,7 @@ function openModal(type, skillDiv = null) {
         nodes.push(createModalButton(isHardcore ? "🔥 Delete Hardcore Mission" : "Delete", "deleteMission"));
         nodes.push(createModalButton("Cancel", "closeModal"));
         content.replaceChildren(...nodes);
+        addRepeatControls(content.querySelector("#editMissionRepeat"),skillDiv);
         window.missionBeingEdited = skillDiv;
         return;
     }

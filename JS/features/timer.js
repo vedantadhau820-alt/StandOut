@@ -1,5 +1,11 @@
 import {FOCUS_KEY,MODES,readFocus,writeJSON,makeSession,elapsed,pause,resume,finish,tick,duration} from './focus/model.js';
+import {missionAvailable} from './missions/scheduler.js';
 const $=id=>document.getElementById(id);
+function linkedMissionAllowed(link){
+ if(!link?.missionId)return true;
+ const mission=[...document.querySelectorAll('#mission-list > li[data-mission-id]')].find(li=>li.dataset.missionId===link.missionId);
+ return !mission || mission.dataset.repeat!=='weekdays' || missionAvailable(mission);
+}
 let state=readFocus(), pendingLink={}, interval=null,initialized=false;
 function setDisplay(id,value){if($(id))$(id).textContent=String(value).padStart(2,'0');}
 function stopStaticTimer(){if(interval)clearInterval(interval);interval=null;window.timerInterval=null;}
@@ -21,10 +27,10 @@ function closeFullscreen(){hideSettings();pendingLink={};const screen=$('timerSc
 function openSettings(){const a=sync().active;if(a){window.customAlert?.('Finish or discard the current session before starting another.');return;}$('timerSettingModal')?.classList.add('active');}
 function hideSettings(){$('timerSettingModal')?.classList.remove('active');}
 function closeTimerSettingModal(){hideSettings();if(!sync().active)closeFullscreen();else draw();}
-function startStaticTimer(h,m,s,options={}){advance();if(state.active){window.customAlert?.('A session is already active. Finish it first.');return false;}const vals=[h,m,s].map(Number),[hh,mm,ss]=vals;const mode=options.mode||'countdown';if(!vals.every(Number.isInteger)||hh<0||hh>23||mm<0||mm>59||ss<0||ss>59||(!hh&&!mm&&!ss&&mode!=='stopwatch')){window.customAlert?.('Set a valid timer duration.');return false;}
+function startStaticTimer(h,m,s,options={}){advance();if(state.active){window.customAlert?.('A session is already active. Finish it first.');return false;}if(!linkedMissionAllowed(options.link||pendingLink)){window.customAlert?.('Not scheduled today.');return false;}const vals=[h,m,s].map(Number),[hh,mm,ss]=vals;const mode=options.mode||'countdown';if(!vals.every(Number.isInteger)||hh<0||hh>23||mm<0||mm>59||ss<0||ss>59||(!hh&&!mm&&!ss&&mode!=='stopwatch')){window.customAlert?.('Set a valid timer duration.');return false;}
  try{const a=makeSession({id:crypto.randomUUID(),mode,seconds:Math.max(1,hh*3600+mm*60+ss),breakSeconds:options.breakSeconds||300,link:options.link||pendingLink});if(!commit({...state,active:a}))return false;pendingLink={};return true;}catch{window.customAlert?.('Invalid timer settings.');return false;}}
 function applyTimerSettings(){const mode=$('focusTimerMode')?.value||'countdown';const breakSeconds=Number($('focusBreakMinutes')?.value||5)*60;if(startStaticTimer(Number($('setH')?.value),Number($('setM')?.value),Number($('setS')?.value),{mode,breakSeconds})){hideSettings();openFullscreen();}}
-function startLinked(link){advance();if(state.active){openFullscreen();window.customAlert?.('A focus session is already active. Finish it before linking another.');return;}pendingLink=link||{};openFullscreen();openSettings();}
+function startLinked(link){if(!linkedMissionAllowed(link)){window.customAlert?.('Not scheduled today.');return false;}advance();if(state.active){openFullscreen();window.customAlert?.('A focus session is already active. Finish it before linking another.');return;}pendingLink=link||{};openFullscreen();openSettings();}
 function togglePause(){advance();const a=state.active;if(!a){openSettings();return;}commit({...state,active:a.status==='running'?pause(a):resume(a)});}
 function finishActive(){advance();const a=state.active;if(!a)return;const next=finish(state);if(commit(next)){window.stopAllAppAudio?.();const saved=next.history.find(s=>s.id===a.id);if(saved)window.dispatchEvent(new CustomEvent('standout:focus-finished',{detail:saved}));}}
 function discard(){advance();if(state.active&&window.confirm('Discard this unsaved session?'))commit({...state,active:null});}

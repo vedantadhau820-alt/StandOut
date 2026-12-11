@@ -1,7 +1,18 @@
+import { configureMissionRecurrence, weekdayOf } from "./scheduler.js";
+import { getTodayKey } from "../data/daily-cycle.js";
 /**
  * Mission creation, editing, and deletion workflows.
  * Uses the existing DOM and legacy application services to preserve behavior.
  */
+
+function readRepeatSettings(id, repeat, deadline) {
+    const days = [...document.querySelectorAll(`#${id} + .so-weekdays [aria-pressed="true"]`)].map(el=>Number(el.dataset.day)).sort((a,b)=>a-b);
+    if (repeat === "weekdays") {
+        if (!days.length) { customAlert("Select at least one day."); return null; }
+        if (deadline && !days.includes(weekdayOf(getTodayKey(new Date(deadline))))) { customAlert("Choose a deadline on a selected day."); return null; }
+    }
+    return {days,enabled:repeat!=="none" && !!document.getElementById(id+"Streak")?.checked};
+}
 
 function addMission() {
 
@@ -58,6 +69,9 @@ function addMission() {
     }
 
 
+    const settings = readRepeatSettings("missionRepeat",repeat,deadline);
+    if (!settings) return;
+
     const li =
         document.createElement("li");
 
@@ -82,9 +96,7 @@ function addMission() {
             ? "true"
             : "false";
 
-    li.dataset.repeat = repeat;
 
-    li.dataset.repeatKey = getRepeatKey(deadline ? new Date(deadline) : new Date(), repeat);
 
 
     /* =====================================================
@@ -160,6 +172,7 @@ function addMission() {
 
     deadlineRow.append(overdueMark, completeButton);
     li.replaceChildren(missionText, deadlineRow);
+    configureMissionRecurrence(li,repeat,settings.days,settings.enabled,deadline ? new Date(deadline) : new Date());
 
     // Mission names are user-controlled text. Never interpolate them into HTML.
     li.querySelector(".mission-text").textContent = text + (isHardcore ? " 🔥" : "");
@@ -261,6 +274,10 @@ function updateMission() {
     }
 
 
+    const effectiveDeadline = isHardcore ? li.dataset.deadline : newDeadline;
+    const settings = readRepeatSettings("editMissionRepeat",newRepeat,effectiveDeadline);
+    if (!settings) return;
+
     /* =====================================================
        UPDATE TEXT
     ===================================================== */
@@ -273,24 +290,6 @@ function updateMission() {
     /* =====================================================
        UPDATE REPEAT
     ===================================================== */
-
-    li.dataset.repeat = newRepeat;
-
-    const repeatBadge =
-        li.querySelector(".repeat-badge");
-
-    if (repeatBadge) {
-
-        repeatBadge.textContent =
-            newRepeat === "daily"
-                ? "↻ Daily"
-                : newRepeat === "weekly"
-                    ? "↻ Weekly"
-                    : newRepeat === "monthly"
-                        ? "↻ Monthly"
-                        : "";
-
-    }
 
     /* =====================================================
        UPDATE DEADLINE
@@ -353,9 +352,7 @@ function updateMission() {
 
 
     // Use the effective deadline, including an unchanged Hardcore deadline.
-    li.dataset.repeatKey = getRepeatKey(
-        li.dataset.deadline ? new Date(li.dataset.deadline) : new Date(), newRepeat
-    );
+    configureMissionRecurrence(li,newRepeat,settings.days,settings.enabled,li.dataset.deadline ? new Date(li.dataset.deadline) : new Date());
 
     saveData();
 
