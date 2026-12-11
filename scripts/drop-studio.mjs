@@ -8,7 +8,7 @@ import {spawnSync} from 'node:child_process';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const FILES={cards:'JS/features/cards/catalogue-data.js',badges:'JS/features/badges/badges.js',season:'JS/features/season/season-core.js',drop:'JS/drop-info.js',html:'index.html',sw:'service-worker.js'};
 const PARAMS=['missions','goals','activeDays','focusMinutes','focusSessions','longestFocusMinutes','focusDays','dailyChallenges','hardcoreMissions','recurringMissions','masteries','masteryMilestones','cards','achievements','treasures'];
-const POWERS={'spirit-blessing':'Spirit Blessing','celestial-favor':'Celestial Favor','royal-privilege':'Royal Privilege','eternal-companion':'Eternal Companion'};
+const POWERS={'improvement':'Weekly Improvement (+10 IP / 7 days)','discount':'Sunday Discount','shield':'Universal Protection','spirit-blessing':'Spirit Blessing','celestial-favor':'Celestial Favor','royal-privilege':'Royal Privilege','eternal-companion':'Eternal Companion'};
 const fail=s=>{throw Error(s)};
 const str=(v,label,max=180,optional=false)=>{if(typeof v!=='string'||(!optional&&!v.trim())||v.length>max)fail(`Invalid ${label}.`);return v.trim()};
 const int=(v,label,min=1,max=1000000)=>{if(!Number.isInteger(v)||v<min||v>max)fail(`Invalid ${label}.`);return v};
@@ -47,16 +47,63 @@ function fieldString(entry,key){const re=new RegExp(`(?:["']${key}["']|\\b${key}
 function editBadgeField(entry,key,value){const re=new RegExp(`((?:["']${key}["']|\\b${key})\\s*:\\s*)(?:"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')`);return one(entry,re,(_,a)=>a+JSON.stringify(value),'badge '+key);}
 function replaceBadgeRequirements(entry,requirements){return one(entry, /((?:["']requirements["']|\brequirements)\s*:\s*)\{[^{}]*\}/,(_,a)=>a+js(requirements),'badge requirements');}
 
+// Keep the displayed benefit, reward ledger and actual grant consistent.
+export function upgradeWeeklyReward(src){
+ const start=src.indexOf('function processSpecialCardRewards()');
+ if(start<0)fail('Could not find special-card reward processing. No files changed.');
+ const end=src.indexOf('function getDiscountedCardCost(',start);
+ if(end<0)fail('Could not locate the end of reward processing. No files changed.');
+ const reward=src.slice(start,end);
+ let next=one(reward,/(definition\.type\s*===\s*["']improvement["']\s*\?\s*)(?:2|10)(\s*:\s*1\b)/,(_,a,b)=>a+'10'+b,'weekly reward ledger amount');
+ next=one(next,/(if\s*\(definition\.type\s*===\s*["']improvement["']\)\s*pointsGranted\s*\+=\s*)(?:2|10)\b/,(_,a)=>a+'10','weekly IP grant');
+ src=(src.slice(0,start)+next+src.slice(end)).replaceAll('+2 Improvement Points every 7 days','+10 Improvement Points every 7 days');
+ assertSyntax(src,'marketplace.js');return src;
+}
+
+// Upgrade only known anchors in the project's existing marketplace; never replace the full file.
+export function upgradeLegacyPowers(src){
+ if(src.includes('/* DROP STUDIO REUSABLE LEGACY POWERS */')){
+  if(!src.includes('const DROP_LEGACY_POWERS')||!src.includes('getSpecialDefinition(cardId)')||!src.includes('Object.keys(owned).map'))fail('Legacy power integration is incomplete; check marketplace.js.');
+  return upgradeWeeklyReward(src);
+ }
+ const defs = `/* DROP STUDIO REUSABLE LEGACY POWERS */
+ const DROP_LEGACY_POWERS = Object.freeze({
+ improvement: Object.freeze({type:'improvement',label:'Weekly Improvement',description:'+10 Improvement Points every 7 days',intervalDays:7}),
+ discount: Object.freeze({type:'discount',label:'Sunday Discount',description:'20% off Marketplace cards every Sunday',intervalDays:7}),
+ shield: Object.freeze({type:'shield',label:'Universal Protection',description:'+1 Shield Point every 14 days',intervalDays:14})
+ });
+ `;
+ src=one(src,/(function getSpecialDefinition\(cardOrId\)\s*\{\s*const id = typeof cardOrId === "string" \? cardOrId : cardOrId\?\.id;)/,(_,a)=>defs+a+`
+    const savedPower = window.ownedCards?.[id]?.specialActivation?.powerType;
+    if (Object.hasOwn(DROP_LEGACY_POWERS, savedPower)) return DROP_LEGACY_POWERS[savedPower];
+    if (!Object.hasOwn(SPECIAL_CARD_DEFINITIONS,id)) {
+        const card = cardCatalogue.getById(id);
+        if (card?.specialCard === true && Object.hasOwn(DROP_LEGACY_POWERS,card.specialPower)) return DROP_LEGACY_POWERS[card.specialPower];
+    }`,'special card definition');
+ // Keep the existing newer-power snapshot handling intact.
+ src=one(src,/(data\.specialActivation\s*=\s*\{\s*activatedAt,)/,(_,a)=>a+`
+        ...(Object.hasOwn(DROP_LEGACY_POWERS,definition.type) ? {powerType:definition.type} : {}),`,'activation snapshot');
+ src=one(src,/const activation = owned\.Raje\?\.specialActivation;\s*return Boolean\([\s\S]*?today < activation\.expiresAt\s*\);/,()=>`return Object.entries(owned).some(([id,data]) => {
+        const activation = data?.specialActivation;
+        return Boolean(data?.mintedAt && getSpecialDefinition(id)?.type === 'discount' &&
+            activation?.activatedAt && activation?.expiresAt &&
+            today >= activation.activatedAt && today < activation.expiresAt);
+    });`,'Sunday discount');
+ src=one(src,/Object\.entries\(SPECIAL_CARD_DEFINITIONS\)\.forEach\(\(\[cardId, definition\]\) => \{/,()=>`Object.keys(owned).map(cardId => [cardId, getSpecialDefinition(cardId)]).filter(([,definition]) => definition && Object.hasOwn(DROP_LEGACY_POWERS,definition.type)).forEach(([cardId, definition]) => {`,'recurring reward loop');
+ src=src.replaceAll('RAJE POWER ACTIVE ·','SUNDAY DISCOUNT ACTIVE ·');
+ return upgradeWeeklyReward(src);
+}
+
 export async function plan(root,d){
  const month=str(d.month,'month',7);if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(month))fail('Choose a valid release month.');
  const [y,m]=month.split('-').map(Number),last=new Date(Date.UTC(y,m,0)).getUTCDate(),start=month+'-01T00:00:00+05:30',end=month+'-'+last+'T23:59:59+05:30';
  const badgeOnly=d.mode==='badge';
- const name=badgeOnly?'Badge update':str(d.name,'event name'),description=badgeOnly?'':str(d.description,'description',1500),number=badgeOnly?null:int(d.season,'season number',1,999),n=String(number).padStart(2,'0'),seasonId='season-'+n;
+ const name=badgeOnly?'Badge update':str(d.name,'event name'),description=badgeOnly?'':str(d.description,'description',1500),number=badgeOnly?null:int(d.season,'season number',1,999),n=String(number).padStart(2,'0'),seasonId=`season-${month}-${n}`,rewardPrefix=`season_${month.replace('-','_')}_${n}`;
  const originals=new Map(),writes=new Map();
  for(const [key,rel] of Object.entries(FILES)){if(badgeOnly&&!['badges','sw'].includes(key))continue;const b=await existing(root,rel);if(!b)fail(`Missing ${rel}. Run the tool from your StandOut project.`);originals.set(rel,b);}
  const read=k=>originals.get(FILES[k]).toString('utf8');
  if(!badgeOnly){const oldSeason=read('season').match(/(?:\bnumber|["']number["'])\s*:\s*(\d+)/),oldStart=read('season').match(/(?:\bstart|["']start["'])\s*:\s*["'](\d{4}-\d{2})/);
- if(!oldSeason||!oldStart||number<=Number(oldSeason[1])||month<=oldStart[1])fail('This tool creates a new monthly release only. Choose a later month and higher season number; existing seasons are not overwritten.');}
+ if(!oldSeason||!oldStart||month<=oldStart[1])fail('This tool creates a new monthly release only. Choose a later month. Any season number from 1 to 999 is allowed; existing releases are not overwritten.');}
  const write=async(rel,b,fixed=false)=>{if(writes.has(rel))fail(`Duplicate path ${rel}`);const old=originals.has(rel)?originals.get(rel):await existing(root,rel);originals.set(rel,old);if(old&&!fixed)fail(`Asset already exists: ${rel}. Choose a new release.`);writes.set(rel,Buffer.isBuffer(b)?b:Buffer.from(b));};
  const cards=[];let badgeSource=upgradeBadgeRenderer(read('badges'));
  // The original image whitelist omitted GIF although the release editor accepted it.
@@ -88,9 +135,9 @@ export async function plan(root,d){
  let source;
  if(!badgeOnly){
  if(!Array.isArray(d.limited)||d.limited.length<1||d.limited.length>12)fail('Add 1–12 limited cards.');
- async function card(c,id,seasonReward=false){const title=str(c.title,'card title'),quote=str(c.quote??'','card quote',500,true),a=asset(c.art,title+' artwork'),image=seasonReward?`assets/cards/${id.replaceAll('_','-')}.${a.ext}`:`Images/${id}.${a.ext}`;await write(image,a.b);const obj={id,title,quote,grade:seasonReward?'S':'w',cost:seasonReward?0:int(c.cost,'card cost',0),image,limited:true,expiresAt:end};if(seasonReward)Object.assign(obj,{season:seasonId,seasonReward:true});const power=c.specialPower??'';if(typeof power!=='string'||power&&!Object.hasOwn(POWERS,power))fail('Unknown Super Power.');if(power){const rel='JS/features/cards/super-powers.js',market='JS/features/cards/marketplace.js';for(const f of [rel,market]){if(!originals.has(f))originals.set(f,await existing(root,f));if(!originals.get(f))fail('Install the Four Super Powers patch before assigning powers.');}if(!originals.get(market).toString().includes('superDefinition')||!originals.get(rel).toString().includes(power))fail('Install the Four Super Powers patch before assigning powers.');Object.assign(obj,{specialCard:true,specialPower:power});}cards.push(obj);return obj;}
+ async function card(c,id,seasonReward=false){const title=str(c.title,'card title'),quote=str(c.quote??'','card quote',500,true),a=asset(c.art,title+' artwork'),image=seasonReward?`assets/cards/${id.replaceAll('_','-')}.${a.ext}`:`Images/${id}.${a.ext}`;await write(image,a.b);const obj={id,title,quote,grade:seasonReward?'S':'w',cost:seasonReward?0:int(c.cost,'card cost',0),image,limited:true,expiresAt:end};if(seasonReward)Object.assign(obj,{season:seasonId,seasonReward:true});const power=c.specialPower??'';if(typeof power!=='string'||power&&!Object.hasOwn(POWERS,power))fail('Unknown Super Power.');if(power){const rel='JS/features/cards/super-powers.js',market='JS/features/cards/marketplace.js';if(!originals.has(market))originals.set(market,await existing(root,market));if(!originals.get(market))fail('Missing marketplace.js.');if(['improvement','discount','shield'].includes(power)){if(!writes.has(market)){const before=originals.get(market).toString(),after=upgradeLegacyPowers(before);if(after!==before)await write(market,after,true);}}else{if(!originals.has(rel))originals.set(rel,await existing(root,rel));if(!originals.get(rel)||!originals.get(market).toString().includes('superDefinition')||!originals.get(rel).toString().includes(power))fail('Install the Four Super Powers patch before assigning newer powers.');}Object.assign(obj,{specialCard:true,specialPower:power});}cards.push(obj);return obj;}
  for(let i=0;i<d.limited.length;i++)await card(d.limited[i],month.replace('-','_')+'_limited_'+String(i+1).padStart(2,'0'));
- const c15=await card(d.card15,`season_${n}_card`,true),c20=await card(d.card20,`season_${n}_exclusive_card`,true);
+ const c15=await card(d.card15,`${rewardPrefix}_card`,true),c20=await card(d.card20,`${rewardPrefix}_exclusive_card`,true);
  for(const [field,rel,allowed] of [['banner','assets/drop-banner.jpeg',['jpg']],['welcome','welcome.mp4',['mp4']],['goalVideo','AchievedGoal.mp4',['mp4']]]){if(d[field])await write(rel,asset(d[field],field,allowed).b,true);else if(!await existing(root,rel))fail(`Choose ${field}; existing ${rel} is missing.`);}
  source=read('cards');for(const c of cards)if(new RegExp(`(?:\\bid|["']id["'])\\s*:\\s*["']${c.id}["']`).test(source))fail(`Card ID already exists: ${c.id}`);
  // Append records, preserving the ordering of all previous entries.

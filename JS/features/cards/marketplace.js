@@ -59,7 +59,7 @@ const PIN_CARD_COST = 2;
 
 const SPECIAL_CARD_STORAGE_KEY = "standout_special_cards";
 const SPECIAL_CARD_DEFINITIONS = Object.freeze({
-    // season_03_exclusive_card: { type: "improvement", label: "Weekly Improvement", description: "+2 Improvement Points every 7 days", intervalDays: 7 },
+    // season_03_exclusive_card: { type: "improvement", label: "Weekly Improvement", description: "+10 Improvement Points every 7 days", intervalDays: 7 },
     Raje: { type: "discount", label: "Sunday Discount", description: "20% off Marketplace cards every Sunday", intervalDays: 7 },
     // season_03_card: { type: "shield", label: "Universal Protection", description: "+1 Shield Point every 14 days", intervalDays: 14 }
 });
@@ -229,8 +229,8 @@ function processSpecialCardRewards() {
         while (nextRewardDate && nextRewardDate <= rewardThroughDate && nextRewardDate < activation.expiresAt && guard < 20) {
             const claimKey = `${cardId}:${nextRewardDate}`;
             if (!ledger[claimKey]) {
-                ledger[claimKey] = { cardId, rewardDate: nextRewardDate, type: definition.type, amount: definition.type === "improvement" ? 2 : 1 };
-                if (definition.type === "improvement") pointsGranted += 2;
+                ledger[claimKey] = { cardId, rewardDate: nextRewardDate, type: definition.type, amount: definition.type === "improvement" ? 10 : 1 };
+                if (definition.type === "improvement") pointsGranted += 10;
                 if (definition.type === "shield") shieldsGranted += 1;
             }
             nextRewardDate = addDaysToKey(nextRewardDate, definition.intervalDays);
