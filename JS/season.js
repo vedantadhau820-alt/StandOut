@@ -1,4 +1,4 @@
-import { renderCompletionMusic, claimCompletionMusic, getCompletionMusic } from './features/season/season-music-reward.js';
+import { renderCompletionMusic, claimCompletionMusic } from './features/season/season-music-reward.js';
 import { SEASON, calculateSeasonLevel } from "./features/season/season-core.js";
 import { loadSeasonState, saveSeasonState, resetSeasonState } from "./features/season/season-state.js";
 import { calculateSeasonXPProgression, getNewlyUnlockedSeasonRewards, calculateSeasonProgress } from "./features/season/season-progression.js";
@@ -711,7 +711,7 @@ import { initializeMonthlyResolution } from "./features/monthly-resolution/month
             const fresh=loadState();
             if(claimCompletionMusic({season:SEASON,state:fresh,started:hasSeasonStarted(),save:saveState})){
                 renderSeason();
-                window.showSmartNotification?.('Reward Claimed',getCompletionMusic(SEASON)?.title || "Music Disc");
+                window.showSmartNotification?.('Reward Claimed',SEASON.completionMusic.title);
             }
         }});
     }

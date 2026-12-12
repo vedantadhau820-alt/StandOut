@@ -26,6 +26,7 @@ function asset(a,label,allowed=['jpg','png','gif','webp']){
  else if(/^GIF8[79]a$/.test(b.subarray(0,6).toString()))ext='gif';
  else if(b.subarray(0,4).toString()==='RIFF'&&b.subarray(8,12).toString()==='WEBP')ext='webp';
  else if(b.subarray(4,8).toString()==='ftyp')ext='mp4';
+ else if(b.subarray(0,3).toString()==='ID3'||(b[0]===255&&(b[1]&224)===224&&(b[1]&6)!==0))ext='mp3';
  if(!allowed.includes(ext)||b.length<16||b.length>(ext==='mp4'?55:18)*1024*1024)fail(`Unsupported or oversized ${label}. Allowed: ${allowed.join(', ')}.`);
  return {b,ext};
 }
@@ -105,7 +106,7 @@ export async function plan(root,d){
  if(!badgeOnly){const oldSeason=read('season').match(/(?:\bnumber|["']number["'])\s*:\s*(\d+)/),oldStart=read('season').match(/(?:\bstart|["']start["'])\s*:\s*["'](\d{4}-\d{2})/);
  if(!oldSeason||!oldStart||month<=oldStart[1])fail('This tool creates a new monthly release only. Choose a later month. Any season number from 1 to 999 is allowed; existing releases are not overwritten.');}
  const write=async(rel,b,fixed=false)=>{if(writes.has(rel))fail(`Duplicate path ${rel}`);const old=originals.has(rel)?originals.get(rel):await existing(root,rel);originals.set(rel,old);if(old&&!fixed)fail(`Asset already exists: ${rel}. Choose a new release.`);writes.set(rel,Buffer.isBuffer(b)?b:Buffer.from(b));};
- const cards=[];let badgeSource=upgradeBadgeRenderer(read('badges'));
+ const cards=[],musicAssets=[];let badgeSource=upgradeBadgeRenderer(read('badges'));
  // The original image whitelist omitted GIF although the release editor accepted it.
  badgeSource=badgeSource.replaceAll('(?:png|jpe?g|webp)', '(?:png|jpe?g|webp|gif)');
  const reportPath='JS/features/monthly-report.js',reportBytes=await existing(root,reportPath);
@@ -143,17 +144,31 @@ export async function plan(root,d){
  // Append records, preserving the ordering of all previous entries.
  source=one(source,/(const\s+builtInCardCatalog\s*=\s*\[)([\s\S]*?)(^\s*\];)/m,(_,open,body,close)=>open+body.trimEnd()+(body.trimEnd().endsWith(',')?'':',')+'\n    // Drop Studio '+month+'\n    '+cards.map(c=>js(c)).join(',\n    ')+',\n'+close,'card catalogue');await write(FILES.cards,source,true);
  const ip5=int(d.ip5,'Level 5 IP',0),ip10=int(d.ip10,'Level 10 IP',0);
- const season={id:seasonId,number,name:str(d.seasonName?.trim()||name,'season name'),start,end,maxLevel:20,xpPerLevel:int(d.xp,'XP per level'),rewards:{5:{type:'improvement-points',amount:ip5,title:`${ip5} Improvement Points`},10:{type:'improvement-points',amount:ip10,title:`${ip10} Improvement Points`},15:{type:'card',id:c15.id,title:c15.title},20:{type:'exclusive-card',id:c20.id,title:c20.title}}};
+ const season={id:seasonId,number,name:str(d.seasonName?.trim()||name,'season name'),start,end,maxLevel:20,xpPerLevel:150,rewards:{5:{type:'improvement-points',amount:ip5,title:`${ip5} Improvement Points`},10:{type:'improvement-points',amount:ip10,title:`${ip10} Improvement Points`},15:{type:'card',id:c15.id,title:c15.title},20:{type:'exclusive-card',id:c20.id,title:c20.title}}};
+ if(Number(d.xp)!==150)fail('Season XP is fixed at 3,000 (20 × 150).');
+ if(d.completionMusic?.enabled===true){
+  const songTitle=str(d.completionMusic.title,'completion song title');
+  const a=asset(d.completionMusic.audio,'completion song',['mp3']);
+  const song={id:`${rewardPrefix}_music`,title:songTitle,file:`Music/${rewardPrefix}_music.mp3`};
+  const registry='JS/features/music-disc/season-songs.js';
+  const bytes=await existing(root,registry);if(!bytes)fail('Install the Season Music patch first.');
+  originals.set(registry,bytes);
+  let registrySource=bytes.toString('utf8');
+  if(registrySource.includes(JSON.stringify(song.id)))fail('Song ID already exists.');
+  registrySource=one(registrySource,/(export\s+const\s+SEASON_SONGS\s*=\s*\[)([\s\S]*?)(\]\s*;)/,(_,a,body,b)=>a+body.trimEnd()+(body.trim()&&!body.trimEnd().endsWith(',')?',':'')+'\n    '+js(song)+',\n'+b,'season song registry');
+  await write(registry,registrySource,true);await write(song.file,a.b);musicAssets.push('/'+song.file);
+  season.completionMusic={id:song.id,title:song.title};
+ }
  source=one(read('season'),/(export\s+const\s+SEASON\s*=\s*)\{[\s\S]*?^\s*\};/m,(_,a)=>a+js(season)+';','season configuration');await write(FILES.season,source,true);
  source=one(read('drop'),/(const\s+DROP_DATA\s*=\s*)\{[\s\S]*?^\s*\};/m,(_,a)=>a+js({name,description})+';','drop configuration');await write(FILES.drop,source,true);
  source=one(read('html'),/(<span\b[^>]*class=["'][^"']*\bseason-eyebrow\b[^"']*["'][^>]*>)[\s\S]*?(<\/span>)/,(_,a,b)=>a+'SEASON '+n+b,'season number heading');
  source=one(source,/(<h3\b[^>]*\bdata-season-name\b[^>]*>)[\s\S]*?(<\/h3>)/,(_,a,b)=>a+html(season.name)+b,'season name heading');await write(FILES.html,source,true);
  }
- source=addToArray(read('sw'),'BACKGROUND_ASSETS',[...cards.map(c=>'/'+c.image),'/'+badgePath,...(badgeOnly?[]:['/assets/drop-banner.jpeg','/AchievedGoal.mp4'])]);if(!badgeOnly)source=addToArray(source,'WELCOME_ASSETS',['/welcome.mp4']);if(badgeMetricsPath)source=addToArray(source,'APP_SHELL',['/'+badgeMetricsPath]);
+ source=addToArray(read('sw'),'BACKGROUND_ASSETS',[...cards.map(c=>'/'+c.image),'/'+badgePath,...(badgeOnly?[]:['/assets/drop-banner.jpeg','/AchievedGoal.mp4'])]);if(!badgeOnly){source=addToArray(source,'WELCOME_ASSETS',['/welcome.mp4']);if(musicAssets.length)source=addToArray(source,'APP_SHELL',musicAssets);}if(badgeMetricsPath)source=addToArray(source,'APP_SHELL',['/'+badgeMetricsPath]);
  const suffix=month+'-'+Date.now().toString(36);for(const [key,prefix] of [['CACHE_NAME','standout-drop-'],['BACKGROUND_CACHE','standout-background-drop-'],['WELCOME_CACHE','standout-welcome-drop-']])source=one(source,new RegExp(`(const\\s+${key}\\s*=\\s*)["'][^"']+["']`),(_,a)=>a+JSON.stringify(prefix+suffix),key);await write(FILES.sw,source,true);
  for(const [rel,b] of writes)if(rel.endsWith('.js'))assertSyntax(b.toString(),rel);
  const fingerprint=sha(JSON.stringify(d)+JSON.stringify([...originals].map(([k,v])=>[k,v?sha(v):null])));
- return {writes,originals,fingerprint,summary:{name,month,season:number,dates:[start,end],files:[...writes].map(([file,b])=>({file,bytes:b.length,action:originals.get(file)?'Update':'Add'})),cards:cards.map(c=>({id:c.id,title:c.title,specialPower:c.specialPower?POWERS[c.specialPower]:null})),badgeTitle,badgePath,mode:badgeOnly?'badge':'release',requirements}};
+ return {writes,originals,fingerprint,summary:{name,month,season:number,dates:[start,end],files:[...writes].map(([file,b])=>({file,bytes:b.length,action:originals.get(file)?'Update':'Add'})),cards:cards.map(c=>({id:c.id,title:c.title,specialPower:c.specialPower?POWERS[c.specialPower]:null})),badgeTitle,badgePath,completionMusic:musicAssets.length?d.completionMusic.title:null,mode:badgeOnly?'badge':'release',requirements}};
 }
 export async function apply(root,p){
  // Fail closed if any input changed since validation; retain backups outside the repository.

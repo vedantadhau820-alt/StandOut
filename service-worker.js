@@ -1,5 +1,5 @@
 /* STANDOUT SUPER POWERS */
-const CACHE_NAME = "Standout-v3.0 beta-welcome-disc ";
+const CACHE_NAME = "Standout-v3.0 beta-welcome-disc-season-music-1797067506268";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -34,6 +34,10 @@ const FONT_AWESOME_FILES = [
 
 
 const APP_SHELL = [
+  "/JS/features/music-disc/season-songs.js",
+  "/JS/features/music-disc/audio-priority.js",
+  "/JS/features/season/season-music-reward.js",
+  "/CSS/season-music.css",
   "/Music/welcome-theme.mp3",
   "/JS/features/welcome-music.js",
   "/CSS/welcome-music.css",

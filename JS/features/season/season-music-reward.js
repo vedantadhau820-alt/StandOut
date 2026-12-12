@@ -1,15 +1,8 @@
 /** Optional fifth reward, independent of Level 20 and calendar expiry. */
 import { awardSong, hasRewardSong } from '../welcome-music.js';
-import { SEASON_SONGS, SEASON_MUSIC_REWARDS } from '../music-disc/season-songs.js';
-export function getCompletionMusic(season){
-    if(!Object.prototype.hasOwnProperty.call(SEASON_MUSIC_REWARDS,season.id)) return season.completionMusic || null;
-    const id=SEASON_MUSIC_REWARDS[season.id];
-    if(!id)return null;
-    return SEASON_SONGS.find(song=>song.id===id)||null;
-}
 export const seasonXPCap = season => season.maxLevel * season.xpPerLevel;
 export function completionRewardStatus(season,state,started,hasSong=hasRewardSong){
-    const reward=getCompletionMusic(season);
+    const reward=season.completionMusic;
     if(!reward || typeof reward.id!=='string' || !reward.id || typeof reward.title!=='string')return null;
     const target=seasonXPCap(season), unlocked=!!started && Number(state.xp)>=target;
     return {reward,target,unlocked,claimed:hasSong(reward.id)};

@@ -55,14 +55,3 @@
 .so-music-account .so-music-account-button{min-width:62px;min-height:32px;flex-shrink:0;font-size:12px;padding:6px 11px;border:1px solid color-mix(in srgb,var(--music-accent) 25%,transparent);background:color-mix(in srgb,var(--music-button) 8%,transparent);color:var(--music-accent);border-radius:6px}
 .so-music-account{gap:12px;display:flex;align-items:center;justify-content:space-between}
 @media(max-height:380px){.so-music-panel{padding:10px 16px}.so-music-head{margin-bottom:8px}.so-music-current{padding-bottom:8px;margin-bottom:8px}.so-music-empty-state{padding:7px 0;gap:2px}.so-music-list{margin-bottom:5px;max-height:30dvh}#so-music-library .so-music-hide{min-height:32px;padding-top:5px}}
-
-/* Optional season completion reward; inherits StandOut's active theme. */
-.so-season-music{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:12px 0 0;padding:11px 12px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:9px;background:transparent;color:inherit;text-align:left;font:inherit;box-shadow:none;min-width:0}
-.so-season-music>i{font-size:17px;flex:0 0 22px;text-align:center;color:inherit}
-.so-season-music-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
-.so-season-music-info strong{font-size:.79rem;font-weight:600;overflow-wrap:anywhere}
-.so-season-music-info small{font-size:.58rem;letter-spacing:.08em;opacity:.64}
-.so-season-music-action{font-size:.68rem;white-space:nowrap;opacity:.8}
-.so-season-music[data-state=locked]{opacity:.52;cursor:default}
-.so-season-music[data-state=unlocked]{border-color:var(--accent-color,currentColor);cursor:pointer}
-.so-season-music[data-state=claimed]{opacity:.75;cursor:default}
