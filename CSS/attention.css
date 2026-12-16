@@ -61,3 +61,20 @@ button.so-q-task.is-done{opacity:.65;text-decoration:line-through}
 button.so-dm-check{color:var(--att-accent);flex-shrink:0;font-weight:650}button.so-dm-check.is-done{opacity:.65;cursor:default}button.so-dm-check:disabled{cursor:default}
 /* Graph cells are not navigable app page sections. */
 #soNecessityDialog .so-q-cell{margin:0;opacity:1;transform:none}
+
+/* Daily Must: a compact native details/summary disclosure, without a font glyph. */
+#soDailyMust > .so-dm-summary{display:flex;align-items:center;gap:9px;list-style:none;min-height:44px;box-sizing:border-box}
+#soDailyMust > .so-dm-summary::marker{content:''}
+#soDailyMust > .so-dm-summary::-webkit-details-marker{display:none}
+#soDailyMust > .so-dm-summary:focus-visible{outline:2px solid var(--att-accent);outline-offset:-3px;border-radius:8px}
+#soDailyMust > .so-dm-summary .so-dm-chevron,
+#soDailyMust[open] > .so-dm-summary .so-dm-chevron{display:grid;place-items:center;flex:0 0 18px;width:18px;height:18px;box-sizing:border-box;min-width:18px;font-size:0;line-height:0;color:var(--att-accent);opacity:1;transform:none;transition:none;pointer-events:none}
+#soDailyMust > .so-dm-summary .so-dm-chevron::after{content:'';display:block;width:7px;height:7px;box-sizing:border-box;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .18s ease}
+#soDailyMust[open] > .so-dm-summary .so-dm-chevron::after{transform:translateY(2px) rotate(225deg)}
+@media(prefers-reduced-motion:reduce){#soDailyMust > .so-dm-summary .so-dm-chevron::after{transition:none}}
+
+/* Match the original notification bell's #notifyBadge (premium-ui.css).
+   Greater specificity overrides the two earlier dot rules even if loaded later.
+   No extra elements, reward logic, or layout changes. */
+.top-navbar .nav-right #niyati-nav.is-daily-unclaimed::after,
+.top-navbar .nav-right #fj-hammer-launch.is-tier-ready::after{position:absolute;top:9px;right:5px;width:5px;height:5px;min-width:5px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:#ef0606;box-shadow:none;pointer-events:none}
