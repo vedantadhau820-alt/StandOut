@@ -1,0 +1,63 @@
+/* StandOut / Attention • isolated styles, active theme accent */
+.so-att-panel,.so-att-dialog,.so-att-fields,.so-att-shortcut,.so-necessity-badge{--att-accent:var(--so-button,var(--primary,#3b82f6));--att-border:color-mix(in srgb,currentColor 17%,transparent);box-sizing:border-box}
+.so-att-panel{color:inherit;background:color-mix(in srgb,var(--att-accent) 5%,var(--so-panel,var(--card-bg,#111827)));border:1px solid var(--att-border);border-radius:10px;padding:12px;box-shadow:none}
+#soDailyMust{margin:12px 0 6px;padding:0;overflow:hidden;color:var(--so-text,var(--text-color,#f5f7fb))}
+#soDailyMust .so-dm-summary{display:flex;align-items:center;gap:9px;padding:12px 13px;cursor:pointer;list-style:none;font-size:14px}
+#soDailyMust summary::-webkit-details-marker{display:none}.so-dm-icon{color:var(--att-accent);font-size:20px;line-height:1}.so-dm-count{margin-left:auto;color:var(--att-accent);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}.so-dm-chevron{opacity:.6;font-size:15px;transition:transform .18s}#soDailyMust[open] .so-dm-chevron{transform:rotate(180deg)}
+.so-dm-track{height:2px;background:color-mix(in srgb,currentColor 8%,transparent)}.so-dm-fill{height:100%;background:var(--att-accent);transition:width .2s}.so-dm-reward{display:none;font-size:10px;letter-spacing:.02em;opacity:.65;padding:10px 13px 1px}#soDailyMust[open] .so-dm-reward{display:block}.so-dm-body{padding:2px 12px 6px}.so-dm-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--att-border)}.so-dm-item:last-child{border:0}.so-dm-copy{flex:1;min-width:0;display:grid;gap:4px}.so-dm-copy strong{font-size:12px;font-weight:600;line-height:1.4}.so-dm-copy small,.so-dm-note{font-size:10px;opacity:.65}.so-dm-link{color:var(--att-accent);font-size:11px;text-decoration:none}
+button.so-att-btn,button.so-att-shortcut,button.so-necessity-badge,button.so-q-task{width:auto;height:auto;min-height:0;min-width:0;max-width:100%;border:1px solid var(--att-border);background:transparent;color:inherit;border-radius:6px;box-shadow:none;transform:none;margin:0;padding:6px 10px;font:inherit;font-size:11px;line-height:1.3;cursor:pointer}button.so-att-btn:hover,button.so-att-shortcut:hover,button.so-necessity-badge:hover,button.so-q-task:hover{background:color-mix(in srgb,var(--att-accent) 12%,transparent);transform:none}
+button.so-att-shortcut{display:block;margin:0 0 16px auto;font-size:11px;color:var(--att-accent);border:0;padding:5px 8px}
+#mission-list>li.so-has-necessity{padding-top:28px}#mission-list>li button.so-necessity-badge{position:absolute;top:5px;right:7px;z-index:4;font-size:9px;font-weight:750;padding:3px 6px;line-height:1;letter-spacing:.04em;min-width:25px;text-align:center;color:var(--att-accent);border-color:color-mix(in srgb,var(--att-accent) 42%,transparent);background:color-mix(in srgb,var(--att-accent) 10%,transparent)}
+#modal .so-att-fields{display:grid;gap:8px;margin:10px 0;color:inherit}#modal .so-att-field{display:grid;gap:4px;margin:0;font-size:11px}#modal .so-att-select{width:100%;margin:0;padding:8px;font-size:12px;min-height:36px;box-sizing:border-box}
+/* Necessity matrix: shared axes, no detached cards. Semantic accents remain distinct across themes. */
+#soNecessityDialog,#mission-list>li .so-necessity-badge{--q1-color:#e77778;--q2-color:#55b99a;--q3-color:#d9a950;--q4-color:#9699ad}
+#mission-list>li .so-necessity-badge[data-quadrant="q1"],#soNecessityDialog .q1{--q-color:var(--q1-color)}
+#mission-list>li .so-necessity-badge[data-quadrant="q2"],#soNecessityDialog .q2{--q-color:var(--q2-color)}
+#mission-list>li .so-necessity-badge[data-quadrant="q3"],#soNecessityDialog .q3{--q-color:var(--q3-color)}
+#mission-list>li .so-necessity-badge[data-quadrant="q4"],#soNecessityDialog .q4{--q-color:var(--q4-color)}
+#mission-list>li button.so-necessity-badge[data-quadrant]{color:color-mix(in srgb,var(--q-color) 78%,var(--so-text,var(--text-color,#f5f7fb)));border-color:color-mix(in srgb,var(--q-color) 48%,transparent);background:color-mix(in srgb,var(--q-color) 12%,transparent)}
+#mission-list>li button.so-necessity-badge[data-quadrant]:hover{background:color-mix(in srgb,var(--q-color) 22%,transparent)}
+#soNecessityDialog{width:min(560px,calc(100vw - 20px));max-width:calc(100vw - 20px);max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;padding:16px;box-sizing:border-box;border-radius:12px;border:1px solid var(--att-border);background:var(--so-panel,var(--card-bg,#111827));color:var(--so-text,var(--text-color,#f5f7fb));margin:auto;box-shadow:0 18px 64px #0007;font-family:inherit;text-align:left}
+#soNecessityDialog *{box-sizing:border-box}
+#soNecessityDialog::backdrop{background:#000a;backdrop-filter:blur(5px)}
+#soNecessityDialog .so-att-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+#soNecessityDialog .so-att-dialog-head h2{font:inherit;font-size:16px;font-weight:700;letter-spacing:-.025em;margin:0;color:inherit}
+#soNecessityDialog button.so-q-close{display:grid;place-items:center;font-size:21px;line-height:1;width:30px;height:30px;padding:0;border-radius:5px;flex:none;color:inherit;background:transparent}
+#soNecessityDialog .so-q-graph{display:grid;grid-template-columns:15px 15px minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(130px,auto) minmax(130px,auto);column-gap:5px;row-gap:5px;align-items:stretch}
+#soNecessityDialog .so-q-axis{font-size:9px;font-weight:700;letter-spacing:.095em;text-transform:uppercase;color:var(--att-accent);text-align:center;line-height:1.1}
+#soNecessityDialog .so-q-axis-x{grid-area:1/3/2/5;display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:2px}
+#soNecessityDialog .so-q-axis-x::before,#soNecessityDialog .so-q-axis-x::after{content:"";height:1px;flex:1;background:color-mix(in srgb,var(--att-accent) 35%,transparent)}
+#soNecessityDialog .so-q-axis-y{grid-area:3/1/5/2;writing-mode:vertical-rl;transform:rotate(180deg);align-self:center;justify-self:center}
+#soNecessityDialog .so-q-col,#soNecessityDialog .so-q-row{font-size:10px;font-weight:550;line-height:1.2;opacity:.75;text-align:center}
+#soNecessityDialog .so-q-col-1{grid-area:2/3/3/4}#soNecessityDialog .so-q-col-2{grid-area:2/4/3/5}
+#soNecessityDialog .so-q-row-1{grid-area:3/2/4/3}#soNecessityDialog .so-q-row-2{grid-area:4/2/5/3}
+#soNecessityDialog .so-q-row{writing-mode:vertical-rl;transform:rotate(180deg);align-self:center;justify-self:center;white-space:nowrap}
+#soNecessityDialog .so-q-grid{grid-area:3/3/5/5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(130px,1fr));gap:1px;overflow:hidden;border:1px solid color-mix(in srgb,var(--att-accent) 45%,var(--att-border));border-radius:6px;background:color-mix(in srgb,var(--att-accent) 35%,var(--so-panel,#111827));min-width:0}
+#soNecessityDialog .so-q-cell{min-width:0;display:flex;flex-direction:column;gap:5px;padding:10px;background:color-mix(in srgb,var(--q-color) 5%,var(--so-panel,var(--card-bg,#111827)));border:0;border-radius:0}
+#soNecessityDialog .so-q-cell-head{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#soNecessityDialog .so-q-kicker{font:inherit;font-size:11px;font-weight:800;letter-spacing:.035em;color:color-mix(in srgb,var(--q-color) 78%,var(--so-text,var(--text-color,#f5f7fb)))}
+#soNecessityDialog .so-q-count{font-size:10px;line-height:1;font-variant-numeric:tabular-nums;opacity:.65;font-weight:600}
+#soNecessityDialog .so-q-action{font-size:13px;line-height:1.25;letter-spacing:-.015em;font-weight:650;color:inherit}
+#soNecessityDialog .so-q-tasks{display:grid;gap:0;min-width:0;margin-top:4px;align-content:start}
+#soNecessityDialog .so-q-empty{font-size:13px;opacity:.36;line-height:1.6}
+#soNecessityDialog button.so-q-task{display:flex;align-items:baseline;gap:6px;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0;min-height:30px;height:auto;padding:6px 0;font:inherit;font-size:11px;font-weight:500;line-height:1.4;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 8%,transparent);border-radius:0;background:transparent;box-shadow:none;color:inherit;transform:none;margin:0;letter-spacing:normal;text-transform:none}
+#soNecessityDialog button.so-q-task:last-child{border-bottom:0}
+#soNecessityDialog button.so-q-task:hover{background:color-mix(in srgb,var(--q-color,var(--att-accent)) 9%,transparent)}
+#soNecessityDialog .so-q-dot{width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:var(--q-color,var(--att-accent));align-self:baseline;transform:translateY(-1px);font-size:10px;line-height:1}
+#soNecessityDialog .so-q-task.is-done .so-q-dot{background:none;transform:none;color:var(--q-color,var(--att-accent));height:auto}
+#soNecessityDialog .so-q-task.is-done .so-q-task-text{text-decoration:line-through}
+#soNecessityDialog .so-q-task-text{min-width:0;overflow-wrap:anywhere}
+#soNecessityDialog .so-q-unassigned{margin:10px 0 0 40px;border-top:1px solid var(--att-border);padding-top:8px}
+#soNecessityDialog .so-q-unassigned summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:11px;opacity:.8;list-style:none;gap:6px}
+#soNecessityDialog .so-q-unassigned summary::-webkit-details-marker{display:none}
+#soNecessityDialog .so-q-unassigned summary::before{content:"›";color:var(--att-accent);font-size:15px;line-height:1}#soNecessityDialog .so-q-unassigned[open] summary::before{transform:rotate(90deg)}#soNecessityDialog .so-q-unassigned summary .so-q-count{margin-left:auto}
+#soNecessityDialog :is(button,summary):focus-visible{outline:2px solid var(--att-accent);outline-offset:-2px}
+@media(max-width:380px){#soNecessityDialog{padding:11px}#soNecessityDialog .so-q-cell{padding:8px}#soNecessityDialog .so-q-graph{column-gap:3px;grid-template-columns:12px 12px minmax(0,1fr) minmax(0,1fr)}#soNecessityDialog .so-q-unassigned{margin-left:30px}#soNecessityDialog .so-q-action{font-size:12px}}
+.so-att-dashboard{margin:8px 0;color:inherit;background:color-mix(in srgb,var(--att-accent) 4%,transparent)}.so-att-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:6px}.so-att-dashboard-head h3{font-size:14px;margin:0}.so-att-period{background:transparent;border:1px solid var(--att-border);color:inherit;border-radius:5px;padding:5px;font-size:11px;max-width:100px}.so-att-period option{color:#f5f7fb;background:#111827}.so-att-dashboard svg{display:block;width:100%;max-width:390px;height:auto;margin:auto;overflow:visible}.so-radar-grid{fill:none;stroke:currentColor;stroke-opacity:.15;stroke-width:1}.so-radar-fill{fill:var(--att-accent);fill-opacity:.24;stroke:var(--att-accent);stroke-width:2;stroke-linejoin:round}.so-radar-dot{fill:var(--att-accent);stroke:currentColor;stroke-width:.6}.so-radar-label{fill:currentColor;font-size:10px;font-weight:600}.so-radar-number{fill:var(--att-accent);font-size:12px;font-weight:700}.so-att-dashboard-foot{display:grid;gap:3px;text-align:center}.so-att-dashboard-foot strong{font-size:12px}.so-att-dashboard-foot small{font-size:10px;opacity:.65;line-height:1.4}
+@media(prefers-reduced-motion:reduce){.so-dm-fill,.so-dm-chevron{transition:none}}
+button.so-q-task.is-done{opacity:.65;text-decoration:line-through}
+
+/* Restore the original Daily Must text action. */
+button.so-dm-check{color:var(--att-accent);flex-shrink:0;font-weight:650}button.so-dm-check.is-done{opacity:.65;cursor:default}button.so-dm-check:disabled{cursor:default}
+/* Graph cells are not navigable app page sections. */
+#soNecessityDialog .so-q-cell{margin:0;opacity:1;transform:none}

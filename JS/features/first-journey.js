@@ -56,6 +56,8 @@ function styles(){if(get('fj-style'))return;const s=make('style');s.id='fj-style
 
 /* Navigation and account entry points. */
 .top-navbar #fj-hammer-launch{display:grid;place-items:center;flex:0 0 auto;width:40px;height:40px;padding:0;margin:0;border:0;background:transparent;border-radius:8px;cursor:pointer;}
+.top-navbar #fj-hammer-launch{position:relative;}
+.top-navbar #fj-hammer-launch.is-tier-ready::after{content:'';position:absolute;top:5px;right:4px;width:7px;height:7px;border-radius:50%;background:#ff4141;box-shadow:0 0 0 1px var(--so-panel,#121722);pointer-events:none;}
 #fj-hammer-launch svg{width:21px;height:21px;display:block;stroke:currentColor;fill:none;}
 .top-navbar #fj-hammer-launch:focus-visible,#account #fj-guide-launch:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
 @media(max-width:480px){.top-navbar:has(#fj-hammer-launch) .nav-right .top-nav-action{width:clamp(28px,8.5vw,40px);height:40px;flex:0 0 auto;margin-right:0;display:grid;place-items:center;}.top-navbar:has(#fj-hammer-launch) .nav-right .top-nav-action-icon{font-size:18px;}.top-navbar:has(#fj-hammer-launch) .nav-left{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.top-navbar #fj-hammer-launch svg{width:19px;height:19px;}}
@@ -109,6 +111,21 @@ export function startingTier(data,cleared=0){
 }
 function scanHammer(){const today=dateKey(Date.now());const rows=historyRows(window.missionHistory??read('missionHistory',{})).filter(r=>r.key<=today);const completed=rows.reduce((s,r)=>s+r.completed,0);const xp=skills().reduce((total,skill)=>Math.min(Number.MAX_SAFE_INTEGER,total+nonnegative(getSkillXP(skill))),0);const goalCount=goals().filter(g=>g.achieved===true).length;const focusCount=readFocus().history.filter(s=>s.endedAt<=Date.now()).length;return {completed,skillXP:xp,goalsAchieved:goalCount,focusSessions:focusCount};}
 export function getHammerProgress(){const data=scanHammer(),state=tierState();if(!state.calibrated){const skippedThrough=startingTier(data,tierCount())-1;persistTier({...state,skippedThrough,calibrated:true});}return evaluateHammer(data,tierCount());}
+// Read the same eligibility used by the lift, without a second reward or tier counter.
+function refreshHammerDot(){
+ const nav=get('fj-hammer-launch');if(!nav)return;
+ try{const progress=getHammerProgress();nav.classList.toggle('is-tier-ready',progress.ready);const label=progress.ready?`Worthy Meter — tier ${progress.tier} ready`:'Worthy Meter';if(nav.getAttribute('aria-label')!==label){nav.setAttribute('aria-label',label);nav.title=label;}}catch{nav.classList.remove('is-tier-ready');nav.setAttribute('aria-label','Worthy Meter');nav.title='Worthy Meter';}
+}
+let hammerDotTimer;
+function watchHammerDot(){
+ if(hammerDotTimer!==undefined)return;
+ refreshHammerDot();
+ hammerDotTimer=setInterval(()=>{if(!document.hidden)refreshHammerDot();},3000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshHammerDot();});
+ window.addEventListener('focus',refreshHammerDot);
+ window.addEventListener('pageshow',refreshHammerDot);
+ window.addEventListener('storage',refreshHammerDot);
+}
 function clearTier(progress){const state=tierState();return persistTier({...state,cleared:Math.max(state.cleared,progress.tier),calibrated:true});}
 // Original vector art: layered metal, broken faces, leather grip, stone platform and smooth lightning.
 const scene=`<svg viewBox="0 0 360 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A fractured silver hammer standing on a cracked stone platform"><defs>
@@ -128,7 +145,7 @@ function playMusic(){
 }
 function clearTrial(){clearTimeout(holdTimer);clearTimeout(resultTimer);holdTimer=resultTimer=null;holding=playing=false;stopMusic();hammer?.classList.remove('is-holding','is-lifting','is-lifted','is-grounded','is-failing','is-stumble');}
 function showResult(progress){const result=hammerBody.querySelector('.fj-result');result.replaceChildren();
- if(progress.ready){const saved=clearTier(progress);result.append(make('h3','','You are worthy'),make('p','fj-muted',saved?`Tier ${progress.tier} cleared`:'Saved for this session'));renderPaths(getHammerProgress());}
+ if(progress.ready){const saved=clearTier(progress);result.append(make('h3','','You are worthy'),make('p','fj-muted',saved?`Tier ${progress.tier} cleared`:'Saved for this session'));renderPaths(getHammerProgress());refreshHammerDot();}
  else{result.append(make('h3','','Not yet'),make('p','fj-muted',`${progress.required-progress.met} more path${progress.required-progress.met===1?'':'s'} to unlock`));}
  const b=hammerBody.querySelector('.fj-hold');b.disabled=false;b.querySelector('span').textContent='Hold to lift';hammerBody.querySelector('.fj-accessible').disabled=false;
 }
@@ -142,13 +159,14 @@ function charge(){if(playing||holding||!hammer?.open)return;stopMusic();hammer.c
  },1800);}
 function release(){if(!holding)return;holding=false;clearTimeout(holdTimer);holdTimer=null;hammer?.classList.remove('is-holding');}
 function renderPaths(progress){const paths=hammerBody.querySelector('.fj-paths');paths.replaceChildren();for(const r of progress.rows){paths.append(add(make('div','fj-path'+(r.met?' is-met':'')),make('span','',r.name),make('b','',`${r.name==='Total Skill XP'?r.value:Math.min(r.value,r.target)}/${r.target}${r.met?' ✓':''}`)));}const count=hammerBody.querySelector('.fj-count');count.replaceChildren(make('span','',`Tier ${progress.tier}`),make('span','',`${progress.met}/4 · All required`));}
-export function openHammer(){styles();if(!hammer){[hammer,hammerBody]=dialog('fj-hammer','fj-trial');hammer.addEventListener('close',()=>{if(!hammer.open)clearTrial();});hammer.addEventListener('cancel',clearTrial);}if(hammer.open)return;clearTrial();hammerBody.replaceChildren();title(hammerBody,'WORTHY METER','Mjolnir',()=>{clearTrial();hammer.close();});const art=make('div','fj-scene');art.innerHTML=scene;const cloud=make('div','fj-result');cloud.setAttribute('role','status');cloud.setAttribute('aria-live','polite');art.append(cloud);const hold=button('',()=>{},'fj-btn fj-hold');hold.append(make('span','','Hold to lift'));hold.setAttribute('aria-label','Hold to lift Mjolnir');for(const target of [hold,art]){target.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;try{target.setPointerCapture(e.pointerId);}catch{}charge();});for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])target.addEventListener(event,release);target.addEventListener('contextmenu',e=>e.preventDefault());}hold.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)charge();}});hold.addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();release();}});const accessible=button('Try lift without holding',()=>charge(),'fj-btn fj-quiet fj-accessible');accessible.textContent='Tap to lift';accessible.setAttribute('aria-label','Try lift without holding');const music=button('Play music',()=>{music.hidden=true;playMusic();},'fj-btn fj-quiet fj-music');music.hidden=true;hammerBody.append(art,add(make('div','fj-controls'),make('div','fj-muted fj-count'),make('div','fj-paths'),hold,accessible,music));renderPaths(getHammerProgress());hammer.showModal();}
+export function openHammer(){styles();if(!hammer){[hammer,hammerBody]=dialog('fj-hammer','fj-trial');hammer.addEventListener('close',()=>{if(!hammer.open)clearTrial();});hammer.addEventListener('cancel',clearTrial);}if(hammer.open)return;clearTrial();hammerBody.replaceChildren();title(hammerBody,'WORTHY METER','Mjolnir',()=>{clearTrial();hammer.close();});const art=make('div','fj-scene');art.innerHTML=scene;const cloud=make('div','fj-result');cloud.setAttribute('role','status');cloud.setAttribute('aria-live','polite');art.append(cloud);const hold=button('',()=>{},'fj-btn fj-hold');hold.append(make('span','','Hold to lift'));hold.setAttribute('aria-label','Hold to lift Mjolnir');for(const target of [hold,art]){target.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;try{target.setPointerCapture(e.pointerId);}catch{}charge();});for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])target.addEventListener(event,release);target.addEventListener('contextmenu',e=>e.preventDefault());}hold.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)charge();}});hold.addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();release();}});const accessible=button('Try lift without holding',()=>charge(),'fj-btn fj-quiet fj-accessible');accessible.textContent='Tap to lift';accessible.setAttribute('aria-label','Try lift without holding');const music=button('Play music',()=>{music.hidden=true;playMusic();},'fj-btn fj-quiet fj-music');music.hidden=true;hammerBody.append(art,add(make('div','fj-controls'),make('div','fj-muted fj-count'),make('div','fj-paths'),hold,accessible,music));renderPaths(getHammerProgress());refreshHammerDot();hammer.showModal();}
 if(typeof window!=='undefined')window.addEventListener('pagehide',clearTrial);
 function svgIcon(paths,cls=''){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');if(cls)svg.setAttribute('class',cls);for(const d of paths){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);svg.append(p);}return svg;}
 function install(){styles();const account=get('account'),nav=document.querySelector('.top-navbar .nav-right');
  const old=get('fj-hammer-launch');if(old&&!old.closest('.top-navbar'))old.remove();
  if(nav&&!get('fj-hammer-launch')){const b=button('',openHammer,'top-nav-action fj-hammer-nav');b.id='fj-hammer-launch';b.title='Worthy Meter';b.setAttribute('aria-label','Worthy Meter');b.append(svgIcon(['M5 3h14v7H5z','M10 10v10a2 2 0 0 0 4 0V10','M13 3l-2 4 3 1-1 2'],'top-nav-action-icon'));const profile=nav.querySelector('#monthlyBadgeNavBt,.nav-img');if(profile)nav.insertBefore(b,profile);else nav.append(b);}
  if(account&&!get('fj-guide-launch')){const b=button('',()=>openGuide(true),'fj-guide-row');b.id='fj-guide-launch';b.append(svgIcon(['M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14','M8 7h8','M8 11h6']),make('span','fj-guide-label','Getting started'),svgIcon(['m9 6 6 6-6 6'],'fj-guide-arrow'));const docs=Array.from(account.children).filter(n=>n.tagName==='H5').at(-1);if(docs)docs.after(b);else account.prepend(b);}
+ if(get('fj-hammer-launch'))watchHammerDot();
  if(read(KEY,{}).status==='done')return;
  // Do not interrupt the existing welcome film; it removes itself at the end.
  const ready=()=>{if(get('welcomeIntro'))return false;openGuide();return true;};if(ready())return;const watcher=new MutationObserver(()=>{if(ready())watcher.disconnect();});watcher.observe(document.body,{childList:true,subtree:true});}
