@@ -78,3 +78,5 @@ button.so-dm-check{color:var(--att-accent);flex-shrink:0;font-weight:650}button.
    No extra elements, reward logic, or layout changes. */
 .top-navbar .nav-right #niyati-nav.is-daily-unclaimed::after,
 .top-navbar .nav-right #fj-hammer-launch.is-tier-ready::after{position:absolute;top:9px;right:5px;width:5px;height:5px;min-width:5px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:#ef0606;box-shadow:none;pointer-events:none}
+
+.top-navbar .nav-right #niyati-nav.is-daily-unclaimed::after{content:none!important;display:none!important}

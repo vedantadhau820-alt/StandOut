@@ -44,6 +44,13 @@ export function renderSeasonUI({
 
     countdownUpdater(season, documentRef);
 
+    for(const track of documentRef.querySelectorAll('.season-reward-track')){
+        const levels=Object.keys(season.rewards||{}).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=season.maxLevel+1).sort((a,b)=>a-b);
+        const signature=levels.join(',');
+        if(track.dataset.rewardLayout!==signature){track.replaceChildren();track.dataset.rewardLayout=signature;track.style.flexWrap='wrap';track.style.gridTemplateColumns='repeat(auto-fit,minmax(54px,1fr))';
+            for(const level of levels){const btn=documentRef.createElement('button');btn.type='button';btn.className='season-milestone locked';btn.dataset.seasonPreviewLevel=level;btn.dataset.seasonClaim=level;const icon=documentRef.createElement('i');icon.className='fas fa-lock';icon.setAttribute('aria-hidden','true');const label=documentRef.createElement('span');label.textContent=level===season.maxLevel+1?'Finish':`Lv. ${level}`;btn.append(icon,label);track.append(btn);}
+        }
+    }
     // Direct claim buttons mirror actual saved reward state.
     documentRef.querySelectorAll("[data-season-preview-level]").forEach(element => {
         const level = Number(element.dataset.seasonPreviewLevel);
@@ -60,7 +67,7 @@ export function renderSeasonUI({
         const rewardTitle = configuredReward?.type === "improvement-points"
             ? `+${configuredReward.amount} Improvement Points`
             : configuredReward?.title;
-        const label = `Level ${level}${rewardTitle ? ` — ${rewardTitle}` : ""}: ${claimed ? "claimed" : unlocked ? "tap to claim" : "locked"}`;
+        const label = `${level===season.maxLevel+1?"Season Completion":`Level ${level}`}${rewardTitle ? ` — ${rewardTitle}` : ""}: ${claimed ? "claimed" : unlocked ? "tap to claim" : "locked"}`;
         element.setAttribute("aria-label", label);
         element.title = label;
     });

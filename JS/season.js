@@ -1,4 +1,3 @@
-import { renderCompletionMusic, claimCompletionMusic } from './features/season/season-music-reward.js';
 import { SEASON, calculateSeasonLevel } from "./features/season/season-core.js";
 import { loadSeasonState, saveSeasonState, resetSeasonState } from "./features/season/season-state.js";
 import { calculateSeasonXPProgression, getNewlyUnlockedSeasonRewards, calculateSeasonProgress } from "./features/season/season-progression.js";
@@ -12,6 +11,17 @@ import { initializeMonthlyResolution } from "./features/monthly-resolution/month
 (() => {
 
     "use strict";
+
+    // Optional music modules must never prevent core Season XP from starting.
+    let musicAPI = null, completionMusicAPI = null;
+    Promise.all([
+        import('./features/welcome-music.js'),
+        import('./features/season/season-music-reward.js')
+    ]).then(([music, completion]) => {
+        musicAPI = music;
+        completionMusicAPI = completion;
+        renderSeason();
+    }).catch(error => console.warn('[Season] Optional music rewards unavailable:', error));
 
 
     /* =====================================================
@@ -32,7 +42,13 @@ import { initializeMonthlyResolution } from "./features/monthly-resolution/month
     ===================================================== */
 
     function loadState() {
-        return loadSeasonState({ season: SEASON });
+        const state=loadSeasonState({season:SEASON});
+        state.level=calculateSeasonLevel(state.xp,SEASON);
+        if(hasSeasonStarted())for(const key of Object.keys(SEASON.rewards||{})){
+            const level=Number(key),eligible=level===SEASON.maxLevel+1?state.xp>=SEASON.maxLevel*SEASON.xpPerLevel:level<=state.level;
+            if(eligible&&!state.rewards[key]?.unlocked)state.rewards[key]={...state.rewards[key],unlocked:true};
+        }
+        return state;
     }
 
     function saveState(state) {
@@ -318,7 +334,12 @@ import { initializeMonthlyResolution } from "./features/monthly-resolution/month
         /*
          * Improvement Points
          */
-        if (reward.type === "improvement-points") {
+        if (reward.type === "music") {
+            if (!musicAPI?.awardSong?.(reward.id)) {
+                window.customAlert?.('Music reward unavailable. Check the Season Music files and try again.');
+                return false;
+            }
+        } else if (reward.type === "improvement-points") {
 
             const amount = Number(reward.amount) || 0;
 
@@ -707,11 +728,11 @@ import { initializeMonthlyResolution } from "./features/monthly-resolution/month
             season: SEASON,
             started
         });
-        renderCompletionMusic({season:SEASON,state,started,onClaim:()=>{
+        if(!SEASON.rewards[SEASON.maxLevel+1]) completionMusicAPI?.renderCompletionMusic?.({season:SEASON,state,started,onClaim:()=>{
             const fresh=loadState();
-            if(claimCompletionMusic({season:SEASON,state:fresh,started:hasSeasonStarted(),save:saveState})){
+            if(completionMusicAPI.claimCompletionMusic({season:SEASON,state:fresh,started:hasSeasonStarted(),save:saveState})){
                 renderSeason();
-                window.showSmartNotification?.('Reward Claimed',SEASON.completionMusic.title);
+                window.showSmartNotification?.('Reward Claimed',completionMusicAPI.getCompletionMusic(SEASON)?.title || "Music Disc");
             }
         }});
     }

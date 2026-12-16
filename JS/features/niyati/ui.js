@@ -76,6 +76,24 @@ function open(){if(dialog?.open)return;previousFocus=document.activeElement;if(!
  spinActions.append(paid);body.append(result,notice,spinActions);
  const benefits=node('div','ny-benefits');benefits.hidden=true;benefits.append(node('div','ny-sub','Active rewards'));const labels={boost:'2 IP / mission',market:'10% off Marketplace',kitsune:'40% off Kitsune'};for(const r of REWARDS.filter(x=>x.benefit)){const row=node('div','ny-reward');row.dataset.reward=r.id;row.hidden=true;const top=node('div','ny-reward-top'),icon=node('div','ny-reward-icon');icon.append(rewardIcon(r.id));const text=node('div','ny-info');text.append(node('strong','',labels[r.id]));if(r.id==='kitsune')text.append(node('small','','Portals & accessories'));const time=node('time','ny-time');time.setAttribute('aria-label','Time remaining');top.append(icon,text,time);const track=node('div','ny-track');track.setAttribute('aria-hidden','true');track.append(node('span'));row.append(top,track);benefits.append(row);}body.append(benefits);dialog.append(head,body);dialog.addEventListener('cancel',e=>{if(spinning)e.preventDefault();});dialog.addEventListener('close',()=>{clearInterval(interval);previousFocus?.focus?.();});document.body.append(dialog);
  }dialog.showModal();update();interval=setInterval(update,1000);}
-function install(){const nav=document.querySelector('.top-navbar .nav-right');if(!nav||document.getElementById('niyati-nav'))return;const b=button('',open,'top-nav-action');b.id='niyati-nav';b.title='Niyati';b.setAttribute('aria-label','Niyati');const mark=svg('svg',{viewBox:'0 0 24 24',class:'top-nav-action-icon',width:20,height:20,fill:'none',stroke:'currentColor','stroke-width':1.6});mark.append(svg('circle',{cx:12,cy:12,r:9}),svg('circle',{cx:12,cy:12,r:2}));for(let i=0;i<8;i++)mark.append(svg('path',{d:'M12 3V9',transform:`rotate(${i*45} 12 12)`}));b.append(mark);nav.insertBefore(b,nav.querySelector('#monthlyBadgeNavBt,.nav-img')||null);}
+// Daily status only; weekly bonus and paid spins never control this dot.
+function refreshDailyDot(){
+ const nav=document.getElementById('niyati-nav');if(!nav)return;
+ const available=state().lastDay<dayKey();
+ nav.classList.toggle('is-daily-unclaimed',available);
+ const label=available?'Niyati — daily spin available':'Niyati';
+ if(nav.getAttribute('aria-label')!==label){nav.setAttribute('aria-label',label);nav.title=label;}
+}
+let dailyDotTimer;
+function watchDailyDot(){
+ if(dailyDotTimer!==undefined)return;
+ refreshDailyDot();
+ dailyDotTimer=setInterval(()=>{if(!document.hidden)refreshDailyDot();},3000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDailyDot();});
+ window.addEventListener('focus',refreshDailyDot);
+ window.addEventListener('pageshow',refreshDailyDot);
+ window.addEventListener('storage',refreshDailyDot);
+}
+function install(){const nav=document.querySelector('.top-navbar .nav-right');if(!nav)return;if(document.getElementById('niyati-nav')){watchDailyDot();return;}const b=button('',open,'top-nav-action');b.id='niyati-nav';b.title='Niyati';b.setAttribute('aria-label','Niyati');const mark=svg('svg',{viewBox:'0 0 24 24',class:'top-nav-action-icon',width:20,height:20,fill:'none',stroke:'currentColor','stroke-width':1.6});mark.append(svg('circle',{cx:12,cy:12,r:9}),svg('circle',{cx:12,cy:12,r:2}));for(let i=0;i<8;i++)mark.append(svg('path',{d:'M12 3V9',transform:`rotate(${i*45} 12 12)`}));b.append(mark);nav.insertBefore(b,nav.querySelector('#monthlyBadgeNavBt,.nav-img')||null);watchDailyDot();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
-window.addEventListener('standout:niyati',update);
+window.addEventListener('standout:niyati',()=>{refreshDailyDot();update();});

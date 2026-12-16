@@ -138,27 +138,20 @@ export async function plan(root,d){
  if(!Array.isArray(d.limited)||d.limited.length<1||d.limited.length>12)fail('Add 1–12 limited cards.');
  async function card(c,id,seasonReward=false){const title=str(c.title,'card title'),quote=str(c.quote??'','card quote',500,true),a=asset(c.art,title+' artwork'),image=seasonReward?`assets/cards/${id.replaceAll('_','-')}.${a.ext}`:`Images/${id}.${a.ext}`;await write(image,a.b);const obj={id,title,quote,grade:seasonReward?'S':'w',cost:seasonReward?0:int(c.cost,'card cost',0),image,limited:true,expiresAt:end};if(seasonReward)Object.assign(obj,{season:seasonId,seasonReward:true});const power=c.specialPower??'';if(typeof power!=='string'||power&&!Object.hasOwn(POWERS,power))fail('Unknown Super Power.');if(power){const rel='JS/features/cards/super-powers.js',market='JS/features/cards/marketplace.js';if(!originals.has(market))originals.set(market,await existing(root,market));if(!originals.get(market))fail('Missing marketplace.js.');if(['improvement','discount','shield'].includes(power)){if(!writes.has(market)){const before=originals.get(market).toString(),after=upgradeLegacyPowers(before);if(after!==before)await write(market,after,true);}}else{if(!originals.has(rel))originals.set(rel,await existing(root,rel));if(!originals.get(rel)||!originals.get(market).toString().includes('superDefinition')||!originals.get(rel).toString().includes(power))fail('Install the Four Super Powers patch before assigning newer powers.');}Object.assign(obj,{specialCard:true,specialPower:power});}cards.push(obj);return obj;}
  for(let i=0;i<d.limited.length;i++)await card(d.limited[i],month.replace('-','_')+'_limited_'+String(i+1).padStart(2,'0'));
- const c15=await card(d.card15,`${rewardPrefix}_card`,true),c20=await card(d.card20,`${rewardPrefix}_exclusive_card`,true);
+ const xp=int(d.xp,'XP per level',1,100000);
+ if(!Array.isArray(d.rewards)||d.rewards.length>21)fail('Invalid reward list');
+ const rewards={},songs=[];
+ for(const r of d.rewards){const level=r.completion===true?21:int(r.level,'Reward level',1,20);if(Object.hasOwn(rewards,level))fail('Duplicate reward level '+level);
+ if(r.type==='ip'){const amount=int(r.amount,'IP reward',1);rewards[level]={type:'improvement-points',amount,title:`${amount} Improvement Points`};}
+ else if(r.type==='card'){const c=await card(r.card,`${rewardPrefix}_reward_${level}`,true);rewards[level]={type:'card',id:c.id,title:c.title};}
+ else if(r.type==='music'){const title=str(r.title,'Song title'),a=asset(r.audio,'reward song',['mp3']),id=`${rewardPrefix}_music_${level}`,song={id,title,file:`Music/${id}.mp3`};songs.push(song);await write(song.file,a.b);musicAssets.push('/'+song.file);rewards[level]={type:'music',id,title};}
+ else fail('Invalid reward type');}
+ if(songs.length){const registry='JS/features/music-disc/season-songs.js',bytes=await existing(root,registry);if(!bytes)fail('Install Season Music patch first.');let src=bytes.toString('utf8');for(const song of songs)if(src.includes(JSON.stringify(song.id)))fail('Duplicate song ID');src=one(src,/(export\s+const\s+SEASON_SONGS\s*=\s*\[)([\s\S]*?)(\]\s*;)/,(_,a,body,b)=>a+body.trimEnd()+(body.trim()&&!body.trimEnd().endsWith(',')?',':'')+'\n'+songs.map(js).join(',\n')+',\n'+b,'song registry');await write(registry,src,true);}
  for(const [field,rel,allowed] of [['banner','assets/drop-banner.jpeg',['jpg']],['welcome','welcome.mp4',['mp4']],['goalVideo','AchievedGoal.mp4',['mp4']]]){if(d[field])await write(rel,asset(d[field],field,allowed).b,true);else if(!await existing(root,rel))fail(`Choose ${field}; existing ${rel} is missing.`);}
  source=read('cards');for(const c of cards)if(new RegExp(`(?:\\bid|["']id["'])\\s*:\\s*["']${c.id}["']`).test(source))fail(`Card ID already exists: ${c.id}`);
  // Append records, preserving the ordering of all previous entries.
  source=one(source,/(const\s+builtInCardCatalog\s*=\s*\[)([\s\S]*?)(^\s*\];)/m,(_,open,body,close)=>open+body.trimEnd()+(body.trimEnd().endsWith(',')?'':',')+'\n    // Drop Studio '+month+'\n    '+cards.map(c=>js(c)).join(',\n    ')+',\n'+close,'card catalogue');await write(FILES.cards,source,true);
- const ip5=int(d.ip5,'Level 5 IP',0),ip10=int(d.ip10,'Level 10 IP',0);
- const season={id:seasonId,number,name:str(d.seasonName?.trim()||name,'season name'),start,end,maxLevel:20,xpPerLevel:150,rewards:{5:{type:'improvement-points',amount:ip5,title:`${ip5} Improvement Points`},10:{type:'improvement-points',amount:ip10,title:`${ip10} Improvement Points`},15:{type:'card',id:c15.id,title:c15.title},20:{type:'exclusive-card',id:c20.id,title:c20.title}}};
- if(Number(d.xp)!==150)fail('Season XP is fixed at 3,000 (20 × 150).');
- if(d.completionMusic?.enabled===true){
-  const songTitle=str(d.completionMusic.title,'completion song title');
-  const a=asset(d.completionMusic.audio,'completion song',['mp3']);
-  const song={id:`${rewardPrefix}_music`,title:songTitle,file:`Music/${rewardPrefix}_music.mp3`};
-  const registry='JS/features/music-disc/season-songs.js';
-  const bytes=await existing(root,registry);if(!bytes)fail('Install the Season Music patch first.');
-  originals.set(registry,bytes);
-  let registrySource=bytes.toString('utf8');
-  if(registrySource.includes(JSON.stringify(song.id)))fail('Song ID already exists.');
-  registrySource=one(registrySource,/(export\s+const\s+SEASON_SONGS\s*=\s*\[)([\s\S]*?)(\]\s*;)/,(_,a,body,b)=>a+body.trimEnd()+(body.trim()&&!body.trimEnd().endsWith(',')?',':'')+'\n    '+js(song)+',\n'+b,'season song registry');
-  await write(registry,registrySource,true);await write(song.file,a.b);musicAssets.push('/'+song.file);
-  season.completionMusic={id:song.id,title:song.title};
- }
+ const season={id:seasonId,number,name:str(d.seasonName?.trim()||name,'season name'),start,end,maxLevel:20,xpPerLevel:xp,rewards};
  source=one(read('season'),/(export\s+const\s+SEASON\s*=\s*)\{[\s\S]*?^\s*\};/m,(_,a)=>a+js(season)+';','season configuration');await write(FILES.season,source,true);
  source=one(read('drop'),/(const\s+DROP_DATA\s*=\s*)\{[\s\S]*?^\s*\};/m,(_,a)=>a+js({name,description})+';','drop configuration');await write(FILES.drop,source,true);
  source=one(read('html'),/(<span\b[^>]*class=["'][^"']*\bseason-eyebrow\b[^"']*["'][^>]*>)[\s\S]*?(<\/span>)/,(_,a,b)=>a+'SEASON '+n+b,'season number heading');
@@ -168,7 +161,7 @@ export async function plan(root,d){
  const suffix=month+'-'+Date.now().toString(36);for(const [key,prefix] of [['CACHE_NAME','standout-drop-'],['BACKGROUND_CACHE','standout-background-drop-'],['WELCOME_CACHE','standout-welcome-drop-']])source=one(source,new RegExp(`(const\\s+${key}\\s*=\\s*)["'][^"']+["']`),(_,a)=>a+JSON.stringify(prefix+suffix),key);await write(FILES.sw,source,true);
  for(const [rel,b] of writes)if(rel.endsWith('.js'))assertSyntax(b.toString(),rel);
  const fingerprint=sha(JSON.stringify(d)+JSON.stringify([...originals].map(([k,v])=>[k,v?sha(v):null])));
- return {writes,originals,fingerprint,summary:{name,month,season:number,dates:[start,end],files:[...writes].map(([file,b])=>({file,bytes:b.length,action:originals.get(file)?'Update':'Add'})),cards:cards.map(c=>({id:c.id,title:c.title,specialPower:c.specialPower?POWERS[c.specialPower]:null})),badgeTitle,badgePath,completionMusic:musicAssets.length?d.completionMusic.title:null,mode:badgeOnly?'badge':'release',requirements}};
+ return {writes,originals,fingerprint,summary:{name,month,season:number,dates:[start,end],files:[...writes].map(([file,b])=>({file,bytes:b.length,action:originals.get(file)?'Update':'Add'})),cards:cards.map(c=>({id:c.id,title:c.title,specialPower:c.specialPower?POWERS[c.specialPower]:null})),badgeTitle,badgePath,completionMusic:null,mode:badgeOnly?'badge':'release',requirements}};
 }
 export async function apply(root,p){
  // Fail closed if any input changed since validation; retain backups outside the repository.
