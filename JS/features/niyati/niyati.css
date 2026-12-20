@@ -26,6 +26,15 @@ html[data-so-theme] #niyati-nav .top-nav-action-icon{color:var(--so-text,#3b82f6
 .ny-spin-cost{font-size:13px;color:var(--ny-accent);font-weight:650}
 @media(prefers-reduced-motion:reduce){.ny-disc{transition:none}}
 
-/* Red dot on the Niyati nav icon while today's free spin is unclaimed */
+/* Golden gift box with a red ribbon on the Niyati nav icon while today's free spin is unclaimed.
+   Drawn with CSS gradients only (no image), and written to outrank the old dot rule in attention.css. */
 #niyati-nav{position:relative}
-#niyati-nav.is-daily-unclaimed::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px var(--ny-bg,#000);pointer-events:none}
+html .top-navbar .nav-right #niyati-nav.is-daily-unclaimed::after{
+ content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;min-width:7px;box-sizing:border-box;padding:0;border:0;border-radius:0;pointer-events:none;
+ background:
+  radial-gradient(circle at 2.4px 1.3px,#e11d2e 1.1px,transparent 1.4px),
+  radial-gradient(circle at 4.6px 1.3px,#e11d2e 1.1px,transparent 1.4px),
+  linear-gradient(#e11d2e,#e11d2e) 3px 1.5px/1px 5.5px no-repeat,
+  linear-gradient(#e11d2e,#e11d2e) 0 3.8px/7px 1px no-repeat,
+  linear-gradient(135deg,#ffe28a,#f0b100 55%,#c98a00) 0 2px/7px 5px no-repeat;
+ box-shadow:none;filter:drop-shadow(0 0 .6px rgba(0,0,0,.6))}
