@@ -54,7 +54,11 @@ function previousOccurrence(li, key) {
     return moveDay(key,-1);
 }
 export function missionAvailable(li, now = new Date()) {
-    if (li.dataset.repeat !== "weekdays") return true;
+    const repeat = li.dataset.repeat || "none";
+    // An explicitly reset overdue occurrence waits until its new scheduled period.
+    if (repeat !== "none" && li.dataset.repeatWaitUntil &&
+        getRepeatKey(now, repeat) < li.dataset.repeatWaitUntil) return false;
+    if (repeat !== "weekdays") return true;
     const today = dayKey(now);
     return selectedWeekdays(li.dataset.repeatDays).includes(weekdayOf(today)) && li.dataset.repeatKey === today;
 }
@@ -129,6 +133,7 @@ export function configureMissionRecurrence(li, repeat, days, enabled, anchor = n
     const changed = oldRepeat !== repeat || oldDays !== newDays;
     const wasEnabled = li.dataset.streakEnabled === "true";
     li.dataset.repeat = repeat;
+    delete li.dataset.repeatWaitUntil;
     if (newDays) li.dataset.repeatDays = newDays; else delete li.dataset.repeatDays;
     if (enabled && repeat !== "none") {
         li.dataset.streakEnabled = "true";
@@ -204,6 +209,34 @@ function resetRecurringMission(li, currentKey) {
     if (repeat !== "none") {
         shiftRecurringDeadline(li, repeat, currentKey);
     }
+}
+
+// Dismiss an overdue recurring occurrence without treating it as completed.
+export function resetOverdueMission(li, now = Date.now()) {
+    const repeat = li?.dataset.repeat || "none";
+    const deadlineTime = li?.dataset.deadline ? new Date(li.dataset.deadline).getTime() : NaN;
+    if (!li || repeat === "none" || li.dataset.completed === "true" ||
+        !Number.isFinite(deadlineTime) || deadlineTime > now) return false;
+    // Retain the existing one-time overdue handling; do not award or deduct again.
+    processMissionDeadline(li, now, { silent: true });
+    const actual = getRepeatKey(new Date(now), repeat);
+    const due = getRepeatKey(new Date(deadlineTime), repeat);
+    const key = actual > due ? actual : due;
+    let next;
+    if (repeat === "weekly") next = moveDay(key, 7);
+    else if (repeat === "monthly") {
+        const d = new Date(key + "-01T00:00:00Z");
+        d.setUTCMonth(d.getUTCMonth() + 1);
+        next = d.toISOString().slice(0, 7);
+    } else if (repeat === "weekdays") {
+        next = nextSelectedDay(moveDay(key, 1), selectedWeekdays(li.dataset.repeatDays));
+    } else next = moveDay(key, 1);
+    resetRecurringMission(li, next);
+    li.dataset.repeatWaitUntil = next;
+    renderMissionRecurrence(li, new Date(now));
+    window.saveData?.();
+    window.updateMissionProgressCounters?.();
+    return true;
 }
 
 function shiftRecurringDeadline(li, repeat, currentKey = getRepeatKey(new Date(), repeat)) {
@@ -389,6 +422,11 @@ function checkMissedDeadlines(now = Date.now()) {
         } else if (repeat !== "none" && li.dataset.repeatKey !== occurrenceKey) {
             // Repair older saved creation-based keys without clearing state.
             li.dataset.repeatKey = occurrenceKey;
+            changed = true;
+        }
+        if (li.dataset.repeatWaitUntil &&
+            (repeat === "none" || getRepeatKey(new Date(now), repeat) >= li.dataset.repeatWaitUntil)) {
+            delete li.dataset.repeatWaitUntil;
             changed = true;
         }
         if (reconcileStreak(li)) changed = true;

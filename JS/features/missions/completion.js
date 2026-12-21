@@ -1,4 +1,4 @@
-import { missionAvailable, awardMissionStreak } from "./scheduler.js";
+import { missionAvailable, awardMissionStreak, resetOverdueMission } from "./scheduler.js";
 /**
  * Mission completion and reward orchestration.
  * Runtime state and legacy services are accessed through explicit window bridges.
@@ -67,6 +67,10 @@ function repairLegacyTaskCounter() {
 repairLegacyTaskCounter();
 
 function completeMission(btn) {
+    const clickedMission = btn?.closest("li");
+    const clickedDeadline = clickedMission?.dataset.deadline;
+    const clickedOverdue = clickedMission?.dataset.completed !== "true" &&
+        !!clickedDeadline && new Date(clickedDeadline).getTime() <= Date.now();
     // Mission completion must not depend on unrelated dashboard rendering.
     // Keep daily reset best-effort so a reset/UI error cannot block completion.
     try {
@@ -75,10 +79,20 @@ function completeMission(btn) {
         console.warn("[StandOut] Daily reset check failed during mission completion:", error);
     }
 
-    const li = btn?.closest("li");
-
-    if (!li || !missionAvailable(li)) return;
-
+    const li = clickedMission;
+    if (!li) return;
+    // A rollover may have refreshed this card during the deadline check.
+    // The click belonged to the expired occurrence, not the fresh one.
+    if (clickedOverdue && (li.dataset.repeat || "none") !== "none" &&
+        li.dataset.deadline !== clickedDeadline) {
+        window.showPopup?.("Overdue mission reset to its next occurrence.");
+        return;
+    }
+    if (!missionAvailable(li)) return;
+    if (resetOverdueMission(li)) {
+        window.showPopup?.("Overdue mission reset to its next occurrence.");
+        return;
+    }
 
     const linkedSkill =
         li.dataset.skill;

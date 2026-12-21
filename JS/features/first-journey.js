@@ -172,6 +172,15 @@ function styles(){if(get('fj-style'))return;const s=make('style');s.id='fj-style
  #fj-onboarding .fj-insight-row{padding:4px 0;}
 }
 
+
+#fj-onboarding .fj-reading{display:grid;gap:12px;}
+#fj-onboarding .fj-reading p{font-size:14px;line-height:1.58;color:var(--fj-text);}
+#fj-onboarding .fj-reading .fj-note{font-size:13px;color:var(--fj-muted);text-align:left;}
+#fj-onboarding .fj-intro-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;}
+#fj-onboarding .fj-intro-links .fj-btn{flex:1 1 auto;width:auto;min-height:44px;font-size:13px;padding:7px 6px;}
+#fj-onboarding .fj-detail-progress{text-align:center;font-size:11px;color:var(--fj-muted);}
+@media(max-height:670px){#fj-onboarding .fj-reading{gap:9px;}#fj-onboarding .fj-reading p{font-size:13px;line-height:1.5;}}
+
 /* Navigation and account entry points. */
 .top-navbar #fj-hammer-launch{display:grid;place-items:center;flex:0 0 auto;width:40px;height:40px;padding:0;margin:0;border:0;background:transparent;border-radius:8px;cursor:pointer;}
 .top-navbar #fj-hammer-launch{position:relative;}
@@ -414,33 +423,62 @@ function showReflection(){
  content.append(reflection());
  footerActions(footer,'Back to lesson',renderIntro,'');
 }
-function showResearch(){
- const {content,footer}=frame('The neuroscience','Research behind it','Explore the studies behind these ideas.',true,renderIntro);
+function showResearch(back=renderIntro){
+ if(typeof back!=='function')back=renderIntro;
+ const {content,footer}=frame('The neuroscience','Research behind it','Explore the studies behind these ideas.',true,back);
  content.append(researchNotes());
- footerActions(footer,'Back to lesson',renderIntro,'');
+ footerActions(footer,'Back',back,'');
+}
+const introReading=[
+ [
+  {title:'Why we avoid the things we care about',paragraphs:['Imagine opening a book to study for an important exam. The topic feels difficult, and you worry about how much is left. Watching a video offers instant relief. Suddenly the exam is still there, but the time you had is gone.','Procrastination is not simply a lack of ambition. Sometimes we are trying to escape the discomfort of doing something uncertain, boring or stressful. Relief in the present can come at a cost to our future self.'],takeaway:'Notice the feeling behind the delay, rather than judging yourself.'},
+  {title:'Make the first step easier',paragraphs:['A vague task such as “study everything” asks you to make many decisions before you start. A specific action like “read the first two pages and write one question” gives you a beginning.','You can also choose when and where to start. Put distracting apps aside, prepare the materials and give yourself a short, realistic session. If you are genuinely tired, a break may be the right choice.'],takeaway:'Try making the next action smaller, clearer and easier to begin.'}
+ ],
+ [
+  {title:'Give your effort a direction',paragraphs:['StandOut starts with a goal, because a long list of tasks means little if you do not know why you are doing them. Choose something meaningful and realistic, then identify one or two skills that will help you get there.','Turn those skills into missions. Instead of “learn Python”, write “practise one loop and solve a problem after class”. Link the mission to a skill so your progress reflects what you have practised.'],takeaway:'Goal → skill → mission. Your plan should tell you what to do next.'},
+  {title:'Make progress visible, not stressful',paragraphs:['Masteries, skill XP and mission history can help you see progress that is otherwise easy to miss. A countdown helps you plan around an important date; a Time Capsule gives your future self a reminder of why you started.','Review your plans occasionally and adjust what is not working. Daily routines can help, but not every day needs to look the same. Rewards and streaks are optional feedback, not a judgement of your worth.'],takeaway:'Use StandOut to support your life, not to turn every moment into a task.'}
+ ],
+ [
+  {title:'Why now feels more important than later',paragraphs:['The brain considers the expected benefits, effort and delay of different choices. An immediate reward can seem more valuable than a larger reward that is far away. Research on procrastination suggests that effort expected in the future can feel less costly than effort required now.','That does not mean we are controlled by a single brain chemical. Feelings, context, goals and the difficulty of a task all matter.'],takeaway:'Make the first action clear and manageable so that beginning feels less costly.'},
+  {title:'How feedback supports learning',paragraphs:['Dopamine has several roles in the brain. Some dopamine signals reflect the difference between an expected reward and what actually happens, which helps with learning. It is not simply a “pleasure chemical” or a measure of willpower.','Specific action plans and monitoring progress can support goal achievement. StandOut uses these ideas by linking small actions to larger goals and showing progress over time.'],takeaway:'These are research-informed design ideas, not a claim that StandOut rewires your brain.'}
+ ]
+];
+function readMoreIntro(page=0){
+ const pages=introReading[step];if(!pages)return renderIntro();
+ const i=Math.max(0,Math.min(pages.length-1,page)),item=pages[i],section=['The psychology','The StandOut approach','The neuroscience'][step];
+ const {content,footer}=frame(section,item.title,'',true,()=>i?readMoreIntro(i-1):renderIntro());
+ const reading=make('div','fj-reading');
+ for(const paragraph of item.paragraphs)reading.append(make('p','',paragraph));
+ reading.append(lessonNote(item.takeaway));
+ content.append(reading,make('p','fj-detail-progress',(i+1)+' of '+pages.length));
+ if(step===2&&i===pages.length-1)content.append(button('Research sources',()=>showResearch(()=>readMoreIntro(i)),'fj-btn fj-inline-action'));
+ footerActions(footer,i<pages.length-1?'Continue reading':'Back to lesson',()=>i<pages.length-1?readMoreIntro(i+1):renderIntro(),'','Back to lesson',i<pages.length-1?renderIntro:null);
+}
+function introLinks(...actions){
+ const row=make('div','fj-intro-links');for(const [label,fn] of actions)row.append(button(label,fn,'fj-btn fj-inline-action'));return row;
 }
 function renderIntro(){
  let ui;
  const skip=()=>{step=INTRO_COUNT;persistStep();renderGuide();};
  if(step===0){
-  ui=frame('The psychology','Why is starting so hard?','You want to get things done, but the easy choice keeps winning. Why?');
+  ui=frame('The psychology','Why is starting so hard?','You can care about a goal and still put off the work. What makes opening your phone easier than opening your book?');
   const cycle=make('div','fj-cycle');
   for(const [i,[mark,label]] of [['!','Task feels hard'],['◷','Quick relief'],['↻','Work remains']].entries()){
    if(i){const arrow=make('span','fj-cycle-arrow','→');arrow.setAttribute('aria-hidden','true');cycle.append(arrow);}
    const icon=make('span','fj-mark',mark);icon.setAttribute('aria-hidden','true');
    cycle.append(add(make('div','fj-cycle-node'),icon,make('span','',label)));
   }
-  ui.content.append(add(make('div','fj-story'),cycle,lessonNote('Putting off an uncomfortable task can bring relief now. It does not make the work disappear.')),button('What makes it hard for me?',showReflection,'fj-btn fj-inline-action'));
+  ui.content.append(add(make('div','fj-story'),cycle,lessonNote('Avoiding a difficult task can make us feel better for a moment. But relief fades, and the task is still there. Make your first step small enough to begin.')),introLinks(['Read more',()=>readMoreIntro()],['What gets in my way?',showReflection]));
  }else if(step===1){
-  ui=frame('The StandOut approach','Make starting easier.','Give yourself a clear next action, instead of waiting for motivation.');
-  ui.content.append(methodRows());
+  ui=frame('The StandOut approach','Make starting easier.','A goal gives you direction. A skill gives you something to learn. A mission gives you something you can actually do today.');
+  ui.content.append(methodRows(),lessonNote('You do not need to set up everything at once. Start with a useful goal and one achievable action.'),introLinks(['Read more',()=>readMoreIntro()]));
  }else{
-  ui=frame('The neuroscience','Why the easy choice can win','The brain weighs effort, time and rewards. Benefits right now can feel more valuable.');
+  ui=frame('The neuroscience','Why the easy choice can win','Our choices depend on expected reward, effort and time. Something enjoyable right now can feel more compelling than a benefit far in the future.');
   ui.content.append(insightRows([
    ['Effort and delay','Avoiding effort can feel easier now, even if the result matters.'],
    ['Reward learning','Some dopamine signals help us learn from unexpected rewards.'],
-   ['Planning and feedback','Specific plans and tracking progress can help us follow through.']
-  ]),button('Research behind this',showResearch,'fj-btn fj-inline-action'));
+   ['Planning and feedback','Specific plans and visible progress can help us follow through.']
+  ]),introLinks(['Read more',()=>readMoreIntro()],['Research sources',showResearch]));
  }
  footerActions(ui.footer,step===INTRO_COUNT-1?'Start setup':'Continue',goNext,'Back',step<INTRO_COUNT-1?'Skip introduction':'',skip);
 }
