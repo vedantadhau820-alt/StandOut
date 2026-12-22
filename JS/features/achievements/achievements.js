@@ -143,7 +143,7 @@ function extendAchievements(completed) {
 // Initial migration is deliberately silent: no popups, new rewards or dates.
 syncAchievements();
 
-export const quotes = [
+const quotes = [
     "Discipline is the bridge between goals and achievement.",
     "Consistency creates progress, progress creates success.",
     "Small steps every day lead to big results.",
@@ -365,8 +365,6 @@ function unlockAchievement(id) {
 }
 
 function showAchievementPopup(title, desc) {
-    window.isAchievementPlaying = true;
-
     const popup = document.createElement("div");
     popup.className = "achievement-popup";
 
@@ -377,22 +375,7 @@ function showAchievementPopup(title, desc) {
     popup.append(heading, description);
     document.body.appendChild(popup);
 
-    // const audio = new Audio("Music/Achievements.mp3");
-    // audio.volume = 0.5;
-    // audio.play().catch(() => { });
-
-    // audio.onended = () => { window.isAchievementPlaying = false; };
-    const audio = playAppTone("achievement");
-
-    if (audio) {
-        window.isAchievementPlaying = true;
-
-        audio.onended = () => {
-            window.isAchievementPlaying = false;
-        };
-    } else {
-        window.isAchievementPlaying = false;
-    }
+    void window.playAppTone?.("achievement");
 
     popup.style.opacity = 0;
     popup.style.transform = "translateY(-50px)";
@@ -506,12 +489,7 @@ function showMotivationPopup(achievementText) {
     const popup = document.getElementById("motivationPopup");
     popup.style.display = "flex";
 
-    if (!window.isAchievementPlaying) {
-        const sound = document.getElementById("popupSound");
-        sound.currentTime = 0;
-        sound.volume = 1.0;
-        sound.play().catch(() => {});
-    }
+    // Each event owns its tone. Showing a quote must never replay the mission sound.
 }
 
 function closeMotivationPopup() {
