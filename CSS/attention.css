@@ -79,3 +79,17 @@ button.so-dm-check{color:var(--att-accent);flex-shrink:0;font-weight:650}button.
 .top-navbar .nav-right #niyati-nav.is-daily-unclaimed::after,
 .top-navbar .nav-right #fj-hammer-launch.is-tier-ready::after{position:absolute;top:9px;right:5px;width:5px;height:5px;min-width:5px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:#ef0606;box-shadow:none;pointer-events:none}
 
+
+/* Monthly Summary and Goals integration */
+#monthlyExtendedSummary #soMonthlyAttentionCard{--att-accent:var(--analysis-accent);--att-border:var(--analysis-edge);margin:0;min-width:0;width:100%;gap:8px;}
+#soMonthlyAttentionCard .so-att-dashboard-head{flex-wrap:wrap;gap:8px;}
+#soMonthlyAttentionCard .so-att-dashboard-head h3{font-size:15px;font-weight:650;letter-spacing:-.02em;}
+#soMonthlyAttentionCard svg{width:100%;max-width:340px;height:auto;overflow:visible;}
+#soMonthlyAttentionCard .so-att-period{width:auto;height:auto;margin:0;}
+#goals #soGoalsCapsule{display:flex;align-items:center;gap:12px;position:relative;box-sizing:border-box;width:100%;max-width:100%;height:auto;min-height:56px;padding:12px 14px;margin:10px 0 14px;background:var(--so-panel,var(--card-bg,transparent));color:inherit;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:10px;box-shadow:none;text-align:left;text-transform:none;transform:none;cursor:pointer;}
+#goals #soGoalsCapsule:hover{background:color-mix(in srgb,currentColor 5%,transparent);}
+#soGoalsCapsule>svg{width:21px;height:21px;flex:none;color:var(--so-button,var(--primary,currentColor));}
+#soGoalsCapsule .so-capsule-copy{display:grid;flex:1;min-width:0;gap:4px;}
+#soGoalsCapsule strong{font-size:13px;font-weight:600;}
+#soGoalsCapsule small{font-size:11px;font-weight:400;opacity:.65;white-space:normal;}
+#soGoalsCapsule .so-capsule-arrow{font-size:22px;opacity:.5;}

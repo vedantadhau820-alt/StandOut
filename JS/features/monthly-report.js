@@ -1,3 +1,4 @@
+import {renderMonthlyAttention} from './attention.js';
 
 import {readFocus,stats,duration} from './focus/model.js';
 import {dateKey,historyRows,record,list} from './legacy/model.js';
@@ -154,6 +155,11 @@ function renderExtendedSummary(year,month,host){
    if(t.focus.subjects.length)bars(focus,'By subject',t.focus.subjects.slice(0,6),fmtH);
  }
 
+ const attention=make('div','so-analysis-panel so-att-dashboard');
+ attention.id='soMonthlyAttentionCard';
+ panel.append(attention);
+ renderMonthlyAttention(attention);
+
  const growth=section('Personal growth');
  growth.append(grid([[goals,'Goals'],[m.masteries,'Masteries'],[m.masteryMilestones,'Milestones'],[m.achievements,'Achievements'],[m.dailyChallenges,'Challenges'],[(completions&&t.active)?(completions/t.active).toFixed(1):'0.0','Missions / day']]))
 
@@ -178,7 +184,7 @@ function renderExtendedSummary(year,month,host){
  if(m.badges||m.cards||m.treasures||m.seasonRewards){
    bars(rewards,'Collection spread',[['Cards',m.cards],['Badges',m.badges],['Treasures',m.treasures],['Season',m.seasonRewards]],String);
  }
- panel.append(make('p','so-analysis-foot','Order: Overview → Mission → Focus → Growth → Intelligence → Rewards.'));
+ panel.append(make('p','so-analysis-foot','Order: Overview → Mission → Focus → Attention → Growth → Intelligence → Rewards.'));
 }
 
 /* =========================================================

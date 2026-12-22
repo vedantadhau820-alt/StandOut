@@ -1,3 +1,4 @@
+import {openTimeCapsule} from '../time-capsule/ui.js';
 /**
  * Goals feature: owns goals state, persistence, CRUD, rendering, commitment
  * rules, achievement rewards, deadline enforcement, and goal presentation.
@@ -458,6 +459,15 @@ let achievedGoalsExpanded = false;
 function renderGoals() {
     const container = document.getElementById("goal-list");
     if (!container) return;
+
+    if (!document.getElementById('soGoalsCapsule')) {
+        const capsule = document.createElement('button');
+        capsule.id = 'soGoalsCapsule';
+        capsule.type = 'button';
+        capsule.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4"/></svg><span class="so-capsule-copy"><strong>Time Capsule</strong><small>A promise to your future self</small></span><span aria-hidden="true" class="so-capsule-arrow">›</span>`;
+        capsule.addEventListener('click', () => openTimeCapsule());
+        container.before(capsule);
+    }
 
     const activeGoals = window.goalsData.filter(goal => !goal.achieved);
     const achievedGoals = window.goalsData.filter(goal => goal.achieved);
