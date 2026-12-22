@@ -1,5 +1,5 @@
 /* STANDOUT SUPER POWERS */
-const CACHE_NAME = "Standout-v3.0 beta-las";
+const CACHE_NAME = "Standout-v3.0 beta-la";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -58,6 +58,7 @@ const APP_SHELL = [
 
   // well-known
   "/.well-known/assetlinks.json",
+  "/JS/features/mjolnir/scene-3d.js",
 
   // CSS
   "/CSS/index-embedded.css",

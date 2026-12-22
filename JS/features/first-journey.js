@@ -16,6 +16,7 @@ const missions=()=>Array.from(document.querySelectorAll('#mission-list li'));
 let guide,guideBody,hammer,hammerBody,step=0,selectedSkill='',resumeObserver=null,replay=false;
 let reflectionChoice=-1,setupFeedback='';
 let holdTimer=null,resultTimer=null,holding=false,playing=false;
+let hammer3D=null,hammer3DEpoch=0;
 const INTRO_COUNT=3, FLOW_VERSION=3;
 const countdownItems=()=>list(window.countdowns??read('countdowns',[]));
 const skillName=el=>el?.querySelector('strong')?.textContent?.trim()||'';
@@ -192,6 +193,66 @@ function styles(){if(get('fj-style'))return;const s=make('style');s.id='fj-style
 #fj-guide-launch svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;color:var(--premium-accent,var(--so-button,currentColor));}
 #fj-guide-launch .fj-guide-label{flex:1;font-size:13px;font-weight:600;line-height:1.3;}
 #fj-guide-launch .fj-guide-arrow{width:14px;height:14px;opacity:.65;}
+
+/* Full-screen Mjolnir: the scene is the screen and the HUD has no panels. */
+#fj-hammer.fj-trial {
+ --mj-accent:var(--so-button,var(--primary,var(--premium-accent,#71baff)));
+ --mj-text:#f2f6ff;
+ position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden;overscroll-behavior:none;background:#060911;color:var(--mj-text);
+}
+#fj-hammer.fj-trial::backdrop{background:#060911;backdrop-filter:none}
+#fj-hammer .fj-body{display:block;position:relative;isolation:isolate;width:100%;height:100%;min-height:0;max-width:none;max-height:none;margin:0;padding:0;overflow:hidden;background:transparent}
+#fj-hammer .fj-scene,#fj-hammer .fj-scene.fj-3d-active{position:absolute;inset:0;z-index:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 43%,#14223a,#060911 76%);cursor:grab}
+#fj-hammer .fj-scene>svg{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;min-height:0;object-fit:contain;filter:none}
+#fj-hammer .fj-scene .fj-3d-stage{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:hidden;pointer-events:none;min-width:0}
+#fj-hammer .fj-scene.fj-3d-active>svg{visibility:hidden}
+#fj-hammer .fj-scene::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,#05070d62,transparent 17%,transparent 59%,#05070d8c 82%,#05070de0),radial-gradient(ellipse at 50% 43%,transparent 37%,#04070c22 74%,#04070c55)}
+/* Floating header; no toolbar background. */
+#fj-hammer .fj-head{position:absolute;inset:max(11px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) auto max(14px,env(safe-area-inset-left));z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#fj-hammer .fj-head h2{font-size:clamp(19px,4vw,25px);font-weight:750;letter-spacing:.035em;margin:0;color:var(--mj-text);text-shadow:0 2px 12px #000b}
+#fj-hammer .fj-head .fj-kicker{display:none}
+#fj-hammer .fj-head .fj-close{width:44px;height:44px;min-height:44px;display:grid;place-items:center;border:0;border-radius:0;box-shadow:none;background:transparent;color:var(--mj-text);font-size:29px;line-height:1;padding:0;text-shadow:0 2px 9px #000c}
+#fj-hammer .fj-controls{position:absolute;z-index:3;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 40px),470px);margin:0;padding:0;display:grid;gap:8px;background:transparent;border:0;border-radius:0;box-shadow:none;text-shadow:0 2px 10px #000c;color:var(--mj-text)}
+#fj-hammer .fj-count{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:17px;padding:0;margin:0;font-size:11px!important;letter-spacing:.045em;color:#e1e9f5;opacity:1;background:transparent}
+#fj-hammer .fj-count span:first-child{font-size:12px;font-weight:750;color:var(--mj-text);letter-spacing:.04em}
+#fj-hammer .fj-count span:last-child{color:#b8c6db;font-size:10px;letter-spacing:.03em}
+#fj-hammer .fj-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:7px;margin:0;padding:0;background:transparent;border:0}
+#fj-hammer .fj-path{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:27px;padding:2px 0 6px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:11px;line-height:1.2;color:#e5ebf5}
+#fj-hammer .fj-path::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--mj-accent) var(--fj-path-progress,0%),#e9f2ff30 var(--fj-path-progress,0%));pointer-events:none}
+#fj-hammer .fj-path b{font-size:11px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:#f0f5ff;text-shadow:0 2px 9px #000c}
+#fj-hammer .fj-path.is-met b{color:color-mix(in srgb,var(--mj-accent) 40%,#fff)}
+/* The lift button is an outlined action over the scene, not a card. */
+#fj-hammer .fj-controls .fj-hold{position:relative;display:grid;place-items:center;min-height:47px;width:100%;margin:3px 0 0;padding:8px 14px;border:1px solid color-mix(in srgb,var(--mj-accent) 70%,#fff 15%);border-radius:5px;background:transparent;box-shadow:none;color:var(--mj-text);font-size:14px;font-weight:760;letter-spacing:.06em;text-shadow:0 2px 10px #000c;overflow:hidden}
+#fj-hammer .fj-controls .fj-hold::before{top:auto;bottom:0;left:0;right:0;height:2px;background:var(--mj-accent);transform:scaleX(0);transform-origin:left}
+#fj-hammer:has(.fj-3d-active).is-holding .fj-hold::before{animation-duration:4.75s}
+#fj-hammer .fj-controls .fj-hold:disabled{opacity:.7}
+#fj-hammer .fj-controls .fj-accessible,#fj-hammer .fj-controls .fj-music{display:block;min-height:34px;margin:0;padding:5px 8px;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:11px;font-weight:650;color:#d5deed;text-shadow:0 2px 10px #000b}
+#fj-hammer .fj-controls .fj-music[hidden]{display:none!important}
+#fj-hammer .fj-controls .fj-result{position:static;transform:none;inset:auto;display:grid;gap:3px;width:100%;max-width:none;margin:0 0 8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;pointer-events:none;text-align:center;animation:none}
+#fj-hammer .fj-controls .fj-result:empty{display:none}
+#fj-hammer .fj-controls .fj-result::after{display:none}
+#fj-hammer .fj-controls .fj-result h3{font-size:clamp(27px,6.7vw,43px);font-weight:850;line-height:1.05;letter-spacing:-.025em;margin:0;color:var(--mj-text);text-shadow:0 0 26px var(--mj-accent),0 4px 16px #000b}
+#fj-hammer .fj-controls .fj-result p{font-size:12px!important;letter-spacing:.035em;color:#e0e9f7;opacity:1}
+#fj-hammer .fj-head h2,#fj-hammer .fj-count,#fj-hammer .fj-paths,#fj-hammer .fj-accessible{transition:opacity .3s ease}
+#fj-hammer.is-lifting .fj-head h2,#fj-hammer.is-failing .fj-head h2,#fj-hammer.is-lifting .fj-count,#fj-hammer.is-lifting .fj-paths,#fj-hammer.is-failing .fj-count,#fj-hammer.is-failing .fj-paths,#fj-hammer.is-lifting .fj-accessible,#fj-hammer.is-failing .fj-accessible{opacity:0;pointer-events:none}
+#fj-hammer .fj-head button:focus-visible,#fj-hammer .fj-controls button:focus-visible{outline:2px solid var(--mj-accent);outline-offset:2px}
+@media(max-height:690px) and (orientation:portrait){
+ #fj-hammer .fj-controls{gap:5px;bottom:max(6px,env(safe-area-inset-bottom))}
+ #fj-hammer .fj-path{min-height:23px}
+ #fj-hammer .fj-paths{row-gap:4px}
+ #fj-hammer .fj-controls .fj-hold{min-height:43px}
+ #fj-hammer .fj-controls .fj-accessible,#fj-hammer .fj-controls .fj-music{min-height:29px}
+ #fj-hammer .fj-controls .fj-result{margin-bottom:4px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #fj-hammer .fj-controls{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;bottom:max(8px,env(safe-area-inset-bottom));width:min(37vw,330px);gap:5px}
+ #fj-hammer .fj-paths{column-gap:12px;grid-template-columns:1fr;row-gap:3px}
+ #fj-hammer .fj-path{min-height:22px}
+ #fj-hammer .fj-controls .fj-result h3{font-size:24px}
+ #fj-hammer .fj-controls .fj-hold{min-height:42px}
+ #fj-hammer .fj-controls .fj-accessible,#fj-hammer .fj-controls .fj-music{min-height:28px}
+}
+@media(prefers-reduced-motion:reduce){#fj-hammer .fj-head h2,#fj-hammer .fj-count,#fj-hammer .fj-paths,#fj-hammer .fj-accessible{transition:none}#fj-hammer:has(.fj-3d-active).is-holding .fj-hold::before{animation-duration:.001s!important}}
 `;document.head.append(s);}
 function dialog(id,cls=''){const d=make('dialog','fj-dialog '+cls);d.id=id;const body=make('div','fj-body');d.append(body);document.body.append(d);return [d,body];}
 function title(container,kicker,name,close){const h=make('h2','',name);h.id=container.parentElement.id+'-title';container.parentElement.setAttribute('aria-labelledby',h.id);container.append(add(make('div','fj-head'),add(make('div'),make('div','fj-kicker',kicker),h),button('×',close,'fj-close')));container.querySelector('.fj-close').setAttribute('aria-label','Close');}
@@ -594,23 +655,43 @@ function playMusic(){
    const control=hammerBody.querySelector('.fj-music');if(control)control.hidden=false;
  }});
 }
-function clearTrial(){clearTimeout(holdTimer);clearTimeout(resultTimer);holdTimer=resultTimer=null;holding=playing=false;stopMusic();hammer?.classList.remove('is-holding','is-lifting','is-lifted','is-grounded','is-failing','is-stumble');}
+// Visual adapter: the existing dialog and eligibility logic remain authoritative.
+async function mountHammer3D(art){
+ const epoch=hammer3DEpoch;let quality='high';
+ try{quality=window.StandOutCinematics?.quality?.()||localStorage.getItem('standout_cinematic_quality_v1')||'high';}catch{}
+ if(quality==='off')return;
+ let stage=null;
+ try{
+  const {createMjolnirScene}=await import('./mjolnir/scene-3d.js');
+  if(epoch!==hammer3DEpoch||!hammer?.open||holding||playing||!art.isConnected)return;
+  stage=make('div','fj-3d-stage');art.prepend(stage);
+  const fallback=()=>{if(epoch===hammer3DEpoch){hammer3D=null;art.classList.remove('fj-3d-active');stage?.remove();}};
+  const visual=createMjolnirScene(stage,{quality,onUnavailable:fallback});
+  if(!visual.active){fallback();return;}
+  hammer3D=visual;art.classList.add('fj-3d-active');
+ }catch(error){stage?.remove();art.classList.remove('fj-3d-active');/* keep the original SVG when WebGL is unavailable */}
+}
+function disposeHammer3D(){hammer3DEpoch++;try{hammer3D?.dispose()}catch{}hammer3D=null;hammerBody?.querySelector('.fj-scene')?.classList.remove('fj-3d-active');}
+function clearTrial(){clearTimeout(holdTimer);clearTimeout(resultTimer);holdTimer=resultTimer=null;holding=playing=false;disposeHammer3D();stopMusic();hammer?.classList.remove('is-holding','is-lifting','is-lifted','is-grounded','is-failing','is-stumble');}
 function showResult(progress){const result=hammerBody.querySelector('.fj-result');result.replaceChildren();
- if(progress.ready){const saved=clearTier(progress);result.append(make('h3','','You are worthy'),make('p','fj-muted',saved?`Tier ${progress.tier} cleared`:'Saved for this session'));renderPaths(getHammerProgress());refreshHammerDot();}
+ if(progress.ready){if(hammer3D?.active)window.StandOutMjolnir3DHandled={tier:progress.tier,at:Date.now()};const saved=clearTier(progress);result.append(make('h3','','You Are Worthy'),make('p','fj-muted',saved?`Tier ${progress.tier} cleared`:'Saved for this session'));renderPaths(getHammerProgress());refreshHammerDot();}
  else{result.append(make('h3','','Not yet'),make('p','fj-muted',`${progress.required-progress.met} more path${progress.required-progress.met===1?'':'s'} to unlock`));}
  const b=hammerBody.querySelector('.fj-hold');b.disabled=false;b.querySelector('span').textContent='Hold to lift';hammerBody.querySelector('.fj-accessible').disabled=false;
 }
 function charge(){if(playing||holding||!hammer?.open)return;stopMusic();hammer.classList.remove('is-lifted','is-grounded','is-stumble','is-failing');hammerBody.querySelector('.fj-result').replaceChildren();hammerBody.querySelector('.fj-music').hidden=true;holding=true;hammer.classList.add('is-holding');
+ const visual=hammer3D?.active?hammer3D:null;const reducedMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const holdMs=visual&&!reducedMotion?4750:1800;visual?.hold(holdMs);
  holdTimer=setTimeout(()=>{if(!holding||!hammer.open)return;holding=false;playing=true;hammer.classList.remove('is-holding');const progress=getHammerProgress();const b=hammerBody.querySelector('.fj-hold');b.disabled=true;b.querySelector('span').textContent=progress.ready?'Awakening…':'Testing…';hammerBody.querySelector('.fj-accessible').disabled=true;renderPaths(progress);
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  // Visual-only stumble: qualified users always clear the tier. No random loss or retry incentive.
- const stumble=progress.ready&&!reduced&&Math.random()<.33;
+ const stumble=!visual?.active&&progress.ready&&!reduced&&Math.random()<.33;
  if(progress.ready){hammer.classList.add('is-lifting');if(stumble)hammer.classList.add('is-stumble');playMusic();}else hammer.classList.add('is-failing');
- resultTimer=setTimeout(()=>{if(!hammer.open)return;hammer.classList.remove('is-lifting','is-stumble','is-failing');hammer.classList.add(progress.ready?'is-lifted':'is-grounded');playing=false;showResult(progress);},reduced?30:progress.ready?(stumble?8400:6800):3000);
- },1800);}
-function release(){if(!holding)return;holding=false;clearTimeout(holdTimer);holdTimer=null;hammer?.classList.remove('is-holding');}
-function renderPaths(progress){const paths=hammerBody.querySelector('.fj-paths');paths.replaceChildren();for(const r of progress.rows){paths.append(add(make('div','fj-path'+(r.met?' is-met':'')),make('span','',r.name),make('b','',`${r.name==='Total Skill XP'?r.value:Math.min(r.value,r.target)}/${r.target}${r.met?' ✓':''}`)));}const count=hammerBody.querySelector('.fj-count');count.replaceChildren(make('span','',`Tier ${progress.tier}`),make('span','',`${progress.met}/4 · All required`));}
-export function openHammer(){styles();if(!hammer){[hammer,hammerBody]=dialog('fj-hammer','fj-trial');hammer.addEventListener('close',()=>{if(!hammer.open)clearTrial();});hammer.addEventListener('cancel',clearTrial);}if(hammer.open)return;clearTrial();hammerBody.replaceChildren();title(hammerBody,'WORTHY METER','Mjolnir',()=>{clearTrial();hammer.close();});const art=make('div','fj-scene');art.innerHTML=scene;const cloud=make('div','fj-result');cloud.setAttribute('role','status');cloud.setAttribute('aria-live','polite');art.append(cloud);const hold=button('',()=>{},'fj-btn fj-hold');hold.append(make('span','','Hold to lift'));hold.setAttribute('aria-label','Hold to lift Mjolnir');for(const target of [hold,art]){target.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;try{target.setPointerCapture(e.pointerId);}catch{}charge();});for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])target.addEventListener(event,release);target.addEventListener('contextmenu',e=>e.preventDefault());}hold.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)charge();}});hold.addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();release();}});const accessible=button('Try lift without holding',()=>charge(),'fj-btn fj-quiet fj-accessible');accessible.textContent='Tap to lift';accessible.setAttribute('aria-label','Try lift without holding');const music=button('Play music',()=>{music.hidden=true;playMusic();},'fj-btn fj-quiet fj-music');music.hidden=true;hammerBody.append(art,add(make('div','fj-controls'),make('div','fj-muted fj-count'),make('div','fj-paths'),hold,accessible,music));renderPaths(getHammerProgress());refreshHammerDot();hammer.showModal();}
+ const resultMs=reduced?30:progress.ready?(visual?.active?7050:(stumble?8400:6800)):3000;
+ if(progress.ready)visual?.success(resultMs);else visual?.fail(resultMs);
+ resultTimer=setTimeout(()=>{if(!hammer.open)return;visual?.finish(progress.ready);hammer.classList.remove('is-lifting','is-stumble','is-failing');hammer.classList.add(progress.ready?'is-lifted':'is-grounded');playing=false;showResult(progress);},resultMs);
+ },holdMs);}
+function release(){if(!holding)return;holding=false;clearTimeout(holdTimer);holdTimer=null;hammer3D?.release();hammer?.classList.remove('is-holding');}
+function renderPaths(progress){const paths=hammerBody.querySelector('.fj-paths');paths.replaceChildren();for(const r of progress.rows){const row=add(make('div','fj-path'+(r.met?' is-met':'')),make('span','',r.name),make('b','',`${r.name==='Total Skill XP'?r.value:Math.min(r.value,r.target)}/${r.target}${r.met?' ✓':''}`));row.style.setProperty('--fj-path-progress',Math.max(0,Math.min(100,r.value/Math.max(1,r.target)*100))+'%');paths.append(row);}const count=hammerBody.querySelector('.fj-count');count.replaceChildren(make('span','',`Tier ${progress.tier}`),make('span','',`${progress.met}/4 · All required`));}
+export function openHammer(){styles();if(!hammer){[hammer,hammerBody]=dialog('fj-hammer','fj-trial');hammer.addEventListener('close',()=>{if(!hammer.open)clearTrial();});hammer.addEventListener('cancel',clearTrial);}if(hammer.open)return;clearTrial();hammerBody.replaceChildren();title(hammerBody,'','Mjolnir',()=>{clearTrial();hammer.close();});const art=make('div','fj-scene');art.innerHTML=scene;const cloud=make('div','fj-result');cloud.setAttribute('role','status');cloud.setAttribute('aria-live','polite');const hold=button('',()=>{},'fj-btn fj-hold');hold.append(make('span','','Hold to lift'));hold.setAttribute('aria-label','Hold to lift Mjolnir');for(const target of [hold,art]){target.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;try{target.setPointerCapture(e.pointerId);}catch{}charge();});for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])target.addEventListener(event,release);target.addEventListener('contextmenu',e=>e.preventDefault());}hold.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)charge();}});hold.addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();release();}});const accessible=button('Try lift without holding',()=>charge(),'fj-btn fj-quiet fj-accessible');accessible.textContent='Tap to lift';accessible.setAttribute('aria-label','Try lift without holding');const music=button('Play music',()=>{music.hidden=true;playMusic();},'fj-btn fj-quiet fj-music');music.hidden=true;hammerBody.append(art,add(make('div','fj-controls'),cloud,make('div','fj-muted fj-count'),make('div','fj-paths'),hold,accessible,music));renderPaths(getHammerProgress());refreshHammerDot();hammer.showModal();void mountHammer3D(art);}
 if(typeof window!=='undefined')window.addEventListener('pagehide',clearTrial);
 function svgIcon(paths,cls=''){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');if(cls)svg.setAttribute('class',cls);for(const d of paths){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);svg.append(p);}return svg;}
 function install(){styles();const account=get('account'),nav=document.querySelector('.top-navbar .nav-right');
