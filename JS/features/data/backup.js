@@ -1,9 +1,8 @@
+import {chooseAudio, exportAudio} from './backup-audio.js';
 import { exportCapsules } from '../time-capsule/model.js';
 /**
  * StandOut complete backup creation and JSON download.
- * LocalStorage is captured in full; feature-owned IndexedDB data is added
- * through the corresponding feature APIs. Custom audio is intentionally
- * excluded, matching the historical complete-backup contract.
+ * Custom music and tones are optional.
  */
 import { customCards } from "../cards/custom-cards.js";
 import { background } from "../background/background.js";
@@ -65,7 +64,7 @@ function getISTFileStamp(date = new Date()) {
     return `${values.year}-${values.month}-${values.day}-${values.hour}-${values.minute}-${values.second}`;
 }
 
-async function createBackupPayload() {
+async function createBackupPayload(includeAudio = false) {
     // Persist the current mission/skill/goal HTML before reading storage.
     window.saveData?.();
 
@@ -74,7 +73,9 @@ async function createBackupPayload() {
         background.loadCustomBackground()
     ]);
 
+    const customAudio = includeAudio === true ? await exportAudio() : [];
     return {
+        ...(customAudio.length ? {customAudio} : {}),
         backupVersion: BACKUP_VERSION,
         backupType: BACKUP_TYPE,
         createdAt: new Date().toISOString(),
@@ -94,16 +95,32 @@ async function createBackupPayload() {
             runtimeState: true,
             customCards: true,
             customBackground: true,
-            customAudio: false
+            customAudio: customAudio.length > 0
         }
     };
 }
 
+let downloading = false;
 async function downloadStandOutBackup() {
+    if (downloading) return false;
+    downloading = true;
     try {
-        const backup = await createBackupPayload();
-        const json = JSON.stringify(backup, null, 2);
-        const blob = new Blob([json], { type: "application/json" });
+        const choice = await chooseAudio();
+        if (choice === "cancel") return false;
+        const backup = await createBackupPayload(choice === "yes");
+        // Avoid a second large string containing every track.
+        const {customAudio, ...data} = backup;
+        const parts = [JSON.stringify(data, null, 2).slice(0, -1)];
+        if (customAudio) {
+            parts.push(',"customAudio":[');
+            customAudio.forEach(({base64, ...meta}, i) => {
+                if (i) parts.push(',');
+                parts.push(JSON.stringify(meta).slice(0,-1), ',"base64":"', base64, '"}');
+            });
+            parts.push(']');
+        }
+        parts.push('}');
+        const blob = new Blob(parts, {type:"application/json"});
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
@@ -112,9 +129,11 @@ async function downloadStandOutBackup() {
         link.click();
         try { localStorage.setItem("standoutLastBackupDownloadAt", new Date().toISOString()); } catch {}
         link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 
-        window.customAlert?.("Complete StandOut backup downloaded successfully.");
+        const count = customAudio?.length || 0;
+        window.customAlert?.(count ? `Backup download started with ${count} custom audio file${count===1?'':'s'}.` :
+            choice === "yes" ? "Backup download started. No saved custom music or tones were found." : "Backup download started without custom music.");
         console.info("[StandOut Backup] Backup created.", {
             backupVersion: BACKUP_VERSION,
             localStorageKeys: Object.keys(backup.localStorage).length,
@@ -124,9 +143,9 @@ async function downloadStandOutBackup() {
         return backup;
     } catch (error) {
         console.error("[StandOut Backup] Backup failed:", error);
-        window.customAlert?.("Could not create a complete backup. Check the console for details.");
+        window.customAlert?.("Backup failed. Check storage space or try backing up without music.");
         return false;
-    }
+    } finally { downloading = false; }
 }
 
 export const backupFeature = Object.freeze({

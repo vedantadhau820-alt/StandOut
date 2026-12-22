@@ -7,16 +7,37 @@ const btn=(txt,fn,cls='sw-button')=>{const b=el('button',cls,txt);b.type='button
 const select=(options,value,change,label)=>{const s=el('select','sw-input');s.setAttribute('aria-label',label);for(const [v,t] of options){const o=el('option','',t);o.value=v;s.append(o);}s.value=value;s.addEventListener('change',()=>change(s.value));return s;};
 const label=(text,node)=>append(el('label','sw-field'),el('span','',text),node);
 const ptext=t=>el('p','sw-muted',t);
-let prefs=normalize(read(KEY,{})),sleepSettings=normalizeSleep(prefs.sleep),dialog,body,heading,nav,launcher,view='stars',notice='',returnFocus,universe=null,saveWarning,dirty=false;
+let prefs=normalize(read(KEY,{})),sleepSettings=normalizeSleep(prefs.sleep),dialog,body,heading,launcher,view='stars',notice='',returnFocus,universe=null,saveWarning,dirty=false;
 let camera={x:0,y:0,z:1},selectedId=null,filter='all',fitted=false;
 function save(){if(window.reloadAfterAlert)return false;prefs.sleep=sleepSettings;try{localStorage.setItem(KEY,JSON.stringify(prefs));dirty=false;notice='';if(saveWarning)saveWarning.hidden=true;return true;}catch{dirty=true;notice='Could not save new stars or settings. Check available storage and export a backup.';if(saveWarning){saveWarning.textContent=notice;saveWarning.hidden=false;}return false;}}
 function collect(){if(window.reloadAfterAlert)return;const changed=capture(prefs,snapshot());if(changed||dirty)save();if(changed)universe?.refresh();}
 const sleep=new SleepTimer(updateSleepStatus);
 function formatTime(n){const h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;return (h?`${h}:`:'')+`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;}
-function updateSleepStatus(){const clock=$('sw-sleep-clock'),status=$('sw-sleep-status'),play=$('sw-sleep-play'),mini=$('sw-sleep-mini'),track=$('sw-sleep-track');if(clock)clock.textContent=formatTime(sleep.active?sleep.remaining():sleepSettings.minutes*60);if(status)status.textContent=sleep.status;if(play)play.textContent=sleep.active||sleep.loading?'Stop':'Start timer';if(mini)mini.textContent=sleep.active?'☾ '+formatTime(sleep.remaining()):'☾ Sleep Timer';if(track)track.textContent=sleep.active||sleep.loading?sleep.track:'';const picker=$('sw-sleep-track-picker');if(picker)picker.value=String(sleep.active||sleep.loading?sleep.index:sleep.startIndex);if(body&&view==='sleep')for(const n of body.querySelectorAll('[data-sleep-lock]'))n.disabled=sleep.active||sleep.loading;}
-function setView(v){view=v;render();body.scrollTop=0;}
-function open(v){if(!dialog)return;collect();if(!dialog.open){returnFocus=document.activeElement;dialog.showModal();}setView(v);}
-function render(){universe?.destroy();universe=null;heading.textContent=view==='stars'?'Constellations':'Sleep Timer';dialog.classList.toggle('sw-universe-dialog',view==='stars');nav.replaceChildren(...[['stars','✧  Constellations'],['sleep','☾  Sleep Timer']].map(([v,t])=>{const b=btn(t,()=>setView(v),'sw-tab');b.setAttribute('aria-pressed',String(view===v));return b;}));body.replaceChildren();body.classList.toggle('sw-universe-body',view==='stars');saveWarning=el('p','sw-notice',notice);saveWarning.hidden=!notice;if(view==='stars')renderUniverse();else renderSleep();body.append(saveWarning);}
+function updateSleepStatus(){
+ const clock=$('sw-sleep-clock'),status=$('sw-sleep-status'),play=$('sw-sleep-play'),mini=$('sw-sleep-mini'),track=$('sw-sleep-track');if(clock)clock.textContent=formatTime(sleep.active?sleep.remaining():sleepSettings.minutes*60);if(status)status.textContent=sleep.status;if(play)play.textContent=sleep.active||sleep.loading?'Stop':'Start timer';if(mini)mini.textContent=sleep.active?'☾ '+formatTime(sleep.remaining()):'☾ Sleep Timer';if(track)track.textContent=sleep.active||sleep.loading?sleep.track:'';const picker=$('sw-sleep-track-picker');if(picker)picker.value=String(sleep.active||sleep.loading?sleep.index:sleep.startIndex);if(body&&view==='sleep')for(const n of body.querySelectorAll('[data-sleep-lock]'))n.disabled=sleep.active||sleep.loading;}
+const panels=new Map();
+function createPanel(kind,id,title){
+ const panel=el('dialog','sw-dialog'),label=el('h2','',title),area=el('div','sw-body');
+ panel.id=id;label.id=id+'-title';panel.setAttribute('aria-labelledby',label.id);
+ const close=btn('×',()=>panel.close(),'sw-close');close.setAttribute('aria-label','Close '+title);
+ panel.append(append(el('div','sw-header'),append(el('div'),el('div','sw-kicker','STANDOUT'),label),close),area);
+ panel.classList.toggle('sw-universe-dialog',kind==='stars');
+ panel.addEventListener('click',e=>{if(e.target===panel)panel.close();});
+ panel.addEventListener('close',()=>{
+  if(panel.open)return;
+  if(kind==='stars'){universe?.destroy();universe=null;}
+  area.replaceChildren();
+  if(dialog===panel&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+ });
+ document.body.append(panel);panels.set(kind,{panel,label,area});
+}
+function open(v){
+ if(dialog?.open||!panels.has(v))return;
+ collect();returnFocus=document.activeElement;view=v;
+ const entry=panels.get(v);dialog=entry.panel;heading=entry.label;body=entry.area;
+ dialog.showModal();render();body.scrollTop=0;
+}
+function render(){universe?.destroy();universe=null;body.replaceChildren();body.classList.toggle('sw-universe-body',view==='stars');saveWarning=el('p','sw-notice',notice);saveWarning.hidden=!notice;if(view==='stars')renderUniverse();else renderSleep();body.append(saveWarning);}
 function renderUniverse(){
  const meta=el('span','sw-universe-count'),filterSelect=select([['all','All stars'],...Object.entries(TYPES).map(([k,t])=>[k,t[0]])],filter,v=>{filter=v;selectedId=null;draw();details();},'Filter stars');
  const latest=btn('Latest',()=>{const items=visible();const s=items.at(-1);if(s){selectedId=s.id;camera.x=s.x;camera.y=s.y;camera.z=Math.max(camera.z,1);draw();details();}},'sw-button');
@@ -76,7 +97,10 @@ function renderSleep(){
  }
  settings.append(label('Duration',duration));const volume=el('span','sw-muted',`${sleepSettings.volume}%`);settings.append(append(el('div','sw-sleep-volume'),append(el('div','sw-row'),el('span','','Volume'),volume),range(sleepSettings.volume,v=>{sleepSettings.volume=v;volume.textContent=`${v}%`;sleep.setVolume(v);save();},'Sleep volume')));body.append(settings);updateSleepStatus();
 }
-function init(){if($('sw-worlds-dialog'))return;currentShape();if(!$('sw-sleep-css')){const link=el('link');link.id='sw-sleep-css';link.rel='stylesheet';link.href='CSS/sleep-timer.css';document.head.append(link);}const anchor=$('missionProgressCounters');if(!anchor)return;dialog=el('dialog','sw-dialog');dialog.id='sw-worlds-dialog';dialog.setAttribute('aria-labelledby','sw-title');heading=el('h2','','Constellations');heading.id='sw-title';const close=btn('×',()=>dialog.close(),'sw-close');close.setAttribute('aria-label','Close');nav=el('div','sw-tabs');body=el('div','sw-body');dialog.append(append(el('div','sw-header'),append(el('div'),el('div','sw-kicker','STANDOUT · WORLDS'),heading),close),nav,body);document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});dialog.addEventListener('close',()=>{universe?.destroy();universe=null;if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});});launcher=el('div','sw-launcher');const mini=btn('☾ Sleep Timer',()=>open('sleep'));mini.id='sw-sleep-mini';launcher.append(btn('✧ Constellations',()=>open('stars')),mini);($('soWrappedShortcut')||anchor).after(launcher);
+function init(){if($('sw-worlds-dialog'))return;currentShape();if(!$('sw-sleep-css')){const link=el('link');link.id='sw-sleep-css';link.rel='stylesheet';link.href='CSS/sleep-timer.css';document.head.append(link);}const anchor=$('missionProgressCounters');if(!anchor)return;createPanel('stars','sw-stars-dialog','Constellations');
+ createPanel('sleep','sw-worlds-dialog','Sleep Timer');
+ dialog=panels.get('stars').panel;
+ launcher=el('div','sw-launcher');const mini=btn('☾ Sleep Timer',()=>open('sleep'));mini.id='sw-sleep-mini';const stars=btn('✧ Constellations',()=>open('stars'));stars.id='sw-stars-launch';launcher.append(stars,mini);($('soWrappedShortcut')||anchor).after(launcher);
  const run=()=>{collect();const focusAudio=window.StandOutCore?.music?.audio||window.music;focusAudio?.addEventListener?.('play',()=>{if(sleep.active||sleep.loading)sleep.stop('Stopped for focus music');});window.setInterval(()=>{if(!document.hidden){collect();if($('welcomeIntro')&&(sleep.active||sleep.loading))sleep.stop('Stopped for intro');}},2000);};if(document.readyState==='complete')run();else window.addEventListener('load',run,{once:true});
  window.addEventListener('standout:focus-change',()=>{const a=read('standout_focus_v1',{}).active;if(a?.status==='running'&&a.phase==='focus'&&(sleep.active||sleep.loading))sleep.stop('Stopped for focus mode');});window.addEventListener('standout:focus-finished',collect);
  document.addEventListener('play',e=>{if(e.target===window.music&&(sleep.active||sleep.loading))sleep.stop('Stopped for focus music');},true);

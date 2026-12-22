@@ -1,5 +1,5 @@
 /* STANDOUT SUPER POWERS */
-const CACHE_NAME = "Standout-v3.0 beta.";
+const CACHE_NAME = "Standout-v3.0-audio-backup";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
@@ -54,6 +54,14 @@ const APP_SHELL = [
   "/manifest.json",
   "/documentation.html",
   "/standout-guide.html",
+  "/JS/standout-guide.js",
+  "/CSS/attention.css",
+  "/JS/features/attention.js",
+  "/JS/features/account-level/index.js",
+  "/JS/features/account-level/model.js",
+  "/JS/features/account-level/config.js",
+  "/JS/features/account-level/rewards.js",
+  "/JS/features/account-level/style.css",
   "/drop-info.html",
 
   // well-known
@@ -161,6 +169,7 @@ const APP_SHELL = [
   "/JS/features/data/reset-ui.js",
   "/JS/features/data/daily-cycle.js",
   "/JS/features/data/backup.js",
+  "/JS/features/data/backup-audio.js",
   "/JS/features/data/restore.js",
   "/JS/features/economy/points.js",
   "/JS/features/missions/management.js",

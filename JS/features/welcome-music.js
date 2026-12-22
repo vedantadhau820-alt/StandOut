@@ -18,10 +18,10 @@ function element(tag,cls,text){const el=document.createElement(tag);if(cls)el.cl
 function button(cls,text,fn){const el=element('button',cls,text);el.type='button';el.addEventListener('click',fn);return el;}
 function installWelcomeMusic(){
   if(document.getElementById('so-welcome-disc'))return;
-  const ready=document.getElementById('welcomeReadyBtn'),intro=document.getElementById('welcomeIntro');
+  const intro=document.getElementById('welcomeIntro');
   const focus=document.getElementById('timerScreen');
   let prefs=read(PREF_KEY,{});if(!prefs||typeof prefs!=='object')prefs={};
-  let visible=prefs.visible!==false, entered=!intro, armed=false, wantsMusic=visible, unavailable=false, objectURL=null, generation=0;
+  let visible=prefs.visible!==false, entered=!intro, wantsMusic=false, unavailable=false, objectURL=null, generation=0;
   let track=earnedSongs().find(s=>s.id===prefs.song)||THEME;
   const audio=new Audio();audio.preload='auto';audio.loop=true;audio.volume=.35;
   let priority=null;const blocked=()=>!!priority?.isBlocked();
@@ -60,7 +60,7 @@ function installWelcomeMusic(){
     // Preload a complete response for offline playback when possible. Never
     // replace a source after a playback attempt or switch to a stale song.
     fetch(url).then(r=>{if(!r.ok||r.status===206)throw Error('Unavailable');return r.blob();}).then(blob=>{
-      if(token!==generation||armed||entered||!blob.size||(blob.type&&!/^(audio\/|application\/octet-stream)/i.test(blob.type)))return;
+      if(token!==generation||entered||!blob.size||(blob.type&&!/^(audio\/|application\/octet-stream)/i.test(blob.type)))return;
       objectURL=URL.createObjectURL(blob);audio.src=objectURL;audio.load();
     }).catch(()=>{});
   }
@@ -76,14 +76,9 @@ function installWelcomeMusic(){
   function syncFocus(){if(inFocus()){audio.pause();if(dialog.open)dialog.close();}else if(blocked()){audio.pause();}else if(entered&&visible&&wantsMusic&&!unavailable&&audio.paused)play();update();}
   priority=createMediaPriority(audio,{onInterrupt:()=>{audio.pause();update();},onClear:syncFocus});
   let observer;
-  function enter(){if(!armed||entered||intro?.isConnected)return;entered=true;observer?.disconnect();try{audio.currentTime=0;}catch{}update();play();}
+  function enter(){if(entered||intro?.isConnected)return;entered=true;observer?.disconnect();update();}
   if(intro){observer=new MutationObserver(enter);observer.observe(document.body,{childList:true,subtree:true});}
   loadTrack(track);
-  if(ready)ready.addEventListener('click',()=>{
-    if(ready.disabled||armed)return;armed=true;
-    if(visible&&wantsMusic){audio.muted=true;try{Promise.resolve(audio.play()).then(()=>{if(!entered||!visible||!wantsMusic||inFocus()||blocked()){audio.pause();if(!entered)try{audio.currentTime=0;}catch{}}else play();}).catch(update);}catch{}}
-    enter();
-  },{capture:true});
   // Tap toggles playback; holding for 550ms opens the library. Do not let
   // the synthetic click after a hold also toggle the audio.
   let press=null,holdTimer=null,suppressClick=false;
@@ -103,7 +98,10 @@ function installWelcomeMusic(){
   audio.addEventListener('error',()=>{unavailable=true;update();});audio.addEventListener('canplay',()=>{unavailable=false;update();});
   if(focus)new MutationObserver(syncFocus).observe(focus,{attributes:true,attributeFilter:['hidden','style','class']});
   window.addEventListener('standout:music-reward',()=>{if(dialog.open)renderLibrary();});
-  window.addEventListener('pagehide',e=>{audio.pause();if(!e.persisted&&objectURL)URL.revokeObjectURL(objectURL);});
+  window.addEventListener('pagehide',e=>{wantsMusic=false;audio.pause();update();if(!e.persisted&&objectURL)URL.revokeObjectURL(objectURL);});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){wantsMusic=false;audio.pause();update();}
+  });
   window.addEventListener('pageshow',e=>{if(e.persisted)syncFocus();});
   update();
 }

@@ -25,11 +25,11 @@ const skillKey=el=>skillName(el);
 const missionKey=el=>String(el?.dataset?.missionId||JSON.stringify([el?.querySelector('.mission-text')?.textContent?.trim(),el?.dataset?.deadline]));
 const countdownKey=c=>JSON.stringify([c?.title,c?.date,c?.startTime]);
 const steps=[
- {name:'Goals',title:'Where do you want to go?',text:'Choose one goal that gives your efforts direction.',example:'Build my first Python project in 3 months.',hint:'Make it specific and give yourself a realistic deadline.',page:'goals',type:'goal',items:()=>goals().filter(g=>!g.achieved),key:goalKey,label:'Create a goal',field:'goalInput'},
- {name:'Skillset',title:'What do you need to learn?',text:'Add one skill that will help you reach your goal. Linked missions earn XP for that skill.',example:'Python programming',hint:'Start with one useful skill. You can add more later.',page:'skillset',type:'skill',items:skills,key:skillKey,label:'Add a skill',field:'skillInput'},
- {name:'Missions',title:'What can you do today?',text:'Turn your goal into a small, clear task you can finish.',example:'Practise Python for 25 minutes and solve one exercise.',hint:'Choose a category and link a skill if it fits.',page:'missions',type:'mission',items:missions,key:missionKey,label:'Create a mission',field:'missionInput'},
- {name:'Time Capsule',title:'Make a promise to yourself',text:'Record a message for your future self and open it at least 3 months from now.',example:'I hope to have built my first Python project. I promise to keep learning.',hint:'Record your voice or write a message. Review it before sealing.',type:'capsule',label:'Create a Time Capsule'},
- {name:'Countdown',title:'What date matters to you?',text:'Add an important event or deadline so you can plan ahead.',example:'Python project submission · 3 months from now',hint:'Use the time left to plan small steps and leave room for rest.',page:'time',type:'multi-time',items:countdownItems,key:countdownKey,label:'Set a countdown',field:'countdownTitle'}
+ {name:'Goals',title:'Where do you want to go?',text:'Choose one goal that gives your efforts direction.',example:'Make dinner for two this Sunday.',hint:'Make it specific and give yourself a realistic deadline.',page:'goals',type:'goal',items:()=>goals().filter(g=>!g.achieved),key:goalKey,label:'Create a goal',field:'goalInput'},
+ {name:'Skillset',title:'What do you need to learn?',text:'Add one skill that will help you reach your goal. Linked missions earn XP for that skill.',example:'Cooking',hint:'Start with one useful skill. You can add more later.',page:'skillset',type:'skill',items:skills,key:skillKey,label:'Add a skill',field:'skillInput'},
+ {name:'Missions',title:'What can you do today?',text:'Turn your goal into a small, clear task you can finish.',example:'Choose a recipe tonight and check the ingredients.',hint:'Choose a category and link a skill if it fits.',page:'missions',type:'mission',items:missions,key:missionKey,label:'Create a mission',field:'missionInput'},
+ {name:'Time Capsule',title:'Make a promise to yourself',text:'Record a message for your future self and open it at least 3 months from now.',example:'I’m learning to cook. I’ll try a new recipe every Sunday. What’s your favorite so far?',hint:'Record your voice or write a message. Review it before sealing.',type:'capsule',label:'Create a Time Capsule'},
+ {name:'Countdown',title:'What date matters to you?',text:'Add an important event or deadline so you can plan ahead.',example:'Sunday dinner · 7 pm',hint:'Use the time left to plan small steps and leave room for rest.',page:'time',type:'multi-time',items:countdownItems,key:countdownKey,label:'Set a countdown',field:'countdownTitle'}
 ];
 const FINAL_STEP=INTRO_COUNT+steps.length;
 
@@ -66,24 +66,27 @@ function styles(){if(get('fj-style'))return;const s=make('style');s.id='fj-style
 @media(max-height:500px) and (orientation:landscape){#fj-hammer .fj-body{height:auto;min-height:100%;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(220px,1fr);align-items:center;}#fj-hammer .fj-head{grid-column:1/-1;}#fj-hammer .fj-scene{min-height:245px;height:calc(100dvh - 80px);padding-top:47px;}#fj-hammer .fj-controls{align-self:center;}}
 
 
-/* Single-screen First Journey. The host app's normal forms stay unchanged. */
+/* Compact setup guide */
 #fj-onboarding{
+ --fj-accent:var(--so-text,var(--premium-accent,#8cb6ef));--fj-text:#edf1f9;
  --fj-page:var(--fj-bg);--fj-rule:color-mix(in srgb,var(--fj-text) 13%,transparent);
- --fj-muted:color-mix(in srgb,var(--fj-text) 76%,transparent);--fj-tint:color-mix(in srgb,var(--fj-accent) 13%,transparent);
- --fj-surface:color-mix(in srgb,var(--fj-text) 5%,var(--fj-page));
- --fj-side:clamp(17px,5.6vw,30px);--fj-gap:clamp(10px,2.2dvh,21px);
- position:fixed;inset:0;margin:auto;padding:0;width:min(540px,calc(100% - 32px));
- height:min(780px,calc(100dvh - 32px));max-width:none;max-height:none;overflow:hidden;
- border:1px solid var(--fj-rule);border-radius:18px;
- background:radial-gradient(ellipse at 50% 0%,var(--fj-tint),transparent 42%),var(--fj-page);
- color:var(--fj-text);
+ --fj-muted:color-mix(in srgb,var(--fj-text) 76%,var(--fj-bg));
+ --fj-tint:color-mix(in srgb,var(--fj-accent) 10%,var(--fj-bg));
+ --fj-surface:color-mix(in srgb,var(--fj-text) 5%,var(--fj-bg));
+ --fj-side:clamp(16px,5vw,24px);--fj-gap:14px;
+ width:min(424px,calc(100% - 36px));height:fit-content;max-width:none;
+ --fj-limit:min(620px,82vh);--fj-limit:min(620px,82dvh);
+ max-height:var(--fj-limit);overflow:hidden;border-radius:16px;
+ background:var(--fj-page);box-shadow:0 16px 58px #0005;text-align:left;
 }
-#fj-onboarding .fj-body{height:100%;min-height:0;padding:0;gap:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;}
-#fj-onboarding .fj-shell-head{padding:12px var(--fj-side) 4px;display:grid;gap:5px;}
-#fj-onboarding .fj-shell-top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;}
-#fj-onboarding .fj-brand{text-align:center;font-size:15px;font-weight:750;letter-spacing:-.025em;}
-#fj-onboarding .fj-shell-top .fj-btn{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border:0;background:transparent;color:var(--fj-text);border-radius:50%;font-size:25px;line-height:1;box-shadow:none;}
-#fj-onboarding .fj-shell-top .fj-btn[hidden]{visibility:hidden;display:grid;}
+#fj-onboarding::backdrop{background:#080e1a78;backdrop-filter:blur(3px)}
+#fj-onboarding .fj-body{padding:0;gap:0;display:flex;flex-direction:column;max-height:calc(var(--fj-limit) - 2px)}
+#fj-onboarding .fj-shell-head{background:transparent;position:static;box-shadow:none;text-align:left;flex:none;display:grid;gap:5px;padding:5px var(--fj-side) 10px}
+#fj-onboarding .fj-shell-top{display:flex;align-items:center;gap:6px;margin-right:-10px}
+#fj-onboarding .fj-brand{flex:1;font-size:13px;font-weight:650}
+#fj-onboarding .fj-shell-top .fj-btn{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border:0;background:transparent;color:var(--fj-muted);font-size:22px;font-weight:400}
+#fj-onboarding .fj-shell-top .fj-back{margin-left:-14px;margin-right:-10px;font-size:27px}
+#fj-onboarding .fj-shell-top .fj-btn[hidden]{display:none}
 #fj-onboarding .fj-progress{display:grid;gap:7px;}
 #fj-onboarding .fj-progress-label{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;color:var(--fj-muted);}
 #fj-onboarding .fj-progress-label strong{font-weight:650;color:var(--fj-text);}
@@ -91,12 +94,11 @@ function styles(){if(get('fj-style'))return;const s=make('style');s.id='fj-style
 #fj-onboarding .fj-progress-track span{flex:1;height:3px;border-radius:2px;background:var(--fj-rule);}
 #fj-onboarding .fj-progress-track .is-current{background:var(--fj-accent);}
 #fj-onboarding .fj-progress-track .is-past{background:color-mix(in srgb,var(--fj-accent) 55%,transparent);}
-#fj-onboarding .fj-viewport{position:relative;min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);place-items:center;overflow:hidden;padding:6px var(--fj-side);}
-#fj-onboarding .fj-content{min-width:0;width:100%;max-width:440px;display:flex;flex-direction:column;gap:var(--fj-gap);transform:scale(var(--fj-fit,1));transform-origin:center center;}
-#fj-onboarding .fj-content>*{flex:none;}
-#fj-onboarding .fj-headline{display:grid;gap:8px;text-align:center;}
-#fj-onboarding .fj-section-name{color:var(--fj-accent);font-size:11px;line-height:1.3;font-weight:750;letter-spacing:.12em;text-transform:uppercase;}
-#fj-onboarding h2.fj-screen-title{font-size:clamp(27px,7.6vw,38px);line-height:1.09;letter-spacing:-.048em;font-weight:730;margin:0;text-wrap:balance;overflow-wrap:anywhere;color:var(--fj-text);outline:none;}
+#fj-onboarding .fj-viewport{min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px var(--fj-side) 16px;scrollbar-width:thin}
+#fj-onboarding .fj-content{display:grid;gap:var(--fj-gap);overflow-wrap:anywhere}
+#fj-onboarding .fj-headline{display:grid;gap:7px}
+#fj-onboarding .fj-section-name{color:var(--fj-accent);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+#fj-onboarding h2.fj-screen-title{font-size:clamp(21px,5.8vw,24px);line-height:1.18;letter-spacing:-.035em;font-weight:700;margin:0;color:var(--fj-text);outline:none}
 #fj-onboarding p{margin:0;line-height:1.45;}
 #fj-onboarding .fj-lead{font-size:14px;color:var(--fj-muted);line-height:1.5;text-wrap:pretty;}
 #fj-onboarding .fj-story{display:grid;gap:12px;}
@@ -130,7 +132,7 @@ function styles(){if(get('fj-style'))return;const s=make('style');s.id='fj-style
 #fj-onboarding .fj-why strong{font-size:15px;}
 #fj-onboarding .fj-why p{font-size:13px;color:var(--fj-muted);}
 #fj-onboarding .fj-reflect{display:grid;gap:9px;}
-#fj-onboarding .fj-reflect>strong{display:none;}
+#fj-onboarding .fj-reflect>strong{font-size:14px}
 #fj-onboarding .fj-reflect-options{display:grid;gap:7px;}
 #fj-onboarding .fj-chip{background:var(--fj-surface);border:1px solid var(--fj-rule);text-align:left;color:var(--fj-text);min-height:44px;padding:10px 13px;}
 #fj-onboarding .fj-chip[aria-pressed=true]{background:var(--fj-tint);border-color:var(--fj-accent);}
@@ -140,40 +142,32 @@ function styles(){if(get('fj-style'))return;const s=make('style');s.id='fj-style
 #fj-onboarding .fj-research a{display:flex;align-items:center;min-height:44px;color:var(--fj-accent);text-decoration:none;font-size:13px;line-height:1.35;padding:7px 0;border-bottom:1px solid var(--fj-rule);}
 #fj-onboarding .fj-research a::after{content:'↗';margin-left:auto;padding-left:8px;}
 #fj-onboarding .fj-inline-action{color:var(--fj-accent);background:transparent;border:0;text-align:center;min-height:44px;padding:6px;}
-#fj-onboarding .fj-welcome-visual{display:grid;gap:6px;}
-#fj-onboarding .fj-welcome-row{display:grid;grid-template-columns:38px 1fr;align-items:center;gap:11px;padding:10px 12px;background:var(--fj-surface);border:1px solid var(--fj-rule);border-radius:10px;}
-#fj-onboarding .fj-welcome-row .fj-mark{width:38px;height:38px;display:grid;place-items:center;background:var(--fj-tint);border-radius:8px;}
-#fj-onboarding .fj-welcome-row strong{font-size:14px;}
-#fj-onboarding .fj-welcome-row p{font-size:12px;color:var(--fj-muted);margin-top:2px;line-height:1.3;}
-#fj-onboarding .fj-footer{padding:8px var(--fj-side) 12px;display:grid;gap:3px;}
-#fj-onboarding .fj-footer .fj-primary{display:flex;align-items:center;justify-content:center;position:relative;text-align:center;min-height:52px;width:100%;padding:10px 34px;font-size:15px;font-weight:730;border-radius:9px;}
-#fj-onboarding .fj-footer .fj-primary::after{content:'→';position:absolute;right:13px;font-size:19px;font-weight:500;}
-#fj-onboarding .fj-footer .fj-row{display:flex;justify-content:center;gap:6px;}
-#fj-onboarding .fj-footer .fj-link-btn{background:none;border:0;min-height:44px;width:auto;flex:1 1 0;color:var(--fj-muted);font-size:12px;line-height:1.2;padding:6px 3px;}
+#fj-onboarding .fj-options{display:grid;border-top:1px solid var(--fj-rule)}
+#fj-onboarding .fj-option{display:grid;grid-template-columns:32px 1fr 14px;align-items:center;gap:10px;text-align:left;padding:12px 0;border:0;border-bottom:1px solid var(--fj-rule);border-radius:0;background:none;color:var(--fj-text)}
+#fj-onboarding .fj-option svg{width:31px;height:31px;padding:6px;background:var(--fj-tint);color:var(--fj-accent);fill:none;stroke:currentColor;border-radius:8px}
+#fj-onboarding .fj-option small{display:block;margin-top:3px;font-size:12px;line-height:1.4;font-weight:400;color:var(--fj-muted)}
+#fj-onboarding .fj-option::after{content:'›';font-size:21px;color:var(--fj-muted);font-weight:400}
+#fj-onboarding .fj-footer{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;padding:10px var(--fj-side) 16px}
+#fj-onboarding .fj-footer .fj-primary{flex:1 1 125px;width:auto;min-height:44px;padding:10px 12px;font-size:14px;line-height:1.25}
+#fj-onboarding .fj-footer .fj-row{display:flex;order:-1;flex:0 1 auto;width:auto;margin:0}
+#fj-onboarding .fj-footer .fj-link-btn{background:none;border:0;color:var(--fj-muted);font-size:13px;padding:5px 6px}
+#fj-onboarding .fj-footer .fj-status{flex-basis:100%;order:-2}
+#fj-onboarding .fj-note{text-align:left}
+#fj-onboarding .fj-example-v3{padding:12px 14px;gap:7px;border:0;border-radius:9px}
+#fj-onboarding .fj-example-label .fj-mark{width:auto;height:auto;font-size:17px;color:var(--fj-accent);background:none}
+#fj-onboarding .fj-example-v3>strong{font-size:16px}
+@media(hover:hover){#fj-onboarding .fj-btn:hover{color:var(--fj-accent)}#fj-onboarding .fj-primary:hover{color:var(--fj-bg);filter:brightness(1.08)}}
 #fj-onboarding .fj-status{font-size:12px;line-height:1.35;text-align:center;color:var(--fj-text);overflow-wrap:anywhere;}
 #fj-onboarding .fj-btn:focus-visible,#fj-onboarding a:focus-visible,#fj-onboarding select:focus-visible{outline:2px solid var(--fj-accent);outline-offset:2px;}
 #fj-onboarding .fj-btn:disabled{opacity:.6;cursor:default;}
-@media(max-width:700px),(max-height:550px) and (pointer:coarse){
- #fj-onboarding{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;margin:0;}
- #fj-onboarding .fj-shell-head{padding-top:max(6px,env(safe-area-inset-top));}
- #fj-onboarding .fj-shell-head,#fj-onboarding .fj-viewport,#fj-onboarding .fj-footer{padding-left:max(var(--fj-side),env(safe-area-inset-left));padding-right:max(var(--fj-side),env(safe-area-inset-right));}
- #fj-onboarding .fj-footer{padding-bottom:max(10px,env(safe-area-inset-bottom));}
+@media(max-height:520px){
+ #fj-onboarding{--fj-limit:calc(100dvh - 36px);--fj-gap:9px}
+ #fj-onboarding .fj-shell-head,#fj-onboarding .fj-footer{padding-block:4px}
 }
-@media(max-height:670px){#fj-onboarding{--fj-gap:10px;}#fj-onboarding h2.fj-screen-title{font-size:clamp(25px,7vw,31px);}#fj-onboarding .fj-headline{gap:5px;}#fj-onboarding .fj-insight-row{padding:7px 0;}#fj-onboarding .fj-example-v3{padding:12px 14px;gap:8px;}#fj-onboarding .fj-example-v3>strong{font-size:17px;}#fj-onboarding .fj-welcome-row{padding:8px 10px;}}
-@media(max-height:480px) and (orientation:landscape){
- #fj-onboarding{width:min(100%,850px);height:100dvh;border-radius:0;--fj-gap:9px;}
- #fj-onboarding .fj-shell-head{gap:3px;padding-top:max(0px,env(safe-area-inset-top));padding-bottom:2px;}
- #fj-onboarding .fj-viewport{padding-top:1px;padding-bottom:1px;}
- #fj-onboarding .fj-content{max-width:740px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px 20px;}
- #fj-onboarding .fj-content .fj-headline{grid-column:1;grid-row:1/span 8;text-align:left;}
- #fj-onboarding .fj-content>*:not(.fj-headline){grid-column:2;}
- #fj-onboarding .fj-footer{grid-template-columns:1fr 1fr;align-items:center;padding-top:3px;}
- #fj-onboarding .fj-footer>.fj-status{grid-column:1/-1;}
- #fj-onboarding .fj-footer .fj-primary{min-height:44px;}
- #fj-onboarding .fj-insight-row{padding:4px 0;}
+@media(max-height:335px){
+ #fj-onboarding .fj-body{overflow:auto}
+ #fj-onboarding .fj-viewport{flex:none;overflow:visible}
 }
-
-
 #fj-onboarding .fj-reading{display:grid;gap:12px;}
 #fj-onboarding .fj-reading p{font-size:14px;line-height:1.58;color:var(--fj-text);}
 #fj-onboarding .fj-reading .fj-note{font-size:13px;color:var(--fj-muted);text-align:left;}
@@ -205,7 +199,8 @@ function styles(){if(get('fj-style'))return;const s=make('style');s.id='fj-style
 #fj-hammer .fj-scene,#fj-hammer .fj-scene.fj-3d-active{position:absolute;inset:0;z-index:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 43%,#14223a,#060911 76%);cursor:grab}
 #fj-hammer .fj-scene>svg{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;min-height:0;object-fit:contain;filter:none}
 #fj-hammer .fj-scene .fj-3d-stage{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:hidden;pointer-events:none;min-width:0}
-#fj-hammer .fj-scene.fj-3d-active>svg{visibility:hidden}
+#fj-hammer .fj-scene.fj-3d-active>svg,#fj-hammer .fj-scene[aria-busy=true]>svg{visibility:hidden}
+#fj-hammer .fj-scene[aria-busy=true]::after{content:'Loading Mjölnir…';color:#b8d5ef;font-size:13px;letter-spacing:.04em;position:absolute;top:45%;left:50%;transform:translateX(-50%)}
 #fj-hammer .fj-scene::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,#05070d62,transparent 17%,transparent 59%,#05070d8c 82%,#05070de0),radial-gradient(ellipse at 50% 43%,transparent 37%,#04070c22 74%,#04070c55)}
 /* Floating header; no toolbar background. */
 #fj-hammer .fj-head{position:absolute;inset:max(11px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) auto max(14px,env(safe-area-inset-left));z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
@@ -261,7 +256,7 @@ function enterApp(){
  try{window.showPage?.('missions');}catch{}
 }
 function finishGuide(openApp=false){
- journeyFitObserver?.disconnect();journeyFitObserver=null;
+
  resumeObserver?.disconnect();resumeObserver=null;
  const saved=save({status:'done',flow:FLOW_VERSION});
  // Only successful completion opens Missions. Dismiss and skip-setup simply close.
@@ -385,14 +380,14 @@ function progressHeader(){
  for(let i=0;i<total;i++)track.append(make('span',i===local?'is-current':i<local?'is-past':''));
  bar.append(heading,track);return bar;
 }
-let journeyFitObserver=null;
+
 function frame(section,name,description,showProgress=true,backAction=null){
- journeyFitObserver?.disconnect();journeyFitObserver=null;
+
  guideBody.replaceChildren();guide.scrollTop=0;
  const header=make('header','fj-shell-head');
  const back=button('‹',backAction||goBack,'fj-btn fj-back');back.setAttribute('aria-label','Previous screen');back.hidden=!backAction&&(!showProgress||step<0);if(back.hidden){back.tabIndex=-1;back.setAttribute('aria-hidden','true');}
  const exit=button('×',()=>finishGuide(),'fj-btn fj-exit');exit.setAttribute('aria-label','Exit setup');
- const top=add(make('div','fj-shell-top'),back,make('span','fj-brand','StandOut'),exit);
+ const top=add(make('div','fj-shell-top'),back,make('span','fj-brand','Setup guide'),exit);
  header.append(top);if(showProgress)header.append(progressHeader());
  const viewport=make('div','fj-viewport');
  const content=make('div','fj-content');content.setAttribute('role','region');content.setAttribute('aria-label','Setup instructions');
@@ -401,16 +396,7 @@ function frame(section,name,description,showProgress=true,backAction=null){
  if(section)headline.append(make('div','fj-section-name',section));headline.append(h);if(description)headline.append(make('p','fj-lead',description));content.append(headline);
  const footer=make('footer','fj-footer');
  viewport.append(content);guideBody.append(header,viewport,footer);
- // The entire slide stays in view, even on short screens or after a status message.
- // Normal sizes use the authored layout; only unusually cramped windows need scaling.
- const fit=()=>{
-  if(!guide.open||!content.isConnected||!viewport.clientHeight||!content.offsetHeight)return;
-  const style=getComputedStyle(viewport);
-  const available=viewport.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
-  content.style.setProperty('--fj-fit',String(Math.min(1,Math.max(.01,(available-2)/content.offsetHeight))));
- };
- if(typeof ResizeObserver==='function'){journeyFitObserver=new ResizeObserver(fit);journeyFitObserver.observe(viewport);journeyFitObserver.observe(content);}
- requestAnimationFrame(()=>{if(guide.open&&h.isConnected){fit();h.focus({preventScroll:true});}});
+ requestAnimationFrame(()=>{if(guide.open&&h.isConnected)h.focus({preventScroll:true});});
  return {content,footer};
 }
 function footerActions(footer,label,onClick,backLabel='Back',nextLabel='',nextAction=null){
@@ -448,12 +434,12 @@ function insightRows(rows){
 }
 function reflection(){
  const group=make('div','fj-reflect');
- group.append(make('strong','','What makes it harder for you to start?'));
+ group.append(make('strong','','What usually gets in your way?'));
  const options=make('div','fj-reflect-options');options.setAttribute('role','group');options.setAttribute('aria-label','Optional reflection');
  const result=make('p','fj-reflect-result');result.setAttribute('aria-live','polite');
  const choices=[
-  ['It feels too big','Try one small part of the task instead of the whole thing.'],
-  ['I get distracted','Choose one clear action before you open another app.'],
+  ['It feels too big','Pick a first step that takes two minutes. Stop there if you want.'],
+  ['I get distracted','Put your phone out of reach until you finish one small step.'],
   ['I feel tired','Give yourself room to rest or choose a smaller task.']
  ];
  const buttons=[];
@@ -466,24 +452,6 @@ function reflection(){
  group.append(options,result);choose(reflectionChoice);
  return group;
 }
-function methodRows(){
- const group=make('div','fj-insight-list');
- for(const [mark,name,description] of [
-  ['↗','Direction','Set a goal and choose the skills you need.'],
-  ['✓','Action','Use missions to make the next step clear.'],
-  ['＋','Progress','Track completed missions and skill XP.'],
-  ['◷','Perspective','Use a countdown and Time Capsule to keep your future in mind.']
- ]){
-  const symbol=make('span','fj-mark',mark);symbol.setAttribute('aria-hidden','true');
-  group.append(add(make('div','fj-insight-row fj-method-row'),symbol,add(make('div','fj-method-copy'),make('strong','',name),make('p','',description))));
- }
- return group;
-}
-function showReflection(){
- const {content,footer}=frame('The psychology','What gets in your way?','Choose what feels familiar. This is optional.',true,renderIntro);
- content.append(reflection());
- footerActions(footer,'Back to lesson',renderIntro,'');
-}
 function showResearch(back=renderIntro){
  if(typeof back!=='function')back=renderIntro;
  const {content,footer}=frame('The neuroscience','Research behind it','Explore the studies behind these ideas.',true,back);
@@ -491,18 +459,9 @@ function showResearch(back=renderIntro){
  footerActions(footer,'Back',back,'');
 }
 const introReading=[
- [
-  {title:'Why we avoid the things we care about',paragraphs:['Imagine opening a book to study for an important exam. The topic feels difficult, and you worry about how much is left. Watching a video offers instant relief. Suddenly the exam is still there, but the time you had is gone.','Procrastination is not simply a lack of ambition. Sometimes we are trying to escape the discomfort of doing something uncertain, boring or stressful. Relief in the present can come at a cost to our future self.'],takeaway:'Notice the feeling behind the delay, rather than judging yourself.'},
-  {title:'Make the first step easier',paragraphs:['A vague task such as “study everything” asks you to make many decisions before you start. A specific action like “read the first two pages and write one question” gives you a beginning.','You can also choose when and where to start. Put distracting apps aside, prepare the materials and give yourself a short, realistic session. If you are genuinely tired, a break may be the right choice.'],takeaway:'Try making the next action smaller, clearer and easier to begin.'}
- ],
- [
-  {title:'Give your effort a direction',paragraphs:['StandOut starts with a goal, because a long list of tasks means little if you do not know why you are doing them. Choose something meaningful and realistic, then identify one or two skills that will help you get there.','Turn those skills into missions. Instead of “learn Python”, write “practise one loop and solve a problem after class”. Link the mission to a skill so your progress reflects what you have practised.'],takeaway:'Goal → skill → mission. Your plan should tell you what to do next.'},
-  {title:'Make progress visible, not stressful',paragraphs:['Masteries, skill XP and mission history can help you see progress that is otherwise easy to miss. A countdown helps you plan around an important date; a Time Capsule gives your future self a reminder of why you started.','Review your plans occasionally and adjust what is not working. Daily routines can help, but not every day needs to look the same. Rewards and streaks are optional feedback, not a judgement of your worth.'],takeaway:'Use StandOut to support your life, not to turn every moment into a task.'}
- ],
- [
-  {title:'Why now feels more important than later',paragraphs:['The brain considers the expected benefits, effort and delay of different choices. An immediate reward can seem more valuable than a larger reward that is far away. Research on procrastination suggests that effort expected in the future can feel less costly than effort required now.','That does not mean we are controlled by a single brain chemical. Feelings, context, goals and the difficulty of a task all matter.'],takeaway:'Make the first action clear and manageable so that beginning feels less costly.'},
-  {title:'How feedback supports learning',paragraphs:['Dopamine has several roles in the brain. Some dopamine signals reflect the difference between an expected reward and what actually happens, which helps with learning. It is not simply a “pleasure chemical” or a measure of willpower.','Specific action plans and monitoring progress can support goal achievement. StandOut uses these ideas by linking small actions to larger goals and showing progress over time.'],takeaway:'These are research-informed design ideas, not a claim that StandOut rewires your brain.'}
- ]
+ [{title:'The relief is real',paragraphs:['You sit down to start. One look at the work and you reach for your phone. For a moment, the pressure lifts.','That little bit of relief can make you reach for your phone again the next time a task feels hard.'],takeaway:'Try opening the book and reading one paragraph. You can decide about the next one afterwards.'}],
+ [{title:'Give tomorrow a starting point',paragraphs:['“Learn to cook” leaves you wondering what to do. “After breakfast, pick a recipe with three ingredients” gives you a place to start.'],takeaway:'Choose a time and a first action you can picture yourself doing.'}],
+ [{title:'What did you expect?',paragraphs:['Suppose you expect a recipe to take an hour. You try the first step and finish it in five minutes. Next time you have a better idea of what it takes.','Some dopamine signals help the brain learn from differences between what we expect and what happens. An XP number simply records progress.'],takeaway:'After one mission, ask what felt easier or harder than you expected.'}]
 ];
 function readMoreIntro(page=0){
  const pages=introReading[step];if(!pages)return renderIntro();
@@ -519,27 +478,17 @@ function introLinks(...actions){
  const row=make('div','fj-intro-links');for(const [label,fn] of actions)row.append(button(label,fn,'fj-btn fj-inline-action'));return row;
 }
 function renderIntro(){
- let ui;
  const skip=()=>{step=INTRO_COUNT;persistStep();renderGuide();};
+ let ui;
  if(step===0){
-  ui=frame('The psychology','Why is starting so hard?','You can care about a goal and still put off the work. What makes opening your phone easier than opening your book?');
-  const cycle=make('div','fj-cycle');
-  for(const [i,[mark,label]] of [['!','Task feels hard'],['◷','Quick relief'],['↻','Work remains']].entries()){
-   if(i){const arrow=make('span','fj-cycle-arrow','→');arrow.setAttribute('aria-hidden','true');cycle.append(arrow);}
-   const icon=make('span','fj-mark',mark);icon.setAttribute('aria-hidden','true');
-   cycle.append(add(make('div','fj-cycle-node'),icon,make('span','',label)));
-  }
-  ui.content.append(add(make('div','fj-story'),cycle,lessonNote('Avoiding a difficult task can make us feel better for a moment. But relief fades, and the task is still there. Make your first step small enough to begin.')),introLinks(['Read more',()=>readMoreIntro()],['What gets in my way?',showReflection]));
+  ui=frame('Psychology','“Just one more video.”','You promised to cook on Sunday. You open your phone to find a recipe. Ten minutes later, you’re still scrolling.');
+  ui.content.append(lessonNote('Picking a meal feels like work. Scrolling gives you a little relief, so it’s tempting to keep going.'),reflection(),introLinks(['Why this happens',()=>readMoreIntro()]));
  }else if(step===1){
-  ui=frame('The StandOut approach','Make starting easier.','A goal gives you direction. A skill gives you something to learn. A mission gives you something you can actually do today.');
-  ui.content.append(methodRows(),lessonNote('You do not need to set up everything at once. Start with a useful goal and one achievable action.'),introLinks(['Read more',()=>readMoreIntro()]));
+  ui=frame('StandOut','What would you do first?','You don’t have to plan the whole dinner right now. Start with one decision.');
+  ui.content.append(insightRows([['Goal','Make dinner for two on Sunday.'],['Skill','Learn to cook a simple meal.'],['Mission','Tonight, choose one recipe and check the ingredients.']]),introLinks(['How to plan a mission',()=>readMoreIntro()]));
  }else{
-  ui=frame('The neuroscience','Why the easy choice can win','Our choices depend on expected reward, effort and time. Something enjoyable right now can feel more compelling than a benefit far in the future.');
-  ui.content.append(insightRows([
-   ['Effort and delay','Avoiding effort can feel easier now, even if the result matters.'],
-   ['Reward learning','Some dopamine signals help us learn from unexpected rewards.'],
-   ['Planning and feedback','Specific plans and visible progress can help us follow through.']
-  ]),introLinks(['Read more',()=>readMoreIntro()],['Research sources',showResearch]));
+  ui=frame('Neuroscience','Why does “later” sound so good?','Your brain weighs the effort of starting now against a reward you might only enjoy on Sunday. The video gives you something right away.');
+  ui.content.append(lessonNote('Give yourself a finish line you can reach tonight. Once you pick a recipe, mark that mission complete. Now you can see what changed.'),introLinks(['How we learn',()=>readMoreIntro()],['Research sources',showResearch]));
  }
  footerActions(ui.footer,step===INTRO_COUNT-1?'Start setup':'Continue',goNext,'Back',step<INTRO_COUNT-1?'Skip introduction':'',skip);
 }
@@ -568,18 +517,15 @@ function existingControls(content,info){
 }
 function renderGuide(){
  if(step===-1){
-  const {content,footer}=frame('','Welcome to StandOut','Make your goals easier to act on, one step at a time.',false);
-  const card=make('div','fj-welcome-visual');
-  for(const [mark,cls,name,description] of [
-   ['?','','Understand the problem','Why starting is hard, and what helps.'],
-   ['→',' fj-mark-plan','Build your own system','Goals, skills, missions and time.']
-  ]){
-   const symbol=make('span','fj-mark'+cls,mark);symbol.setAttribute('aria-hidden','true');
-   card.append(add(make('div','fj-welcome-row'),symbol,add(make('div'),make('strong','',name),make('p','',description))));
-  }
-  content.append(card);
-  footerActions(footer,'Get started',()=>{step=0;persistStep();renderGuide();},'',"I'm a returning user",returner);
-  const row=footer.querySelector('.fj-row');row.prepend(button('Skip setup',()=>finishGuide(),'fj-btn fj-link-btn'));
+  const {content,footer}=frame('','Welcome to StandOut','Start with a goal, choose a skill and plan your first mission. You can skip any of the five steps.',false);
+  const start=index=>{step=index;persistStep();renderGuide();};
+  const options=make('div','fj-options');
+  for(const [name,detail,paths,action] of [
+   ['How StandOut works','Three short lessons on getting started.',['M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],()=>start(0)],
+   ['Returning user?','Restore your progress from a backup.',['M3 11a9 9 0 1 1 2 7','M3 5v6h6','M12 7v5l3 2'],returner]
+  ])options.append(add(button('',action,'fj-btn fj-option'),svgIcon(paths),add(make('span','',name),make('small','',detail))));
+  content.append(options);
+  footerActions(footer,'Start setup',()=>start(INTRO_COUNT),'','Skip setup',()=>finishGuide());
   return;
  }
  if(step<INTRO_COUNT){renderIntro();return;}
@@ -592,7 +538,7 @@ function renderGuide(){
  const mark=make('span','fj-mark',({goal:'◎',skill:'↗',mission:'✓',capsule:'◷','multi-time':'▦'})[info.type]);mark.setAttribute('aria-hidden','true');
  content.append(add(make('div','fj-example-v3'),add(make('div','fj-example-label'),mark,make('small','','Example')),make('strong','',info.example)),lessonNote(info.hint));
  
- footerActions(footer,info.label,()=>info.type==='capsule'?launchCapsule():launchForm(info),'Back',index===steps.length-1?'Skip & open app':'Skip step',goNext);
+ footerActions(footer,info.label,()=>info.type==='capsule'?launchCapsule():launchForm(info),'Back',index===steps.length-1?'Skip & finish':'Skip step',goNext);
 }
  
 // Optional cumulative milestones for a fictional challenge. No loss, deadlines or personal rating.
@@ -662,7 +608,11 @@ async function mountHammer3D(art){
  if(quality==='off')return;
  let stage=null;
  try{
-  const {createMjolnirScene}=await import('./mjolnir/scene-3d.js');
+  let timeout;
+  const {createMjolnirScene}=await Promise.race([
+   import('./mjolnir/scene-3d.js'),
+   new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Scene timeout')),5000);})
+  ]).finally(()=>clearTimeout(timeout));
   if(epoch!==hammer3DEpoch||!hammer?.open||holding||playing||!art.isConnected)return;
   stage=make('div','fj-3d-stage');art.prepend(stage);
   const fallback=()=>{if(epoch===hammer3DEpoch){hammer3D=null;art.classList.remove('fj-3d-active');stage?.remove();}};
@@ -678,7 +628,7 @@ function showResult(progress){const result=hammerBody.querySelector('.fj-result'
  else{result.append(make('h3','','Not yet'),make('p','fj-muted',`${progress.required-progress.met} more path${progress.required-progress.met===1?'':'s'} to unlock`));}
  const b=hammerBody.querySelector('.fj-hold');b.disabled=false;b.querySelector('span').textContent='Hold to lift';hammerBody.querySelector('.fj-accessible').disabled=false;
 }
-function charge(){if(playing||holding||!hammer?.open)return;stopMusic();hammer.classList.remove('is-lifted','is-grounded','is-stumble','is-failing');hammerBody.querySelector('.fj-result').replaceChildren();hammerBody.querySelector('.fj-music').hidden=true;holding=true;hammer.classList.add('is-holding');
+function charge(){if(hammerBody?.querySelector('.fj-scene[aria-busy=true]')||playing||holding||!hammer?.open)return;stopMusic();hammer.classList.remove('is-lifted','is-grounded','is-stumble','is-failing');hammerBody.querySelector('.fj-result').replaceChildren();hammerBody.querySelector('.fj-music').hidden=true;holding=true;hammer.classList.add('is-holding');
  const visual=hammer3D?.active?hammer3D:null;const reducedMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const holdMs=visual&&!reducedMotion?4750:1800;visual?.hold(holdMs);
  holdTimer=setTimeout(()=>{if(!holding||!hammer.open)return;holding=false;playing=true;hammer.classList.remove('is-holding');const progress=getHammerProgress();const b=hammerBody.querySelector('.fj-hold');b.disabled=true;b.querySelector('span').textContent=progress.ready?'Awakening…':'Testing…';hammerBody.querySelector('.fj-accessible').disabled=true;renderPaths(progress);
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -691,7 +641,13 @@ function charge(){if(playing||holding||!hammer?.open)return;stopMusic();hammer.c
  },holdMs);}
 function release(){if(!holding)return;holding=false;clearTimeout(holdTimer);holdTimer=null;hammer3D?.release();hammer?.classList.remove('is-holding');}
 function renderPaths(progress){const paths=hammerBody.querySelector('.fj-paths');paths.replaceChildren();for(const r of progress.rows){const row=add(make('div','fj-path'+(r.met?' is-met':'')),make('span','',r.name),make('b','',`${r.name==='Total Skill XP'?r.value:Math.min(r.value,r.target)}/${r.target}${r.met?' ✓':''}`));row.style.setProperty('--fj-path-progress',Math.max(0,Math.min(100,r.value/Math.max(1,r.target)*100))+'%');paths.append(row);}const count=hammerBody.querySelector('.fj-count');count.replaceChildren(make('span','',`Tier ${progress.tier}`),make('span','',`${progress.met}/4 · All required`));}
-export function openHammer(){styles();if(!hammer){[hammer,hammerBody]=dialog('fj-hammer','fj-trial');hammer.addEventListener('close',()=>{if(!hammer.open)clearTrial();});hammer.addEventListener('cancel',clearTrial);}if(hammer.open)return;clearTrial();hammerBody.replaceChildren();title(hammerBody,'','Mjolnir',()=>{clearTrial();hammer.close();});const art=make('div','fj-scene');art.innerHTML=scene;const cloud=make('div','fj-result');cloud.setAttribute('role','status');cloud.setAttribute('aria-live','polite');const hold=button('',()=>{},'fj-btn fj-hold');hold.append(make('span','','Hold to lift'));hold.setAttribute('aria-label','Hold to lift Mjolnir');for(const target of [hold,art]){target.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;try{target.setPointerCapture(e.pointerId);}catch{}charge();});for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])target.addEventListener(event,release);target.addEventListener('contextmenu',e=>e.preventDefault());}hold.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)charge();}});hold.addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();release();}});const accessible=button('Try lift without holding',()=>charge(),'fj-btn fj-quiet fj-accessible');accessible.textContent='Tap to lift';accessible.setAttribute('aria-label','Try lift without holding');const music=button('Play music',()=>{music.hidden=true;playMusic();},'fj-btn fj-quiet fj-music');music.hidden=true;hammerBody.append(art,add(make('div','fj-controls'),cloud,make('div','fj-muted fj-count'),make('div','fj-paths'),hold,accessible,music));renderPaths(getHammerProgress());refreshHammerDot();hammer.showModal();void mountHammer3D(art);}
+export function openHammer(){styles();if(!hammer){[hammer,hammerBody]=dialog('fj-hammer','fj-trial');hammer.addEventListener('close',()=>{if(!hammer.open)clearTrial();});hammer.addEventListener('cancel',clearTrial);}if(hammer.open)return;clearTrial();hammerBody.replaceChildren();title(hammerBody,'','Mjolnir',()=>{clearTrial();hammer.close();});const art=make('div','fj-scene');art.innerHTML=scene;const cloud=make('div','fj-result');cloud.setAttribute('role','status');cloud.setAttribute('aria-live','polite');const hold=button('',()=>{},'fj-btn fj-hold');hold.append(make('span','','Hold to lift'));hold.setAttribute('aria-label','Hold to lift Mjolnir');for(const target of [hold,art]){target.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;try{target.setPointerCapture(e.pointerId);}catch{}charge();});for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])target.addEventListener(event,release);target.addEventListener('contextmenu',e=>e.preventDefault());}hold.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)charge();}});hold.addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();release();}});const accessible=button('Try lift without holding',()=>charge(),'fj-btn fj-quiet fj-accessible');accessible.textContent='Tap to lift';accessible.setAttribute('aria-label','Try lift without holding');const music=button('Play music',()=>{music.hidden=true;playMusic();},'fj-btn fj-quiet fj-music');music.hidden=true;hammerBody.append(art,add(make('div','fj-controls'),cloud,make('div','fj-muted fj-count'),make('div','fj-paths'),hold,accessible,music));renderPaths(getHammerProgress());refreshHammerDot();art.setAttribute('aria-busy','true');
+ hold.disabled=accessible.disabled=true;
+ hammer.showModal();
+ void mountHammer3D(art).finally(()=>{
+  if(!art.isConnected)return;
+  art.removeAttribute('aria-busy');hold.disabled=accessible.disabled=false;
+ });}
 if(typeof window!=='undefined')window.addEventListener('pagehide',clearTrial);
 function svgIcon(paths,cls=''){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');if(cls)svg.setAttribute('class',cls);for(const d of paths){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);svg.append(p);}return svg;}
 function install(){styles();const account=get('account'),nav=document.querySelector('.top-navbar .nav-right');

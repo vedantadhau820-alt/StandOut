@@ -1,3 +1,21 @@
+// Apply the palette sampled by the main app without loading the account UI.
+function syncGuideTheme(){
+ const root=document.documentElement;
+ let theme,colors;
+ try{
+  theme=JSON.parse(localStorage.getItem('standoutAdaptiveThemeV1'));
+  colors=JSON.parse(localStorage.getItem('standout_guide_palette_v1'));
+ }catch{}
+ const valid=theme?.mode && theme.mode!=='original' && colors?.mode===theme.mode &&
+   [colors.bg,colors.panel,colors.text].every(value=>/^#[a-f0-9]{6}$/i.test(value));
+ for(const [key,value] of Object.entries({bg:colors?.bg,surface:colors?.panel,accent:colors?.text})){
+  if(valid)root.style.setProperty('--'+key,value);
+  else root.style.removeProperty('--'+key);
+ }
+}
+syncGuideTheme();
+window.addEventListener('pageshow',syncGuideTheme);
+window.addEventListener('storage',syncGuideTheme);
 /* Read-only guide library; no app storage, imports or network calls.
    Without JS, the linked articles remain accessible as a single page. */
 (() => {

@@ -1,3 +1,4 @@
+import {decodeAudio, restoreAudio} from './backup-audio.js';
 import { exportCapsules, decodeCapsules, replaceCapsules } from '../time-capsule/model.js';
 /**
  * StandOut complete backup validation and restore.
@@ -109,7 +110,7 @@ for (const [stateKey, storageKey] of Object.entries(runtimeKeys)) {
         // Use runtimeState.ownedCards only when the LocalStorage
         // backup does not contain ownedCards.
         if (
-            stateKey === "ownedCards" &&
+            (stateKey === "ownedCards" || stateKey === "soundSettings") &&
             Object.prototype.hasOwnProperty.call(values, storageKey)
         ) {
             continue;
@@ -183,9 +184,11 @@ async function restoreStandOutBackupFile() {
         const storagePayload = buildStoragePayload(backup);
         const capsulePayload = backup.timeCapsules === undefined ? null : decodeCapsules(backup.timeCapsules);
 
+        const audioFiles = decodeAudio(backup);
         const confirmed = window.confirm(
             "Restore this StandOut backup? Your current app data will be replaced. " +
-            "Custom audio is not included in backups."
+            (audioFiles.length ? `This will restore ${audioFiles.length} audio file(s), replacing matching tones.` :
+            "This file contains no custom music. Existing audio files will be kept.")
         );
         if (!confirmed) return false;
 
@@ -227,6 +230,7 @@ async function restoreStandOutBackupFile() {
 
             await replaceLocalStorage(storagePayload);
             if (capsulePayload !== null) await replaceCapsules(capsulePayload);
+            await restoreAudio(audioFiles);
         } catch (restoreError) {
             console.error("[StandOut Restore] Restore failed; rolling back:", restoreError);
             try {
