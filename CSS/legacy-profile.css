@@ -35,3 +35,338 @@
     object-position: center;
     border-radius: 50%;
 }
+/* StandOut Legacy Suite — shared dark surface, restrained theme accents.
+   Scoped to local Legacy Profile and Trophy Room. Wrapped keeps its own art. */
+#soLegacyDialog,#soTrophyDialog{
+ --suite-bg:#0b0e14;
+ --suite-panel:#12171f;
+ --suite-line:#ffffff14;
+ --suite-text:#edf1f6;
+ --suite-muted:#a0aab9;
+ --suite-accent:var(--premium-accent,var(--so-button,#a0c9b5));
+ color:var(--suite-text);
+ background:var(--suite-bg);
+ border:1px solid #ffffff1b;
+ border-radius:11px;
+ box-shadow:0 18px 72px #000a;
+ scrollbar-width:thin;
+}
+#soLegacyDialog .so-legacy-top,#soTrophyDialog .so-legacy-top{
+ min-height:52px;
+ padding:9px 14px;
+ background:var(--suite-bg);
+ border-bottom:1px solid var(--suite-line);
+ backdrop-filter:none;
+}
+#soLegacyDialog .so-legacy-top .so-legacy-kicker,#soTrophyDialog .so-legacy-top .so-legacy-kicker{display:none;}
+#soLegacyDialog .so-legacy-top h2,#soTrophyDialog .so-legacy-top h2{
+ font-size:17px;font-weight:650;letter-spacing:-.025em;margin:0;line-height:1.25;
+}
+#soLegacyDialog .so-legacy-close,#soTrophyDialog .so-legacy-close{
+ color:var(--suite-muted);background:none;border:0;box-shadow:none;
+ border-radius:4px;width:38px;height:38px;font-size:23px;line-height:1;
+}
+#soLegacyDialog .so-legacy-content,#soTrophyDialog .so-legacy-content{
+ padding:12px;gap:12px;
+}
+#soLegacyDialog .so-legacy-btn,#soTrophyDialog .so-legacy-btn{
+ font:inherit;font-size:12px;font-weight:600;line-height:1.3;
+ border:1px solid var(--suite-line);border-radius:6px;
+ background:var(--suite-panel);color:var(--suite-text);
+ min-height:38px;box-shadow:none;padding:8px 10px;
+}
+#soLegacyDialog .so-legacy-btn.primary,#soTrophyDialog .so-legacy-btn.primary{
+ background:color-mix(in srgb,var(--suite-accent) 13%,var(--suite-panel));
+ border-color:color-mix(in srgb,var(--suite-accent) 48%,transparent);
+ color:var(--suite-accent);
+}
+#soLegacyDialog .so-legacy-btn:focus-visible,#soTrophyDialog .so-legacy-btn:focus-visible,
+#soLegacyDialog summary:focus-visible{outline:2px solid var(--suite-accent);outline-offset:2px;}
+#soLegacyDialog .so-legacy-overview{gap:11px;grid-template-columns:minmax(0,1fr);}
+#soLegacyDialog .so-legacy-overview>.so-profile-hero:not(.tr-banner-fit){
+ border-radius:8px;padding:12px;
+}
+#soLegacyDialog .so-profile-hero .so-profile-bio:empty,
+#soLegacyDialog .so-profile-hero .so-profile-since:empty{display:none;}
+#soLegacyDialog .so-legacy-overview .so-profile-hero:not(.tr-banner-fit) .so-profile-bio{
+ color:var(--suite-text);font-size:13px;font-weight:600;padding:8px 0 0;
+}
+#soLegacyDialog .so-legacy-overview .so-profile-hero:not(.tr-banner-fit) .so-profile-since{display:none;}
+/* Unboxed, aligned statistics: six values, no six separate decorative cards. */
+#soLegacyDialog .so-legacy-overview-stats{
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:0;border:1px solid var(--suite-line);
+ border-radius:7px;overflow:hidden;background:var(--suite-panel);
+}
+#soLegacyDialog .so-legacy-overview-stats .so-legacy-stat{
+ min-width:0;border:0;border-radius:0;background:none;
+ padding:10px 9px;gap:3px;
+ border-right:1px solid var(--suite-line);
+ border-bottom:1px solid var(--suite-line);
+ align-items:center;text-align:center;
+}
+#soLegacyDialog .so-legacy-overview-stats .so-legacy-stat:nth-child(3n){border-right:0;}
+#soLegacyDialog .so-legacy-overview-stats .so-legacy-stat:nth-child(n+4){border-bottom:0;}
+#soLegacyDialog .so-legacy-overview-stats .so-legacy-stat strong{
+ color:var(--suite-text);font-size:19px;line-height:1.1;font-weight:680;font-variant-numeric:tabular-nums;
+}
+#soLegacyDialog .so-legacy-overview-stats .so-legacy-stat:first-child strong{color:var(--suite-accent);}
+#soLegacyDialog .so-legacy-overview-stats .so-legacy-stat span{
+ font-size:10px;color:var(--suite-muted);line-height:1.3;
+}
+#soLegacyDialog .so-profile-actions{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+}
+#soLegacyDialog .so-profile-actions .so-profile-action{
+ width:100%;margin:0;padding:8px 5px;
+ min-height:38px;white-space:normal;
+}
+#soLegacyDialog .so-profile-actions .so-trophy-entry{
+ background:color-mix(in srgb,var(--suite-accent) 13%,var(--suite-panel));
+ color:var(--suite-accent);border-color:color-mix(in srgb,var(--suite-accent) 40%,transparent);
+}
+#soLegacyDialog .so-legacy-overview>.so-legacy-panel,
+#soTrophyDialog .so-trophy-section{
+ border:0;border-top:1px solid var(--suite-line);
+ border-radius:0;padding:12px 0 0;background:none;
+}
+#soLegacyDialog .so-profile-section-head{
+ display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;
+}
+#soLegacyDialog .so-profile-section-head h3,#soTrophyDialog .so-trophy-section h3{
+ color:var(--suite-text);font-size:14px;font-weight:650;margin:0;
+}
+#soLegacyDialog .so-profile-section-head .so-profile-inline{
+ background:none;border:0;padding:4px 7px;font-size:11px;min-height:32px;color:var(--suite-accent);
+}
+#soLegacyDialog .so-profile-featured .so-profile-cards,
+#soTrophyDialog .so-profile-cards{gap:8px;}
+#soLegacyDialog .so-profile-card-art,#soTrophyDialog .so-profile-card-art{
+ display:block;border-radius:6px;border:1px solid var(--suite-line);
+}
+#soLegacyDialog .so-profile-card strong,#soTrophyDialog .so-profile-card strong{font-size:11px;font-weight:600;margin:0;}
+#soLegacyDialog .so-profile-card small{font-size:10px;color:var(--suite-muted);}
+#soLegacyDialog .so-profile-fold{
+ border-top:1px solid var(--suite-line);padding:0;min-width:0;
+}
+#soLegacyDialog .so-profile-fold>summary{
+ min-height:40px;display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;
+ font-weight:600;font-size:13px;
+}
+#soLegacyDialog .so-profile-fold>summary::-webkit-details-marker{display:none;}
+#soLegacyDialog .so-profile-fold>summary small{
+ margin-left:auto;font-size:11px;font-weight:500;color:var(--suite-muted);
+}
+#soLegacyDialog .so-profile-fold>summary::after{
+ content:"";width:7px;height:7px;border-right:1.5px solid var(--suite-muted);border-bottom:1.5px solid var(--suite-muted);
+ transform:rotate(45deg);margin:0 4px 3px 3px;
+}
+#soLegacyDialog .so-profile-fold[open]>summary::after{transform:rotate(225deg);margin-top:5px;}
+#soLegacyDialog .so-profile-fold[open]>:not(summary){padding:3px 0 8px;}
+#soLegacyDialog .so-profile-badges,#soTrophyDialog .so-profile-badges{
+ grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+}
+#soLegacyDialog .so-profile-badge,#soTrophyDialog .so-profile-badge{font-size:10px;color:var(--suite-muted);}
+#soLegacyDialog .so-profile-badge img,#soTrophyDialog .so-profile-badge img{max-width:56px;border-radius:5px;}
+#soLegacyDialog .so-profile-awards,#soTrophyDialog .so-trophy-milestones{max-height:none;gap:0;overflow:visible;}
+#soLegacyDialog .so-profile-award,#soTrophyDialog .so-profile-award{
+ padding:8px 3px;gap:9px;border-bottom:1px solid var(--suite-line);
+}
+#soLegacyDialog .so-profile-award small,#soTrophyDialog .so-profile-award small{margin-top:2px;color:var(--suite-muted);}
+#soLegacyDialog .so-profile-award>span,#soTrophyDialog .so-profile-award>span{color:var(--suite-accent);}
+#soLegacyDialog .so-profile-season{
+ display:flex;align-items:center;gap:7px;min-width:0;
+ font-size:11px;color:var(--suite-muted);border-top:1px solid var(--suite-line);padding:10px 0 2px;
+}
+#soLegacyDialog .so-profile-season strong{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--suite-text);font-weight:550;}
+#soLegacyDialog .so-legacy-muted,#soTrophyDialog .so-legacy-muted{color:var(--suite-muted);font-size:11px;}
+#soLegacyDialog .so-legacy-editor,#soTrophyDialog .so-legacy-editor{gap:10px;}
+#soLegacyDialog .so-legacy-input,#soTrophyDialog .so-legacy-input{
+ border:1px solid var(--suite-line);background:var(--suite-panel);border-radius:6px;color:var(--suite-text);font-size:13px;
+}
+#soLegacyDialog .so-editor-card,#soTrophyDialog .so-editor-card{border-radius:6px;border-color:var(--suite-line);}
+#soLegacyDialog .so-editor-card:has(input:checked),#soTrophyDialog .so-editor-card:has(input:checked){
+ border-color:var(--suite-accent);background:color-mix(in srgb,var(--suite-accent) 10%,transparent);
+}
+/* Trophy display — artwork first. Keep exhibit scripts and themed room controls intact. */
+#soTrophyDialog .so-trophy-room{
+ padding:14px 10px 15px;border-radius:8px;border-color:color-mix(in srgb,var(--room-trim) 66%,transparent);
+ background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--room-accent) 13%,transparent),transparent 65%),linear-gradient(145deg,var(--room-wall),var(--room-dark));
+ box-shadow:none;
+}
+#soTrophyDialog .so-room-wall{
+ border:0;border-radius:0;padding:0;background:none;box-shadow:none;
+}
+#soTrophyDialog .so-room-sign{display:none;}
+#soTrophyDialog .so-room-card-grid{gap:10px 9px;}
+#soTrophyDialog .so-room-slot{gap:4px;}
+#soTrophyDialog .so-room-frame{
+ padding:2px;border:1px solid var(--room-trim);border-radius:5px;
+ background:var(--room-dark);box-shadow:0 4px 12px #0008;
+}
+#soTrophyDialog .so-room-art{border-radius:3px;display:block;}
+#soTrophyDialog .so-room-empty{border-style:dashed;background:#0002;box-shadow:none;}
+#soTrophyDialog .so-room-name{font-size:10px;line-height:1.35;min-height:1.35em;}
+#soTrophyDialog .so-room-cabinet{
+ margin:12px 0 0;padding:10px 1px 0;
+ border:0;border-top:1px solid color-mix(in srgb,var(--room-trim) 50%,transparent);
+ border-radius:0;background:none;
+}
+#soTrophyDialog .so-room-cabinet h3{font-size:10px;letter-spacing:.075em;text-align:left;margin:0 0 7px;}
+#soTrophyDialog .so-room-shelf{gap:7px;}
+#soTrophyDialog .so-room-badge-art{max-width:50px;}
+#soTrophyDialog .so-room-floor{display:none;}
+#soTrophyDialog .so-room-controls{gap:6px;}
+#soTrophyDialog .so-room-controls>.so-legacy-btn{flex:1;min-width:0;}
+#soTrophyDialog .so-trophy-section h3{margin:0 0 9px;}
+#soTrophyDialog .so-legacy-content:has(>.so-trophy-room)>p.so-legacy-muted:last-child{display:none;}
+#soTrophyDialog .so-room-detail-art{border-radius:6px;}
+#soTrophyDialog.so-trophy-exhibition .so-trophy-room{background:var(--room-dark);border-color:transparent;padding-top:12px;}
+@media(max-width:360px){
+ #soLegacyDialog .so-legacy-content,#soTrophyDialog .so-legacy-content{padding:10px;gap:10px;}
+ #soLegacyDialog .so-profile-actions{gap:5px;}
+ #soLegacyDialog .so-profile-actions .so-profile-action{font-size:11px;}
+ #soLegacyDialog .so-legacy-overview-stats .so-legacy-stat{padding:8px 4px;}
+ #soTrophyDialog .so-room-card-grid{gap:8px 6px;}
+}
+@media(hover:hover){
+ #soLegacyDialog .so-legacy-btn:hover,#soTrophyDialog .so-legacy-btn:hover{border-color:color-mix(in srgb,var(--suite-accent) 65%,transparent);}
+}
+/* Avoid showing the same short badge collection twice. Full collection stays
+   available when more than six badges are owned. */
+#soTrophyDialog .so-trophy-section:has(.so-profile-badges):not(:has(.so-profile-badge:nth-child(7))){display:none;}
+#soTrophyDialog .so-room-cabinet:not(:has(.so-room-badge)){display:none;}
+
+/* Legacy layout hotfix — keep the actions and statistics together as a single
+   Attention Dashboard insertion anchor. Scope the resets to the profile. */
+#soLegacyDialog .so-legacy-overview > .so-profile-top-group{
+ display:grid;grid-template-columns:minmax(0,1fr);
+ width:100%;min-width:0;gap:11px;margin:0;padding:0;
+}
+#soLegacyDialog .so-profile-top-group > .so-legacy-overview-stats{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;min-width:0;
+}
+#soLegacyDialog .so-profile-top-group > .so-profile-actions{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-auto-flow:row;grid-auto-rows:minmax(44px,auto);
+ align-items:stretch;justify-items:stretch;gap:8px;
+ width:100%;min-width:0;margin:0;padding:0;
+}
+#soLegacyDialog .so-profile-top-group .so-profile-actions > button.so-profile-action{
+ position:relative;inset:auto;float:none;transform:none;translate:none;
+ display:flex;align-items:center;justify-content:center;
+ box-sizing:border-box;min-width:0;max-width:100%;width:100%;
+ height:auto;min-height:44px;margin:0;padding:8px 4px;
+ text-align:center;line-height:1.25;white-space:normal;overflow-wrap:anywhere;
+ letter-spacing:normal;text-transform:none;
+}
+#soLegacyDialog .so-legacy-overview > #soAttentionDashboard{
+ min-width:0;width:100%;margin:0;box-sizing:border-box;
+}
+
+/* Exact 1200 × 320 (15:4) panorama for EVERY profile, including classic/default
+   banners. The text layout stays within the artwork instead of growing it. */
+#soLegacyDialog .so-legacy-content.so-legacy-overview > .so-profile-hero{
+ --tr-banner-accent:var(--banner-accent,var(--suite-accent));
+ --tr-banner-highlight:#f2f4f8;
+ box-sizing:border-box;position:relative;isolation:isolate;
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-areas:"identity" "bio";
+ grid-template-rows:minmax(0,1fr) auto;
+ align-content:stretch;align-items:center;
+ width:100%;max-width:100%;min-width:0;
+ aspect-ratio:15 / 4;height:auto;min-height:0;
+ padding:clamp(5px,1.5vw,10px) clamp(8px,2.4vw,15px);
+ gap:4px 9px;margin:0;border-radius:9px;overflow:hidden;
+ container-type:inline-size;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview > .so-profile-hero:has(>#salProfileLevel){
+ grid-template-columns:minmax(0,1fr) minmax(57px,22%);
+ grid-template-areas:"identity level" "bio bio";
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview > .so-profile-hero::before{
+ content:none;display:none;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview > .so-profile-hero > .tr-live-banner{
+ position:absolute;inset:0;width:100%;height:100%;aspect-ratio:15 / 4;
+ display:block;pointer-events:none;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview > .so-profile-hero > .so-profile-orb{
+ pointer-events:none;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview > .so-profile-hero > .so-profile-identity{
+ grid-area:identity;min-width:0;min-height:0;align-items:center;gap:9px;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero .so-profile-avatar{
+ --avatar-diameter:clamp(32px,12.5cqw,60px);
+ --frame-color:var(--tr-banner-accent);
+ width:var(--avatar-diameter);height:var(--avatar-diameter);
+ min-width:var(--avatar-diameter);min-height:var(--avatar-diameter);
+ flex:0 0 var(--avatar-diameter);box-shadow:none;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero .so-profile-avatar.tr-framed{
+ border-color:transparent;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero .so-profile-name{
+ min-width:0;max-width:100%;overflow:hidden;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero .so-profile-name h2{
+ font-size:clamp(13px,4.6cqw,21px);line-height:1.15;font-weight:700;
+ margin:0 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero .so-profile-title{
+ color:var(--tr-banner-highlight);font-size:clamp(10px,3.1cqw,12px);
+ line-height:1.15;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview > .so-profile-hero > #salProfileLevel.sal-level-line{
+ grid-area:level;display:grid;grid-template-columns:minmax(0,1fr);
+ align-items:center;justify-items:stretch;align-self:center;gap:2px;
+ width:100%;min-width:0;margin:0;padding:0;
+ --sal-accent:var(--tr-banner-accent);
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero > #salProfileLevel .sal-level-number{
+ display:flex;justify-content:flex-end;position:relative;inset:auto;
+ width:100%;min-width:0;max-width:100%;margin:0;padding:0 2px;
+ min-height:30px;height:auto;font-size:clamp(12px,4cqw,16px);line-height:1;
+ color:var(--tr-banner-highlight);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ transform:none;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero > #salProfileLevel .sal-account-track{
+ width:100%;height:3px;margin:0;background:#ffffff31;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero > #salProfileLevel .sal-account-track > span{
+ background:var(--tr-banner-accent);
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero > .so-profile-bio{
+ grid-area:bio;align-self:end;min-width:0;max-width:100%;min-height:0;
+ color:#f8f9fc!important;font-size:clamp(11px,3.5cqw,14px);font-weight:650;
+ line-height:1.2;margin:0;padding:3px 6px;
+ border-left:2px solid var(--tr-banner-accent);
+ background:linear-gradient(90deg,#080c168f,#080c1638 82%,transparent);
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ text-shadow:0 1px 4px #000d;
+}
+#soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero > .so-profile-bio:empty,
+#soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero > .so-profile-since{
+ display:none;
+}
+@container (min-width:390px){
+ #soLegacyDialog .so-legacy-content.so-legacy-overview .so-profile-hero > .so-profile-bio{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  white-space:normal;overflow-wrap:anywhere;
+ }
+}
+@media(max-width:360px){
+ #soLegacyDialog .so-profile-top-group > .so-profile-actions{gap:6px;}
+ #soLegacyDialog .so-profile-top-group .so-profile-actions > button.so-profile-action{font-size:11px;}
+}
+/* These are collections inside a dialog, not navigable app sections.
+   The app's global section rule otherwise hides featured cards / Hall of Fame. */
+#soLegacyDialog .so-legacy-overview > section.so-profile-featured,
+#soTrophyDialog .so-legacy-content > section.so-trophy-section{
+ display:block;position:static;opacity:1;transform:none;animation:none;
+ margin:0;min-width:0;max-width:100%;height:auto;
+}
+#soTrophyDialog .so-legacy-content > section.so-trophy-section:has(.so-profile-badges):not(:has(.so-profile-badge:nth-child(7))){
+ display:none;
+}
