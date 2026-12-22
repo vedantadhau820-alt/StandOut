@@ -1,5 +1,5 @@
 /* STANDOUT SUPER POWERS */
-const CACHE_NAME = "Standout-v3.0 beta-last";
+const CACHE_NAME = "Standout-v3.0 beta-las";
 
 // Resolve app assets against the service worker's registration scope. This
 // supports both a domain-root deployment and a project subfolder deployment.
