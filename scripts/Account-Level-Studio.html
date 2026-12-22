@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StandOut · Account Level Studio</title>
+<style>
+:root{color-scheme:dark;font:14px system-ui,sans-serif;background:#101218;color:#e9eaf0;--accent:#d0ad75}
+*{box-sizing:border-box}body{max-width:1040px;margin:auto;padding:24px 14px 50px}header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}h1{font-size:24px;letter-spacing:-.04em;margin:0}h2{font-size:16px;margin:24px 0 12px}p{color:#9fa4b0;line-height:1.5;font-size:13px}button,.file{font:inherit;cursor:pointer;border:1px solid #3a3d46;background:#242831;border-radius:8px;padding:10px 13px;color:inherit}button.primary{background:var(--accent);color:#19150e;font-weight:700;border:0}.actions{display:flex;gap:8px;flex-wrap:wrap}.file input{display:none}.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}.rates label,.reward label{display:flex;flex-direction:column;gap:6px;color:#a9afbc;font-size:11px}input,select{font:inherit;color:#f5f5f6;background:#11141a;border:1px solid #383e48;border-radius:6px;padding:9px;min-width:0;width:100%}.rates label{background:#1b1e26;border-radius:9px;padding:11px}.reward{display:grid;grid-template-columns:70px 150px minmax(130px,1fr) minmax(130px,1.3fr) 64px 42px;gap:9px;align-items:end;padding:12px;background:#191c23;border:1px solid #30343c;border-radius:10px;margin-bottom:9px}.reward .enable{align-items:center;justify-content:center;align-self:center}.reward input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}.remove{color:#ffb0b4;padding:8px 10px}#status{min-height:24px;color:var(--accent)}code{color:var(--accent)}details{margin-top:18px;color:#b1b6c0}details p{max-width:700px}@media(max-width:760px){.reward{grid-template-columns:1fr 2fr 1fr 45px}.reward label:nth-child(3),.reward label:nth-child(4){grid-column:span 2;grid-row:2}.reward label:nth-child(5){grid-column:3;grid-row:1}.reward .remove{grid-column:4;grid-row:1}.actions button,.file{font-size:12px}}
+</style></head><body>
+<header><div><h1>Account Level Studio</h1><p>Lifetime XP and milestone rewards.</p></div><div class="actions"><label class="file">Open config<input id="import" type="file" accept=".js,.json"></label><button id="save" class="primary">Download config.js</button></div></header>
+<h2>XP per activity</h2><div id="rates" class="rates"></div>
+<h2>Milestones</h2><div id="rows"></div><button id="add">+ Add reward</button>
+<p id="status" role="status"></p>
+<details><summary>Reward IDs and publishing</summary><p>Use exact existing item IDs. For cards, use IDs from the card catalogue; for music, register your own audio in the reward-song catalogue first. Don't use special-power or season-exclusive cards. The default music example is disabled until you enter a real song ID.</p><p>Download the new <code>config.js</code>, replace <code>JS/features/account-level/config.js</code>, and update the service worker cache version before deploying. Deleting or moving a reward never takes away an already claimed item.</p></details>
+<script>
+const initial={
+  "xp": {"mission":20,"dailyMust":10,"dailyChallenge":15,"goal":100,"focus":15,"season":250},
+  "rewards": [
+    {"level":3,"type":"accessory","item":"scarf","title":"Wanderer's Scarf","enabled":true},
+    {"level":5,"type":"banner","item":"first-light","title":"First Light","enabled":true},
+    {"level":10,"type":"card","item":"superman","title":"A-grade card: Superman","enabled":true},
+    {"level":15,"type":"frame","item":"celestial","title":"Celestial Dominion","enabled":true},
+    {"level":20,"type":"music","item":"your_song_id","title":"Your milestone song","enabled":false},
+    {"level":25,"type":"accessory","item":"wings","title":"Celestial Wings","enabled":true},
+    {"level":40,"type":"portal","item":"golden","title":"Golden Gate","enabled":true},
+    {"level":50,"type":"card","item":"one_above_all","title":"S-grade card: One Above All","enabled":true}
+  ]
+};
+const types={card:'Card',music:'Music',banner:'Banner',frame:'Frame',accessory:'Kitsune accessory',portal:'Portal'};
+const names={mission:'Mission',dailyMust:'Daily Must',dailyChallenge:'Daily challenge',goal:'Goal',focus:'30m focus',season:'Season complete'};
+let data=JSON.parse(JSON.stringify(initial));
+const $=id=>document.getElementById(id);
+function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
+function field(parent,label,input){const l=node('label',label);l.append(input);parent.append(l);return l;}
+function status(s){$('status').textContent=s;}
+function render(){
+ $('rates').replaceChildren();for(const [key,label] of Object.entries(names)){const input=node('input');input.type='number';input.min='0';input.max='10000';input.step='1';input.value=data.xp[key];input.oninput=()=>data.xp[key]=input.valueAsNumber;field($('rates'),label,input);}
+ $('rows').replaceChildren();data.rewards.forEach((r,index)=>{
+  const row=node('div');row.className='reward';const level=node('input');level.type='number';level.min='1';level.step='1';level.value=r.level;level.oninput=()=>r.level=level.valueAsNumber;
+  const select=node('select');for(const [key,label] of Object.entries(types)){const opt=node('option',label);opt.value=key;select.append(opt);}select.value=r.type;select.onchange=()=>r.type=select.value;
+  const id=node('input');id.value=r.item;id.placeholder='item_id';id.oninput=()=>r.item=id.value.trim();
+  const title=node('input');title.value=r.title;title.placeholder='Display name';title.oninput=()=>r.title=title.value.trim();
+  const toggle=node('input');toggle.type='checkbox';toggle.checked=r.enabled!==false;toggle.onchange=()=>r.enabled=toggle.checked;
+  field(row,'Level',level);field(row,'Reward type',select);field(row,'Item ID',id);field(row,'Display name',title);field(row,'Enabled',toggle).className='enable';
+  const remove=node('button','×');remove.className='remove';remove.title='Remove reward';remove.setAttribute('aria-label','Remove reward '+(index+1));remove.onclick=()=>{data.rewards.splice(index,1);render();};row.append(remove);$('rows').append(row);
+ });
+}
+function validate(value){
+ if(!value||!value.xp||!Array.isArray(value.rewards))throw Error('Invalid configuration.');
+ for(const key of Object.keys(names)){const n=value.xp[key];if(!Number.isInteger(n)||n<0||n>10000)throw Error('Enter a valid XP amount for '+names[key]+'.');}
+ const seen=new Set();for(const r of value.rewards){
+  if(!r||!Number.isSafeInteger(r.level)||r.level<1||!Object.hasOwn(types,r.type)||typeof r.item!=='string'||!r.item.trim()||r.item.length>250||typeof r.title!=='string'||!r.title.trim()||r.title.length>250)throw Error('Fill all reward fields with valid values.');
+  if(r.enabled!==false){const key=r.type+':'+r.item;if(seen.has(key))throw Error('Duplicate item: '+r.item+'. Use one milestone per collectible.');seen.add(key);}
+ }
+}
+$('add').onclick=()=>{data.rewards.push({level:1,type:'card',item:'',title:'',enabled:true});render();};
+$('import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;let content=await f.text();content=content.replace(/^\s*(?:\/\/[^\n]*\n\s*)*export\s+default\s+/,'').trim().replace(/;\s*$/,'');const v=JSON.parse(content);validate(v);data=v;render();status('Configuration loaded.');}catch(err){status(err.message);}finally{e.target.value='';}};
+$('save').onclick=()=>{try{validate(data);const output='export default '+JSON.stringify(data,null,2)+';\n';const url=URL.createObjectURL(new Blob([output],{type:'text/javascript'}));const a=node('a');a.href=url;a.download='config.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status('Downloaded config.js. Replace the existing file and deploy.');}catch(err){status(err.message);}};
+render();
+</script></body></html>
