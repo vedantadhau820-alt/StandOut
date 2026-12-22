@@ -1,8 +1,3 @@
-/* STANDOUT SUPER POWERS */
-/* NIYATI INTEGRATION */
-import {treasureCost as niyatiTreasureCost} from "../niyati/model.js";
-import {superTreasureCost} from "../cards/super-powers.js";
-const treasureCost = (kind,base) => superTreasureCost(kind,base,niyatiTreasureCost(kind,base));
 import {ACCESSORIES,SCROLLS,TITLES,PORTALS,FRAMES,BANNERS,LORE,equipCosmetic,equippedCosmetic,state,balance,own,equip,unlockTitles,read} from './model.js';
 import {accessoryArt} from './accessories.js';
 import {SHAPES,currentShape,changeShape,ownedShapes,SHAPE_PRICE,shapePosition} from './shapes.js';
@@ -26,28 +21,10 @@ const cosmeticPaths={
  singularity:'<ellipse cx="50" cy="50" rx="46" ry="29" transform="rotate(-35 50 50)"/><ellipse cx="50" cy="50" rx="45" ry="28" transform="rotate(35 50 50)"/><circle cx="50" cy="50" r="33" stroke-dasharray="8 4"/>',
  sakura:'<circle cx="50" cy="50" r="36" stroke-dasharray="2 5"/>'+Array.from({length:8},(_,i)=>`<path d="M50 3Q63 9 50 21Q37 9 50 3Z" transform="rotate(${i*45} 50 50)"/>`).join(''),
  'nine-gate':'<circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="44" stroke-dasharray="2 6"/>'+Array.from({length:9},(_,i)=>`<path d="M50 1L53 9 60 11 53 13 50 21 47 13 40 11 47 9Z" transform="rotate(${i*40} 50 50)"/>`).join(''),
- celestial:'<circle cx="50" cy="50" r="43" stroke-dasharray="2 4"/>'+Array.from({length:6},(_,i)=>`<path d="M50 2L54 10 50 18 46 10Z" transform="rotate(${i*60} 50 50)"/>`).join(''),
- asgard:'<path d="M50 3L91 26V74L50 97 9 74V26Z M50 11L84 30V70L50 89 16 70V30Z"/>',
- moon:'<path d="M19 14A43 43 0 0 0 19 86A32 32 0 0 1 19 14Z M81 14A43 43 0 0 1 81 86A32 32 0 0 0 81 14Z"/><circle cx="50" cy="50" r="40" stroke-dasharray="2 7"/>',
- lotus:'<circle cx="50" cy="50" r="37"/>'+Array.from({length:8},(_,i)=>`<path d="M50 1Q65 12 50 23Q35 12 50 1Z" transform="rotate(${i*45} 50 50)"/>`).join(''),
- phoenix:'<circle cx="50" cy="50" r="38"/><path d="M5 29Q11 70 37 86Q15 57 15 19 M95 29Q89 70 63 86Q85 57 85 19 M36 93L50 83 64 93 M36 8L50 17 64 8"/>',
- rune:'<circle cx="50" cy="50" r="43" stroke-dasharray="3 4"/><path d="M50 3L97 50 50 97 3 50Z M50 10L90 50 50 90 10 50Z"/>',
- archive:'<circle cx="50" cy="50" r="39"/><circle cx="50" cy="50" r="44" stroke-dasharray="2 3"/>'+Array.from({length:9},(_,i)=>`<path d="M50 1L54 11 50 20 46 11Z" transform="rotate(${i*40} 50 50)"/>`).join('')};
+};
 // Original vector artwork; each render gets unique gradient IDs.
 let artSerial=0;
 const radial=(count,markup)=>Array.from({length:count},(_,i)=>`<g transform="rotate(${i*360/count} 50 50)">${markup}</g>`).join('');
-Object.assign(cosmeticPaths,{
- astral:'<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="44" stroke-dasharray="1 3"/>'+radial(8,'<path d="M50 1L54 10 50 19 46 10Z" fill="currentColor" fill-opacity=".45"/>'),
- obsidian:'<path d="M50 2L83 12 98 50 83 88 50 98 17 88 2 50 17 12Z M50 10L77 20 90 50 77 80 50 90 23 80 10 50 23 20Z"/>'+radial(4,'<path d="M38 7L50 2 62 7 50 17Z" fill="currentColor" fill-opacity=".4"/>'),
- seraph:'<circle cx="50" cy="50" r="36"/>'+radial(2,'<path d="M50 9Q26 1 6 14Q13 31 26 35Q9 19 1 30Q8 45 22 48Q8 40 1 48Q10 66 26 68Q9 62 6 75Q20 90 39 91 M50 9Q74 1 94 14Q87 31 74 35Q91 19 99 30Q92 45 78 48Q92 40 99 48Q90 66 74 68Q91 62 94 75Q80 90 61 91"/>'),
- dragon:'<circle cx="50" cy="50" r="38"/>'+radial(2,'<path d="M50 8C14 -1 0 32 16 53S14 83 41 92L31 83 41 80 31 76C10 60 27 49 20 32L15 24 24 26 27 15 36 22 46 17Z" fill="currentColor" fill-opacity=".16"/><path d="M20 32L26 32" stroke-width="3"/>'),
- shogun:'<circle cx="50" cy="50" r="38"/><path d="M4 16Q50 29 96 16L90 8Q50 19 10 8Z M14 25H86 M23 27V84 M77 27V84 M12 89H88 M37 96H63"/>',
- chrono:'<circle cx="50" cy="50" r="37"/><circle cx="50" cy="50" r="43"/>'+radial(24,'<path d="M50 3V9"/>')+radial(4,'<path d="M45 1H55V8H45Z" fill="currentColor" fill-opacity=".4"/>'),
- 'infinity-frame':'<circle cx="50" cy="50" r="36"/><ellipse cx="50" cy="50" rx="46" ry="36" transform="rotate(35 50 50)"/><ellipse cx="50" cy="50" rx="46" ry="36" transform="rotate(-35 50 50)"/>'+radial(4,'<circle cx="50" cy="5" r="2.5" fill="currentColor"/>'),
- 'sakura-frame':'<circle cx="50" cy="50" r="39" stroke-dasharray="2 3"/>'+radial(6,'<path d="M50 2C38 -2 38 10 46 11C34 18 46 24 50 15C54 24 66 18 54 11C62 10 62 -2 50 2Z" fill="currentColor" fill-opacity=".25"/>'),
- 'crown-frame':'<circle cx="50" cy="50" r="39"/><path d="M20 18L26 2 40 12 50 0 60 12 74 2 80 18 M24 22H76 M25 87L50 98 75 87"/>'+radial(3,'<path d="M50 2L55 9 50 16 45 9Z" fill="currentColor" fill-opacity=".5"/>'),
- nebula:'<circle cx="50" cy="50" r="39" stroke-dasharray="35 5 8 5"/><ellipse cx="50" cy="50" rx="48" ry="38" transform="rotate(-20 50 50)"/>'+radial(7,'<path d="M50 1L52 6 57 8 52 10 50 15 48 10 43 8 48 6Z" fill="currentColor" fill-opacity=".55"/>')
-});
 function portalArt(id,cls=''){
  const uid='trp'+(++artSerial),svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');svg.setAttribute('class',cls+' tr-portal-art');svg.dataset.design=id;
  const motif={rift:'<path d="M50 3L54 10 50 17 46 10Z"/>',void:'<path d="M35 8Q50 0 65 8L60 14Q50 9 40 14Z"/>',golden:'<path d="M50 1L54 12 50 20 46 12Z"/>',time:'<path d="M50 3V11 M46 7H54"/>',eclipse:'<path d="M42 4Q50 0 58 4Q50 9 42 4Z"/>',singularity:'<path d="M47 4L50 1 53 4 50 9Z"/>',sakura:'<path d="M50 1Q60 4 50 15Q40 4 50 1Z"/>','nine-gate':'<path d="M50 1L52 7 59 9 52 11 50 18 48 11 41 9 48 7Z"/>'}[id]||'';
@@ -65,17 +42,175 @@ function portalFoxPreview(){
  for(const n of [svg,...svg.querySelectorAll('*')])for(const attr of [...n.attributes]){let value=attr.value;for(const [old,id] of ids){value=value.replaceAll(`url(#${old})`,`url(#${id})`);if(value===`#${old}`)value=`#${id}`;}if(value!==attr.value)n.setAttribute(attr.name,value);}
  svg.setAttribute('class','tr-preview-fox');svg.setAttribute('aria-hidden','true');return svg;
 }
-const bannerPalettes={ 'first-light':['#182b47','#d6ab72','#ffdaaa','sun'], 'event-horizon':['#101027','#563e75','#d9b3ff','hole'], 'jade-sanctum':['#102927','#417e6e','#a3d9b8','shrine'], 'sakura-dawn':['#30213c','#a86a89','#ffd4df','petals'], 'cursed-era':['#17182b','#53324a','#d891a5','fracture'], 'golden-realm':['#322414','#a67e40','#f9d698','city'], 'ocean-depth':['#071d32','#156b85','#82d9e2','water'], starfall:['#10172b','#43568b','#cbdcff','stars'], midnight:['#15151f','#4b505f','#f1c88e','cinema'], 'nine-realms':['#152136','#565e9d','#f4d8a5','nine']};
-export function bannerArt(id,cls=''){
- const colors=bannerPalettes[id];if(!colors)return node('span',cls);const [dark,mid,light,mode]=colors,uid='trb'+(++artSerial),svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 360 150');svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.setAttribute('aria-hidden','true');svg.setAttribute('class',cls+' tr-banner-art');
- const stars=Array.from({length:45},(_,i)=>`<circle cx="${(i*71.37+13)%360}" cy="${(i*31.73+6)%133}" r="${i%7===0?1.25:.55}" fill="${light}" opacity="${.16+i%4*.13}"/>`).join('');
- const mountains=`<path d="M0 121L52 48 103 112 157 67 226 134 289 62 360 112V150H0Z" fill="${mid}" opacity=".55"/><path d="M0 136L75 92 130 131 214 88 277 130 360 102V150H0Z" fill="${dark}"/>`;
- const designs={sun:`<circle cx="260" cy="66" r="34" fill="${light}" opacity=".78"/>${mountains}`,hole:`<g transform="translate(255 72) rotate(-22)"><ellipse rx="75" ry="22" fill="none" stroke="${light}" stroke-width="6" opacity=".65"/><circle r="38" fill="#050710" stroke="${light}" stroke-width="1.7"/><ellipse rx="63" ry="18" fill="none" stroke="${light}" opacity=".9"/></g>`,shrine:`${mountains}<g fill="${dark}" stroke="${light}" stroke-width=".9"><path d="M250 138V74H255V138M294 138V74H299V138M239 72Q273 80 310 72L308 64Q273 72 241 64Z M247 85H302"/></g>`,petals:`<circle cx="260" cy="54" r="27" fill="${light}" opacity=".62"/>${mountains}${Array.from({length:19},(_,i)=>`<ellipse cx="${(i*41+12)%360}" cy="${(i*23+8)%140}" rx="3" ry="1.3" fill="${light}" opacity=".6" transform="rotate(-25 ${(i*41+12)%360} ${(i*23+8)%140})"/>`).join('')}`,fracture:`<circle cx="255" cy="62" r="41" fill="${mid}" stroke="${light}"/><path d="M248 23L259 42 244 57 271 70 253 99 M286 42L264 50 259 42 M244 57L215 65" stroke="${light}" fill="none" stroke-width="1.7"/>${mountains}`,city:`<circle cx="255" cy="70" r="45" fill="${light}" opacity=".42"/>${Array.from({length:9},(_,i)=>{const x=155+i*21,h=38+(i*17)%54;return `<path d="M${x} 150V${150-h}l9 -12 9 12V150Z" fill="${dark}" stroke="${mid}"/>`;}).join('')}`,water:`<g fill="${light}" opacity=".10"><path d="M200 0H220L100 150H40Z M255 0H273L250 150H198Z M285 0H300L350 150H300Z"/></g><path d="M0 122Q88 86 180 125T360 119V150H0Z" fill="${dark}"/>`,stars:`${Array.from({length:7},(_,i)=>`<path d="M${160+i*28} ${15+i%3*28}l-28 21" stroke="${light}" stroke-width="1.3" opacity=".6"/>`).join('')}${mountains}`,cinema:`${Array.from({length:13},(_,i)=>{const x=i*28,h=20+i*19%63;return `<rect x="${x}" y="${150-h}" width="24" height="${h}" fill="${dark}"/><rect x="${x+7}" y="${158-h}" width="2" height="3" fill="${light}" opacity=".8"/>`;}).join('')}`,nine:`<g transform="translate(255 74)"><ellipse rx="58" ry="40" fill="none" stroke="${light}" opacity=".4"/>${Array.from({length:9},(_,i)=>`<circle cx="${58*Math.cos(i*2*Math.PI/9)}" cy="${40*Math.sin(i*2*Math.PI/9)}" r="3" fill="${light}"/>`).join('')}<circle r="16" fill="${light}" opacity=".45"/></g>`};
- svg.innerHTML=`<defs><linearGradient id="${uid}g" x2=".8" y2="1"><stop stop-color="${dark}"/><stop offset="1" stop-color="${mid}"/></linearGradient><radialGradient id="${uid}r"><stop stop-color="${light}" stop-opacity=".2"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></radialGradient></defs><rect width="360" height="150" fill="url(#${uid}g)"/><ellipse cx="250" cy="70" rx="140" ry="85" fill="url(#${uid}r)"/>${stars}${designs[mode]||''}`;return svg;
+// Original cinematic profile artwork, stored locally in compact WebP files.
+const bannerColors=Object.freeze({
+ 'first-light':'#252d3e','event-horizon':'#131021','jade-sanctum':'#102a24',
+ 'sakura-dawn':'#33233d','cursed-era':'#251219','golden-realm':'#302617',
+ 'ocean-depth':'#0a2336','starfall':'#141a32',midnight:'#161b24','nine-realms':'#20263e'
+});
+// Hand-tuned material and highlight colors for the cinematic artwork.
+const bannerFramePalettes=Object.freeze({
+ 'first-light':['#302635','#cf9660','#fff0c8','#ffcf89'],
+ 'event-horizon':['#180e36','#8257c5','#e9d8ff','#bcb0ff'],
+ 'jade-sanctum':['#142e29','#438a69','#e0f1be','#a5e5be'],
+ 'sakura-dawn':['#442941','#b676a5','#ffebf0','#ffbdcf'],
+ 'cursed-era':['#390f18','#ac3743','#ffd1aa','#fa7168'],
+ 'golden-realm':['#433014','#c69845','#fff3c5','#ffd47d'],
+ 'ocean-depth':['#102b3d','#2697b3','#d3faff','#73e2e9'],
+ 'starfall':['#162345','#587ac5','#e5efff','#9ebdff'],
+ midnight:['#1a2639','#567caa','#f2e8c6','#ffc98b'],
+ 'nine-realms':['#24254b','#6f87c3','#e3edff','#eac483']
+});
+const baseBannerFramePalettes=Object.freeze({
+ emerald:bannerFramePalettes['jade-sanctum'],
+ gold:bannerFramePalettes['golden-realm'],
+ violet:bannerFramePalettes['event-horizon']
+});
+function activeBannerFramePalette(){
+ const banner=equippedCosmetic('banner');
+ if(Object.hasOwn(bannerFramePalettes,banner))return bannerFramePalettes[banner];
+ const theme=read('standoutLegacyProfileV1',{})?.banner;
+ return Object.hasOwn(baseBannerFramePalettes,theme)?baseBannerFramePalettes[theme]:null;
 }
-export function decorateBanner(banner){const id=equippedCosmetic('banner');if(!id)return banner;banner.classList.add('tr-banner-equipped');banner.prepend(bannerArt(id,'tr-live-banner'));return banner;}
+export function bannerArt(id,cls=''){
+ if(!Object.hasOwn(bannerColors,id))return node('span',cls);
+ const svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 1200 320');
+ svg.setAttribute('preserveAspectRatio','xMaxYMid slice');
+ svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('class',cls+' tr-banner-art');
+ const backdrop=document.createElementNS(ns,'rect');
+ backdrop.setAttribute('width','1200');backdrop.setAttribute('height','320');
+ backdrop.setAttribute('fill',bannerColors[id]);
+ const image=document.createElementNS(ns,'image');
+ image.setAttribute('width','1200');image.setAttribute('height','320');
+ image.setAttribute('preserveAspectRatio','xMaxYMid slice');
+ // Resolve against module URL so subdirectory deployments (e.g. GitHub Pages) work.
+ image.setAttribute('href',new URL('../../../assets/banners/'+id+'.webp',import.meta.url).href);
+ svg.append(backdrop,image);
+ return svg;
+}
+export function decorateBanner(banner){
+ css();
+ const id=equippedCosmetic('banner');
+ if(!Object.hasOwn(bannerColors,id))return banner;
+ const palette=bannerFramePalettes[id];
+ banner.classList.add('tr-banner-equipped','tr-banner-fit');
+ banner.dataset.treasureBanner=id;
+ banner.style.setProperty('--tr-banner-dark',bannerColors[id]);
+ banner.style.setProperty('--tr-banner-accent',palette[3]);
+ banner.style.setProperty('--tr-banner-highlight',palette[2]);
+ const artwork=bannerArt(id,'tr-live-banner');
+ artwork.setAttribute('preserveAspectRatio','xMidYMid meet');
+ artwork.querySelector('image')?.setAttribute('preserveAspectRatio','xMidYMid meet');
+ banner.prepend(artwork);
+ return banner;
+}
 
-export function cosmeticArt(id,cls=''){const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');svg.setAttribute('class',cls);svg.innerHTML=`<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${Object.hasOwn(cosmeticPaths,id)?cosmeticPaths[id]:''}</g>`;return svg;}
+// Profile jewelry collection — original artwork, transparent portrait aperture.
+// Each frame uses an isolated set of gradient IDs so multiple avatars can coexist.
+function profileFrameArt(id,cls=''){
+ const uid='trf'+(++artSerial),svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 100 100');
+ svg.setAttribute('class',cls+' tr-jewelry-frame');
+ svg.setAttribute('aria-hidden','true');
+ svg.dataset.frameDesign=id;
+ const palettes={
+  celestial:['#493119','#c99b50','#fff0bb','#95d9ff'],
+  void:['#190d32','#6741ae','#e1bdff','#af83ff'],
+  asgard:['#34291f','#9a784f','#eed2a0','#fbe79b'],
+  lotus:['#442038','#ba7297','#ffe1e9','#ffadd3'],
+  phoenix:['#58200d','#df682d','#fff1a3','#ff993f'],
+  rune:['#10272e','#379a9f','#ddfff3','currentColor'],
+  archive:['#35313a','#a4aab5','#f8f2df','currentColor'],
+  astral:['#1c3157','#618fd9','#e5faff','#81c7ff'],
+  obsidian:['#11151d','#4c5564','#b9c3cf','#9adef0'],
+  seraph:['#594322','#c9a66a','#fffced','#fff4bd'],
+  dragon:['#102d22','#328c72','#c5edd6','#72f7a4'],
+  shogun:['#350d19','#a63a47','#ffc1a5','#f8c67c'],
+  chrono:['#392918','#b87c3c','#f8e6b7','#96f6de'],
+  'infinity-frame':['#231550','#7559bc','#eee2ff','#65ddff'],
+  'sakura-frame':['#52293e','#d48cab','#fff2ee','#ffc0d7'],
+  'crown-frame':['#513718','#c79c4d','#fff0b0','#e1b1ff'],
+  nebula:['#192e43','#5376b8','#e2f5ff','#84e8dc']
+ };
+ const [dark,mid,light,gem]=activeBannerFramePalette()||palettes[id]||palettes.celestial;
+ const metal='url(#'+uid+'m)',shade='url(#'+uid+'s)',jewel='url(#'+uid+'j)';
+ const cut=(r,a)=>{const rad=(a-90)*Math.PI/180;return [(50+r*Math.cos(rad)).toFixed(2),(50+r*Math.sin(rad)).toFixed(2)];};
+ const pt=(r,a)=>cut(r,a).join(' ');
+ const arc=(r,a,b)=>'M'+pt(r,a)+' A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+pt(r,b);
+ const poly=(n,r,angle=0)=>Array.from({length:n},(_,i)=>pt(r,angle+i*360/n)).join(' ');
+ const ring=(r,w,f,opacity=1)=>'<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+f+'" stroke-width="'+w+'" opacity="'+opacity+'"/>';
+ const path=(d,f=metal,s=dark,w=.35)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
+ const trace=(d,c=light,w=.5,o=1)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" opacity="'+o+'"/>';
+ const rotate=(a,s)=>'<g transform="rotate('+a+' 50 50)">'+s+'</g>';
+ const repeat=(n,fn,offset=0)=>Array.from({length:n},(_,i)=>rotate(offset+i*360/n,fn(i))).join('');
+ const diamond=(x,y,w,h,f=jewel)=>path('M'+x+' '+(y-h)+' L'+(x+w)+' '+y+' '+x+' '+(y+h)+' '+(x-w)+' '+y+'Z',f,dark,.45)+trace('M'+(x-w)+' '+y+'L'+x+' '+(y-h)+'L'+(x+1)+' '+y,light,.45,.85);
+ const shard=()=>path('M50 1 L56 10 50 15 44 10Z',jewel,dark,.7)+trace('M50 1 L50 12 M44 10 L50 12 56 10',light,.65);
+ const rivet=(x,y,r=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+dark+'" stroke="'+light+'" stroke-width=".35"/>';
+ const plate=(a,b,r=47,inner=40)=>path('M'+pt(r,a)+' A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+pt(r,b)+' L'+pt(inner,b)+' A'+inner+' '+inner+' 0 '+(b-a>180?1:0)+' 0 '+pt(inner,a)+'Z',metal,dark,.7)+trace(arc(r-.8,a+2,b-2),light,.55,.8);
+ const base=ring(42,6,dark)+ring(42,4.9,metal)+ring(39.5,.7,light,.9)+ring(44.4,.8,light,.55);
+ const wings=(flame=false)=>{
+  // Tapered overlapping feathers, each with a metal bevel and a bright spine.
+  let left='';
+  for(let i=0;i<5;i++){
+   const x=10+i*1.3,y=18+i*9,tx=Math.max(1,4+i*1.4),ty=y-9,ex=21+i*.5,ey=y+13;
+   left+=path('M'+ex+' '+ey+' Q'+(x-3)+' '+(y+10)+' '+tx+' '+ty+' Q'+(x+9)+' '+(y+1)+' '+(ex+3)+' '+(ey-4)+'Z',i%2?shade:metal,dark,.5)+trace('M'+tx+' '+ty+' Q'+(x+4)+' '+(y+7)+' '+ex+' '+ey,light,.55,.8);
+  }
+  return left+'<g transform="translate(100 0) scale(-1 1)">'+left+'</g>'+diamond(50,8,5,7,flame?jewel:metal)+diamond(50,92,3.2,5);
+ };
+ const leaf=path('M50 2 Q61 10 53 17 L50 13 47 17 Q39 10 50 2Z',metal,dark,.55)+trace('M50 3V14',light,.6);
+ const petal=path('M50 3 C45 -1 40 4 43 10 Q44 13 50 17 Q56 13 57 10 C60 4 55 -1 50 3Z',jewel,dark,.45)+trace('M50 5L50 12 M47 7L50 11 53 7',light,.55);
+ let ornament='';
+ switch(id){
+  case 'celestial':
+   ornament=repeat(4,()=>plate(-28,28,46.2,40))+repeat(4,()=>diamond(50,5,3.6,4.4)+rivet(50,12,.85),45)+repeat(4,()=>trace(arc(47,-15,15),gem,.9,.9));break;
+  case 'void':
+   ornament=repeat(2,()=>path('M50 2 C76 3 97 25 98 51 C87 29 69 20 50 15 Q36 9 50 2Z',shade,dark,.8)+trace('M50 3 C79 7 96 28 97 47',gem,1.1)+diamond(50,9,3.7,5),-38)+repeat(2,()=>trace(arc(46,5,80),gem,1.1,.7),52);break;
+  case 'asgard':
+   ornament='<polygon points="'+poly(8,48,22.5)+'" fill="'+metal+'" stroke="'+dark+'" stroke-width="1.2"/><polygon points="'+poly(8,44,22.5)+'" fill="'+shade+'" stroke="'+light+'" stroke-width=".65"/>'+repeat(4,()=>path('M42 4H58L63 9 57 15H43L37 9Z')+rivetsBar(),45);break;
+  case 'lotus':
+   ornament=repeat(8,()=>leaf)+repeat(4,()=>diamond(50,6,2.8,4,gem),22.5)+ring(44.5,.8,gem,.7);break;
+  case 'phoenix':
+   ornament=wings(true)+repeat(2,()=>path('M50 1L53 7 55 4 56 12 50 16 44 12 45 4 47 7Z',jewel,dark,.6));break;
+  case 'rune':
+   ornament=repeat(4,()=>path('M35 8L39 4H61L65 8 62 13H54L50 9 46 13H38Z',shade,dark,.6)+trace('M39 8H45L50 4 55 8H61',gem,1.1)+rivetDummy(),0);break;
+  case 'archive':
+   ornament=repeat(2,()=>Array.from({length:5},(_,i)=>rotate(i*12-24,path('M50 3 Q59 4 55 12 Q49 15 46 9Z',metal,dark,.45)+trace('M50 5L53 11',light,.5))).join(''),90)+diamond(50,5,4.2,4.5)+diamond(50,95,3,3.7);break;
+  case 'astral':
+   ornament=repeat(8,()=>shard())+repeat(8,()=>trace(arc(46,-9,9),gem,.75,.85),22.5);break;
+  case 'obsidian':
+   ornament='<polygon points="'+poly(8,48)+'" fill="'+shade+'" stroke="'+light+'" stroke-width=".75"/>'+repeat(8,()=>path('M50 2L64 7 60 13 50 11 40 13 36 7Z',metal,dark,.6)+trace('M37 7L50 3 63 7',light,.55,.8));break;
+  case 'seraph':
+   ornament=wings(false)+ring(46,.7,light,.65)+path('M38 9L50 1 62 9 58 12 50 8 42 12Z',metal,dark,.45);break;
+  case 'dragon':
+   ornament=repeat(2,()=>path('M50 3 Q68 2 80 14 L88 10 86 23 95 24 89 34 80 30 76 21 63 17 50 13Z',metal,dark,.8)+path('M81 16L88 13 84 22Z',jewel,dark,.5)+trace('M54 7Q72 7 80 17',light,.65))+repeat(12,()=>path('M50 4L53 8 50 12 47 8Z',shade,dark,.4),15);break;
+  case 'shogun':
+   ornament=repeat(2,()=>plate(-45,45,46.3,40),90)+path('M24 11Q50 4 76 11 L72 16 59 12 50 16 41 12 28 16Z',metal,dark,.75)+path('M33 10L37 3 47 9 50 0 53 9 63 3 67 10 50 15Z',shade,dark,.55)+diamond(50,7,3,4);break;
+  case 'chrono':
+   ornament=repeat(16,()=>path('M47 4L48 1H52L53 4 53 9H47Z',metal,dark,.45))+ring(45.8,1,light,.8)+repeat(4,()=>diamond(50,8,2.4,3,gem));break;
+  case 'infinity-frame':
+   ornament=repeat(4,()=>path('M50 2Q66 2 72 9L67 13Q57 8 50 12Q43 8 33 13L28 9Q34 2 50 2Z',metal,dark,.7)+trace('M32 9Q42 3 50 7Q58 3 68 9',gem,.8),45)+repeat(4,()=>diamond(50,4,3,4));break;
+  case 'sakura-frame':
+   ornament=repeat(5,()=>petal,18)+repeat(5,()=>diamond(50,5,1.8,2.7,metal),54)+ring(45.9,.65,gem,.8);break;
+  case 'crown-frame':
+   ornament=path('M22 18L18 4 32 10 40 2 46 8 50 0 54 8 60 2 68 10 82 4 78 18 60 13 50 16 40 13Z',metal,dark,.65)+diamond(50,7,4.7,5)+repeat(2,()=>diamond(50,6,3.8,5),90)+path('M33 89L50 98 67 89 62 85 50 91 38 85Z',metal,dark,.6);break;
+  case 'nebula':
+   ornament=repeat(3,()=>path('M50 2 Q73 1 87 20 Q75 13 66 15 Q58 9 47 13 L44 8Z',jewel,dark,.5)+trace('M50 3Q72 3 84 17',light,.65,.9)+diamond(50,6,2.4,3.7),20)+repeat(6,()=>rivet(50,3.4,.75),5);break;
+ }
+ function rivetsBar(){return rivet(44,8,1.2)+rivet(56,8,1.2)+diamond(50,8,2.5,3,gem);}
+ function rivetDummy(){return rivet(39,10,.75)+rivet(61,10,.75);}
+ svg.innerHTML='<defs>'+
+ '<linearGradient id="'+uid+'m" x1="0%" y1="0%" x2="90%" y2="100%"><stop stop-color="'+light+'"/><stop offset=".22" stop-color="'+mid+'"/><stop offset=".4" stop-color="'+dark+'"/><stop offset=".55" stop-color="'+light+'"/><stop offset=".74" stop-color="'+mid+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient>'+
+ '<linearGradient id="'+uid+'s" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="'+mid+'"/><stop offset=".48" stop-color="'+dark+'"/><stop offset=".77" stop-color="'+mid+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient>'+
+ '<linearGradient id="'+uid+'j" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="'+light+'"/><stop offset=".42" stop-color="'+gem+'"/><stop offset=".58" stop-color="'+mid+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient>'+
+ // Everything inside r=39 is cut away, even for large crests and facets.
+ '<mask id="'+uid+'cut" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="white"/><circle cx="50" cy="50" r="39" fill="black"/></mask></defs>'+
+ '<g mask="url(#'+uid+'cut)">'+base+ornament+ring(39.65,.45,light,.7)+'</g>';
+ return svg;
+}
+
+export function cosmeticArt(id,cls=''){if(FRAMES.some(x=>x[0]===id))return profileFrameArt(id,cls);const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');svg.setAttribute('class',cls);svg.innerHTML=`<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${Object.hasOwn(cosmeticPaths,id)?cosmeticPaths[id]:''}</g>`;return svg;}
 export function decoratePortal(fox){const id=equippedCosmetic('portal');if(!PORTALS.some(x=>x[0]===id))return fox;const svg=fox.querySelector('svg');if(!svg)return fox;const nested=portalArt(id,'tr-live-portal');nested.setAttribute('x','28');nested.setAttribute('y','10');nested.setAttribute('width','204');nested.setAttribute('height','204');nested.dataset.design=id;svg.insertBefore(nested,svg.querySelector('.ks-halo')||svg.children[1]||null);return fox;}
 export function decorateFrame(avatar){const id=equippedCosmetic('frame');if(!FRAMES.some(x=>x[0]===id))return avatar;avatar.classList.add('tr-framed');avatar.dataset.treasureFrame=id;avatar.append(cosmeticArt(id,'tr-live-frame'));return avatar;}
 
@@ -86,7 +221,7 @@ function update(){money.textContent=`${balance().toLocaleString()} IP`;}
 function result(error,success){message.textContent=error||success;update();if(!error){if(kind==='shape'){dialog.addEventListener('close',()=>onChange(),{once:true});dialog.close();return;}onChange();render();}}
 function confirmBuy(label,cost,action,anchor){body.querySelector('.tr-confirm')?.remove();confirming=label;const panel=node('div','tr-confirm');panel.append(node('strong','',label),node('p','',`Spend ${cost} IP? Balance afterwards: ${Math.max(0,balance()-cost).toLocaleString()} IP.`),add(node('div','tr-actions'),btn('Cancel',()=>{confirming='';panel.remove();anchor?.querySelector('button')?.focus({preventScroll:true});}),btn('Confirm',()=>{confirming='';const error=action();panel.remove();result(error,'Added to your collection.');},'tr-button tr-primary')));if(anchor)anchor.after(panel);else body.append(panel);panel.scrollIntoView({block:'nearest'});}
 function row(name,meta,icon,...actions){return add(node('div','tr-item'),(typeof icon==='string'?node('span','tr-icon',icon):icon),add(node('div','tr-info'),node('strong','',name),node('small','',meta)),add(node('div','tr-actions'),...actions));}
-function buy(kind,id,name,cost){const shown=treasureCost(kind,cost);const b=btn(`${shown} IP`,()=>{const quoted=treasureCost(kind,cost);confirmBuy(name,quoted,()=>treasureCost(kind,cost)!==quoted?'Price changed. Please confirm again.':own(kind,id,cost),b.closest('.tr-item,.tr-preview-panel'));},'tr-button tr-primary');return b;}
+function buy(kind,id,name,cost){const b=btn(`${cost} IP`,()=>confirmBuy(name,cost,()=>own(kind,id,cost),b.closest('.tr-item,.tr-preview-panel')),'tr-button tr-primary');return b;}
 function render(){const previousScroll=body.scrollTop;body.replaceChildren();update();const p=kind==='title'?unlockTitles():state();title.textContent={accessory:'Kitsune Accessories',title:'Titles',scroll:'Scrolls',shape:'Constellation Shapes',portal:'Collectible Portals',frame:'Profile Frames',banner:'Profile Banners'}[kind];
 if(kind==='accessory'){body.append(node('p','tr-note','Equip one accessory per slot. Change owned accessories freely.'));const controls=node('div','tr-filters');for(const [v,label] of [['all','All'],['owned','Owned'],['shop','Available']]){const b=btn(label,()=>{filter=v;render();});b.setAttribute('aria-pressed',String(filter===v));controls.append(b);}body.append(controls);for(const [id,name,cost,slot] of ACCESSORIES.filter(x=>filter==='all'||(filter==='owned')===!!p.owned['accessory:'+x[0]])){const owned=!!p.owned['accessory:'+id],equipped=p.equipped[slot]===id;body.append(row(name,slot+(equipped?' · Equipped':owned?' · Owned':''),accessoryPreview(id,slot),owned?btn(equipped?'Remove':'Equip',()=>result(equip(slot,equipped?'':id),'Appearance updated.')):buy(kind,id,name,cost)));}}
 else if(kind==='title'){const profile=read('standoutLegacyProfileV1',{})||{};body.append(node('p','tr-note','Your name. Your legacy.'),add(node('div','tr-title-display'),node('span','tr-kicker','CURRENT TITLE'),node('strong','',profile.title||'The Explorer')));const controls=node('div','tr-filters');for(const [v,label] of [['all','All'],['owned','Owned'],['shop','Locked']]){const b=btn(label,()=>{filter=v;render();});b.setAttribute('aria-pressed',String(filter===v));controls.append(b);}body.append(controls);for(const [id,name,desc,rule] of TITLES.filter(x=>filter==='all'||(filter==='owned')===!!p.owned['title:'+x[0]])){const owned=!!p.owned['title:'+id];body.append(row(name,desc,'♛',owned?btn(profile?.title===name?'Equipped':'Equip',()=>{try{localStorage.setItem('standoutLegacyProfileV1',JSON.stringify({...profile,title:name}));result('','Title equipped.');}catch{result('Could not save profile.');}}):typeof rule==='number'?buy(kind,id,name,rule):node('span','tr-locked','Locked')));}}
@@ -100,11 +235,11 @@ else if(['portal','frame','banner'].includes(kind)){
  const action=owned?btn(active?'Unequip':'Equip',()=>result(equipCosmetic(kind,active?'':id),'Appearance updated.'),'tr-button tr-primary'):cost?buy(kind,id,name,cost):node('span','tr-locked','Lore exclusive');
  const meta=add(node('div','tr-preview-meta'),add(node('div','tr-info'),node('strong','',name),node('small','',desc+(active?' · Equipped':owned?' · Owned':''))),action);preview.append(stage,meta);body.append(preview);
  const controls=node('div','tr-filters');for(const [v,label] of [['all','All'],['owned','Owned'],['shop','Available']]){const b=btn(label,()=>{filter=v;render();},'tr-button');b.setAttribute('aria-pressed',String(filter===v));controls.append(b);}body.append(controls);
- const grid=node('div','tr-gallery'+(kind==='banner'?' tr-banner-gallery':''));for(const [itemId,label,price] of items){const has=!!p.owned[kind+':'+itemId];if(filter==='owned'&&!has||filter==='shop'&&has)continue;const b=btn('',()=>{selected=itemId;render();body.scrollTop=0;},'tr-gallery-card');b.setAttribute('aria-pressed',String(selected===itemId));b.append(add(node('span','tr-gallery-art'),visual(itemId,'tr-thumb')),node('strong','',label),node('small','',current===itemId?'Equipped':has?'Owned':price?`${treasureCost(kind,price)} IP`:'Lore reward'));grid.append(b);}body.append(grid);if(!grid.childElementCount)body.append(node('p','tr-note','No items in this view.'));
+ const grid=node('div','tr-gallery'+(kind==='banner'?' tr-banner-gallery':''));for(const [itemId,label,price] of items){const has=!!p.owned[kind+':'+itemId];if(filter==='owned'&&!has||filter==='shop'&&has)continue;const b=btn('',()=>{selected=itemId;render();body.scrollTop=0;},'tr-gallery-card');b.setAttribute('aria-pressed',String(selected===itemId));b.append(add(node('span','tr-gallery-art'),visual(itemId,'tr-thumb')),node('strong','',label),node('small','',current===itemId?'Equipped':has?'Owned':price?`${price} IP`:'Lore reward'));grid.append(b);}body.append(grid);if(!grid.childElementCount)body.append(node('p','tr-note','No items in this view.'));
  }
 else if(kind==='scroll'){body.append(node('p','tr-note','Volume I · The First Light'),node('p','tr-note',`${LORE.filter(x=>p.owned['scroll:'+x[0]]).length} / ${LORE.length} fragments collected`));for(const [id,name,cost,group,quote,source,url,reflection] of LORE){const owned=!!p.owned['scroll:'+id];const bonus=id==='lore-04'?' · Includes portal':id==='lore-08'?' · Includes frame':'';body.append(row(name,group+bonus+(owned?' · Owned':''),'▤',owned?btn(unrolled===id?'Roll up':'Read',()=>{unrolled=unrolled===id?'':id;render();document.getElementById('tr-scroll-'+id)?.scrollIntoView({block:'nearest'});}):buy(kind,id,name,cost)));if(owned&&unrolled===id){const scroll=add(node('div','tr-scroll tr-lore'),node('span','tr-kicker','STANDOUT LORE / '+group.toUpperCase()),node('h3','',name),node('p','tr-lesson',quote),node('div','tr-source',source),node('div','tr-reflection',reflection));scroll.id='tr-scroll-'+id;body.append(scroll);}}}
 
-else{const current=currentShape(),owned=new Set(ownedShapes());if(!Object.hasOwn(SHAPES,selected))selected=current;body.append(node('p','tr-note',`${owned.size} / ${Object.keys(SHAPES).length} owned · Buy once, equip anytime.`));const preview=add(node('div','tr-shape-preview'),art(selected),node('strong','',SHAPES[selected][0]),node('small','', 'Preview · 1,000 stars'));body.append(preview);const active=selected===current,has=owned.has(selected);const change=btn(active?'Equipped':has?'Equip · Free':`Buy & equip · ${treasureCost("shape",SHAPE_PRICE)} IP`,()=>{const id=selected;if(owned.has(id))result(changeShape(id),'Constellation equipped.');else {const quoted=treasureCost("shape",SHAPE_PRICE);confirmBuy(SHAPES[id][0],quoted,()=>treasureCost("shape",SHAPE_PRICE)!==quoted?"Price changed. Please confirm again.":changeShape(id),preview);}},'tr-button tr-primary tr-wide');change.disabled=active;body.append(change);const controls=node('div','tr-filters');for(const [v,label] of [['all','All'],['owned','Owned'],['shop','Available']]){const b=btn(label,()=>{filter=v;render();});b.setAttribute('aria-pressed',String(filter===v));controls.append(b);}body.append(controls);const grid=node('div','tr-shapes');for(const [id,[name]] of Object.entries(SHAPES)){const has=owned.has(id);if(filter==='owned'&&!has||filter==='shop'&&has)continue;const b=btn('',()=>{selected=id;confirming='';render();body.scrollTop=0;},'tr-shape');b.append(node('span','',name),node('small','',id===current?'Equipped':has?'Owned':`${treasureCost("shape",SHAPE_PRICE)} IP`));b.style.display='grid';b.style.gap='3px';b.setAttribute('aria-pressed',String(id===selected));if(id===current)b.dataset.current='true';grid.append(b);}body.append(grid);if(!grid.childElementCount)body.append(node('p','tr-note','No shapes in this view.'));}body.scrollTop=previousScroll;}
-render();let priceSignature=JSON.stringify([kind,treasureCost(kind,100)]);const priceTimer=setInterval(()=>{const next=JSON.stringify([kind,treasureCost(kind,100)]);if(next!==priceSignature){priceSignature=next;render();}},15000);dialog.addEventListener('close',()=>clearInterval(priceTimer),{once:true});dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});dialog.addEventListener('close',()=>{dialog.remove();live=null;if(back?.isConnected)back.focus({preventScroll:true});});dialog.showModal();}
+else{const current=currentShape(),owned=new Set(ownedShapes());if(!Object.hasOwn(SHAPES,selected))selected=current;body.append(node('p','tr-note',`${owned.size} / ${Object.keys(SHAPES).length} owned · Buy once, equip anytime.`));const preview=add(node('div','tr-shape-preview'),art(selected),node('strong','',SHAPES[selected][0]),node('small','', 'Preview · 1,000 stars'));body.append(preview);const active=selected===current,has=owned.has(selected);const change=btn(active?'Equipped':has?'Equip · Free':`Buy & equip · ${SHAPE_PRICE} IP`,()=>{const id=selected;if(owned.has(id))result(changeShape(id),'Constellation equipped.');else confirmBuy(SHAPES[id][0],SHAPE_PRICE,()=>changeShape(id),preview);},'tr-button tr-primary tr-wide');change.disabled=active;body.append(change);const controls=node('div','tr-filters');for(const [v,label] of [['all','All'],['owned','Owned'],['shop','Available']]){const b=btn(label,()=>{filter=v;render();});b.setAttribute('aria-pressed',String(filter===v));controls.append(b);}body.append(controls);const grid=node('div','tr-shapes');for(const [id,[name]] of Object.entries(SHAPES)){const has=owned.has(id);if(filter==='owned'&&!has||filter==='shop'&&has)continue;const b=btn('',()=>{selected=id;confirming='';render();body.scrollTop=0;},'tr-shape');b.append(node('span','',name),node('small','',id===current?'Equipped':has?'Owned':'50 IP'));b.style.display='grid';b.style.gap='3px';b.setAttribute('aria-pressed',String(id===selected));if(id===current)b.dataset.current='true';grid.append(b);}body.append(grid);if(!grid.childElementCount)body.append(node('p','tr-note','No shapes in this view.'));}body.scrollTop=previousScroll;}
+render();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});dialog.addEventListener('close',()=>{dialog.remove();live=null;if(back?.isConnected)back.focus({preventScroll:true});});dialog.showModal();}
 function init(){css();const header=document.querySelector('#marketplace-cards .cards-tabs');if(header&&!document.getElementById('tr-scroll-entry')){const entry=btn('✧ Lore Scrolls',()=>openTreasures('scroll'),'tr-button tr-market');entry.id='tr-scroll-entry';header.after(entry);}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

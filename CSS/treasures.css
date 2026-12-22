@@ -103,3 +103,170 @@
 @keyframes tr-radiant-rays{0%{transform:scale(.15);opacity:0;}30%{opacity:.85;}60%{transform:scale(1.18);opacity:1;}100%{transform:scale(1);opacity:.55;}}
 @keyframes tr-vortex-core{0%{transform:scale(.15);opacity:0;}35%{transform:scale(1);opacity:1;}75%{transform:scale(1.02);opacity:.8;}100%{transform:scale(.2);opacity:.15;}}
 @media(prefers-reduced-motion:reduce){.tr-preview-fox,.tr-portal-art *{animation:none!important;}.tr-preview-fox{opacity:1;}}
+
+/* Profile jewelry refresh: only frame artwork and avatar sizing. */
+.tr-preview-panel .tr-cosmetic-preview[data-kind=frame] .tr-preview-art.tr-jewelry-frame,
+.tr-gallery-art .tr-jewelry-frame,
+.so-profile-avatar.tr-framed .tr-live-frame.tr-jewelry-frame{filter:drop-shadow(0 1px 1.5px #0009);}
+.tr-preview-panel .tr-cosmetic-preview[data-kind=frame] .tr-avatar-sample{width:109px;height:109px;}
+.tr-preview-panel .tr-cosmetic-preview[data-kind=frame] .tr-preview-art.tr-jewelry-frame{animation:tr-frame-reveal .3s ease-out both;}
+/* Align transparent hole with the portrait itself rather than allowing a ring to cover the face. */
+.so-profile-avatar.tr-framed .tr-live-frame.tr-jewelry-frame{inset:-13%;width:126%;height:126%;}
+@media(max-width:380px){.tr-preview-panel .tr-cosmetic-preview[data-kind=frame] .tr-avatar-sample{width:95px;height:95px;}}
+@media(prefers-reduced-motion:reduce){.tr-preview-panel .tr-cosmetic-preview[data-kind=frame] .tr-preview-art.tr-jewelry-frame{animation:none!important;}}
+
+/* Compact panoramic Legacy Profile. Preserve the entire original banner image. */
+#soLegacyDialog .so-profile-hero.tr-banner-fit{
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"identity" "bio";
+  align-content:center;
+  align-items:center;
+  gap:3px 9px;
+  width:100%;
+  height:auto;
+  min-height:0;
+  padding:6px 10px;
+  border-radius:9px;
+  border-color:color-mix(in srgb,var(--tr-banner-accent) 32%,#151923);
+  background:var(--tr-banner-dark,#151923)!important;
+  overflow:hidden;
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit:has(>#salProfileLevel){
+  grid-template-columns:minmax(0,1fr) minmax(68px,22%);
+  grid-template-areas:"identity level" "bio bio";
+}
+/* A grid-spanning ratio spacer sets the preferred minimum height while
+   real content can grow the rows (narrow screens and long biographies). */
+#soLegacyDialog .so-profile-hero.tr-banner-fit::before{
+  content:"";
+  grid-row:1 / 3;
+  grid-column:1 / -1;
+  height:0;
+  padding-top:max(0px,calc(26.6667% - 5px));
+  visibility:hidden;
+  pointer-events:none;
+  z-index:-3;
+}
+/* The art keeps its own 3.75:1 ratio and never zooms to fill extra bio space. */
+#soLegacyDialog .so-profile-hero.tr-banner-fit>.tr-live-banner{
+  inset:0 0 auto 0;
+  width:100%;
+  height:auto;
+  aspect-ratio:1200 / 320;
+  display:block;
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit::after{
+  background:
+    linear-gradient(0deg,var(--tr-banner-dark,#151923) 0%,transparent 38%),
+    linear-gradient(90deg,#080c168f,#080c160e 78%);
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-identity{
+  grid-area:identity;
+  min-width:0;
+  gap:12px;
+  align-items:center;
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-avatar{
+  --frame-color:var(--tr-banner-accent);
+  width:44px;height:44px;min-width:44px;min-height:44px;
+  flex:0 0 44px;
+  box-shadow:none;
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-avatar.tr-framed{
+  border-color:transparent;
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-name{min-width:0;}
+#soLegacyDialog .so-profile-hero.tr-banner-fit .so-legacy-kicker{display:none;}
+#soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-name h2{
+  font-size:clamp(15px,4.4vw,20px);
+  line-height:1.15;
+  font-weight:700;
+  margin:0 0 3px;
+  overflow-wrap:anywhere;
+  text-shadow:0 1px 5px #000c;
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-title{
+  color:var(--tr-banner-highlight,#f0e9e2)!important;
+  font-size:11px;
+  line-height:1.3;
+  margin:0;
+  text-shadow:0 1px 4px #000d;
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit>#salProfileLevel.sal-level-line{
+  grid-area:level;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:stretch;
+  align-self:center;
+  align-items:center;
+  gap:0;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:0;
+  --sal-accent:var(--tr-banner-accent);
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit>#salProfileLevel .sal-level-number{
+  justify-content:flex-end;
+  width:100%;
+  min-height:44px;
+  margin:0;
+  padding:0 2px;
+  font-size:15px;
+  line-height:1;
+  color:var(--tr-banner-highlight);
+  text-shadow:0 1px 5px #000c;
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit>#salProfileLevel .sal-account-track{
+  width:100%;height:4px;margin:0;
+  background:#ffffff31;
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit>#salProfileLevel .sal-account-track>span{
+  background:var(--tr-banner-accent);
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-bio{
+  grid-area:bio;
+  align-self:center;
+  max-width:100%;
+  text-align:left;
+  overflow-wrap:anywhere;
+  color:#fff!important;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.35;
+  padding:3px 7px 3px 8px;
+  margin:1px 0 0;
+  border-left:2px solid var(--tr-banner-accent);
+  background:linear-gradient(90deg,#080c168f,#080c1638 82%,transparent);
+  text-shadow:0 1px 4px #000e;
+  white-space:pre-wrap;
+}
+#soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-since{
+  display:none;
+}
+@media(min-width:481px){
+  #soLegacyDialog .so-profile-hero.tr-banner-fit{
+    gap:7px 12px;
+    padding:12px 17px;
+  }
+  #soLegacyDialog .so-profile-hero.tr-banner-fit::before{padding-top:max(0px,calc(26.6667% - 15px));}
+  #soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-avatar{
+    width:60px;height:60px;min-width:60px;min-height:60px;flex-basis:60px;
+  }
+  #soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-bio{
+    font-size:14px;
+    padding:6px 10px;
+  }
+}
+@media(max-width:360px){
+  #soLegacyDialog .so-profile-hero.tr-banner-fit{
+    padding:6px 9px;
+  }
+  #soLegacyDialog .so-profile-hero.tr-banner-fit::before{padding-top:max(0px,calc(26.6667% - 6px));}
+  #soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-identity{gap:9px;}
+  #soLegacyDialog .so-profile-hero.tr-banner-fit .so-profile-avatar{
+    width:43px;height:43px;min-width:43px;min-height:43px;flex-basis:43px;
+  }
+}
