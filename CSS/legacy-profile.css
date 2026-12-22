@@ -370,3 +370,76 @@
 #soTrophyDialog .so-legacy-content > section.so-trophy-section:has(.so-profile-badges):not(:has(.so-profile-badge:nth-child(7))){
  display:none;
 }
+
+/* =========================================
+   STANDOUT — HOME QUOTES
+========================================= */
+
+#soHomeQuote {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 44px;
+
+    box-sizing: border-box;
+
+    padding: 10px 16px;
+    margin: 2px 0 14px;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    color: var(--so-text, var(--text-color, inherit));
+
+    font-family: inherit;
+    text-transform: none;
+    text-align: center;
+
+    cursor: pointer;
+    transform: none;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+#soHomeQuote .so-home-quote-text {
+    display: block;
+
+    max-width: 520px;
+
+    font-size: 12px;
+    font-weight: 400;
+    font-style: italic;
+
+    line-height: 1.65;
+    letter-spacing: .15px;
+
+    opacity: .72;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+#soHomeQuote:hover,
+#soHomeQuote:active {
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+}
+
+#soHomeQuote:hover .so-home-quote-text {
+    opacity: .95;
+}
+
+#soHomeQuote:focus-visible {
+    outline: 1px solid var(--so-button, currentColor);
+    outline-offset: 2px;
+}

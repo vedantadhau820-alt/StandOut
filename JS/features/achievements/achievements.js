@@ -143,7 +143,7 @@ function extendAchievements(completed) {
 // Initial migration is deliberately silent: no popups, new rewards or dates.
 syncAchievements();
 
-const quotes = [
+export const quotes = [
     "Discipline is the bridge between goals and achievement.",
     "Consistency creates progress, progress creates success.",
     "Small steps every day lead to big results.",

@@ -2,6 +2,7 @@ import {availableTitles,migrateProfileTitle} from '../treasures/model.js';
 import {openTreasures,decorateFrame,decorateBanner} from '../treasures/ui.js';
 import {readFocus,stats as focusStats,duration as focusDuration,dayKey as focusDayKey} from '../focus/model.js';
 import {PROFILE_KEY,THEMES,TITLES,MONTHS,record,list,num,dateKey,wrapped,years,ownedCatalogue,normalizeProfile,profileStats} from './model.js';
+import { quotes } from '../achievements/achievements.js';
 
 const $=id=>document.getElementById(id);
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback;}catch{return fallback;}};
@@ -113,6 +114,95 @@ function init(){
  dialog.addEventListener('close',()=>{content.replaceChildren();if(returnFocus instanceof HTMLElement)returnFocus.focus();});
  // The old logo ID intentionally stays unchanged. Its existing badge button is separate.
  trigger.setAttribute('role','button');trigger.tabIndex=0;trigger.setAttribute('aria-label','Open Legacy Profile');trigger.setAttribute('aria-haspopup','dialog');trigger.addEventListener('click',()=>open('profile'));trigger.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open('profile');}});
- const current=Number(dateKey(new Date()).slice(0,4));const banner=button('',()=>open('wrapped'),'so-wrapped-shortcut');banner.id='soWrappedShortcut';banner.setAttribute('aria-haspopup','dialog');add(banner,el('span','so-wrapped-icon','✦'),add(el('span','so-wrapped-copy'),el('strong','','StandOut Wrapped'),el('small','',`Your ${current} story, in review`)),el('span','so-wrapped-arrow','›'));counters.after(banner);
+ // Home screen — Quotes and Wrapped
+
+const today = new Date();
+
+const showWrapped =
+    today.getMonth() === 11 &&
+    today.getDate() >= 25;
+
+if (showWrapped) {
+
+    const current = today.getFullYear();
+
+    const banner = button(
+        '',
+        () => open('wrapped'),
+        'so-wrapped-shortcut'
+    );
+
+    banner.id = 'soWrappedShortcut';
+    banner.setAttribute('aria-haspopup', 'dialog');
+
+    add(
+        banner,
+        el('span', 'so-wrapped-icon', '✦'),
+        add(
+            el('span', 'so-wrapped-copy'),
+            el('strong', '', 'StandOut Wrapped'),
+            el('small', '', `Your ${current} story, in review`)
+        ),
+        el('span', 'so-wrapped-arrow', '›')
+    );
+
+    counters.after(banner);
+
+} else {
+
+    const quoteBox = document.createElement('button');
+
+    quoteBox.id = 'soHomeQuote';
+    quoteBox.type = 'button';
+    quoteBox.title = 'Tap for another quote';
+
+    const quoteText = document.createElement('span');
+
+    quoteText.className = 'so-home-quote-text';
+
+    quoteBox.appendChild(quoteText);
+
+    let previousIndex = -1;
+
+    function changeQuote() {
+
+        if (!quotes.length) {
+            quoteText.textContent = 'Keep moving forward.';
+            return;
+        }
+
+        let index;
+
+        do {
+            index = Math.floor(Math.random() * quotes.length);
+        } while (
+            quotes.length > 1 &&
+            index === previousIndex
+        );
+
+        previousIndex = index;
+
+        quoteText.textContent = `“${quotes[index]}”`;
+
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            quoteText.animate(
+                [
+                    { opacity: 0, transform: 'translateY(3px)' },
+                    { opacity: 1, transform: 'translateY(0)' }
+                ],
+                {
+                    duration: 300,
+                    easing: 'ease-out'
+                }
+            );
+        }
+    }
+
+    quoteBox.addEventListener('click', changeQuote);
+
+    changeQuote();
+
+    counters.after(quoteBox);
+}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
