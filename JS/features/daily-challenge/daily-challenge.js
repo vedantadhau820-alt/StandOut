@@ -26,195 +26,125 @@ export const dailyChallenge = (() => {
 
     const CHALLENGES = [
 
-    "Pick a random interesting topic and learn about it.",
+    "Find out what happened on today's date in history.",
 
-    "Write down 5 things you're grateful for.",
+    "Pick two random objects and invent something by combining them.",
 
-    "Read 3 pages of a book.",
+    "Discover a country you have never heard of and learn about its culture.",
 
-    "Learn about a historical event you knew nothing about.",
+    "Ask someone what they wanted to become when they were a child.",
 
-    "Take 5 interesting photographs.",
+    "Find out the meaning and origin of a randomly chosen word.",
 
-    "Choose a belief you have and explore an argument against it.",
+    "Discover an animal that survives in extreme environments.",
 
-    "Spend 15 minutes learning a new skill.",
+    "Listen to a song in a language you don't understand and guess its meaning.",
 
-    "Design a movie poster for a movie that doesn't exist.",
+    "Find out how an everyday object was invented.",
 
-    "Explain a complicated concept using only simple words.",
+    "Imagine how today's biggest news would be reported 100 years from now.",
 
-    "Imagine your life in 2050 and describe it.",
+    "Solve a riddle you have never attempted before.",
 
-    "Sketch anything you like for 10 minutes.",
+    "Discover a famous personality who was born on today's date.",
 
-    "Solve a logic puzzle without searching for the answer.",
+    "Choose an ordinary object and find five alternative uses for it.",
 
-    "Call or message someone you care about.",
+    "Explore a randomly selected city using an online map.",
 
-    "Find an interesting question online and try answering it before reading other answers.",
+    "Find out the science behind a natural phenomenon.",
 
-    "Meditate for 10 minutes.",
+    "Learn how to say something funny in another language.",
 
-    "Discover a country you know little about and explore its culture.",
+    "Discover an invention that was created by accident.",
 
-    "Clean your room for 15 minutes.",
+    "Pick a historical battle and discover why one side won.",
 
-    "Draw something from memory and compare it with the real object.",
+    "Photograph the same object from three completely different perspectives.",
 
-    "Spend 30 minutes on a hobby.",
+    "Find out how people performed an everyday activity 500 years ago.",
 
-    "Learn the science behind something you use every day.",
+    "Discover a planet or moon and explore what makes it different from Earth.",
 
-    "Make a 30-second cinematic video using your phone.",
+    "Ask someone about the most adventurous thing they have ever done.",
 
-    "Ask someone about the most valuable lesson they have learned in life.",
+    "Find out the story behind a famous monument.",
 
-    "Take a relaxing walk.",
+    "Choose a random object and imagine a world where it never existed.",
 
-    "Learn about a philosopher and examine one of their ideas.",
+    "Discover a traditional festival celebrated in another country.",
 
-    "Learn one useful shortcut or feature in an app you regularly use.",
+    "Learn a simple magic trick or optical illusion.",
 
-    "Write down 3 things that made you happy today.",
+    "Find out how a famous company got its name.",
 
-    "Listen to a genre of music you've never explored before.",
+    "Choose a historical figure and imagine asking them three questions.",
 
-    "Listen to a song and imagine a movie scene that would perfectly fit it.",
+    "Discover a real place that inspired a fictional location.",
 
-    "Create a simple game with your own rules.",
+    "Find out how one of your senses works.",
 
-    "Learn 5 interesting new words.",
+    "Choose a random year and discover the biggest events of that year.",
 
-    "Imagine an alternate version of a famous historical event.",
+    "Learn a traditional game played in another part of the world.",
 
-    "Make something creative without using the internet for inspiration.",
+    "Find out the origin of a popular saying or proverb.",
 
-    "Compliment someone sincerely.",
+    "Discover a species that became extinct and find out why.",
 
-    "Learn how a technology you frequently use actually works.",
+    "Pick a random song and imagine a movie scene that would fit it.",
 
-    "Take an ordinary object and photograph it from three creative angles.",
+    "Find out how an everyday food reaches your plate.",
 
-    "Write down your top 3 priorities for today.",
+    "Discover a mystery from ancient history that remains unsolved.",
 
-    "Choose a movie scene and analyze why it works so well.",
+    "Try to recreate a familiar object using only things around you.",
 
-    "Spend 30 minutes without using any screens.",
+    "Find out how a technology you used today actually works.",
 
-    "Learn to introduce yourself in a new language.",
+    "Discover a record held by someone from your country.",
 
-    "Create an advertisement for an ordinary household object.",
+    "Choose a famous historical event and imagine its opposite outcome.",
 
-    "Solve a riddle or brain teaser you've never attempted before.",
+    "Learn how to recognize a constellation in the night sky.",
 
-    "Give a three-minute speech on a random topic without preparation.",
+    "Discover a psychological illusion and experience it yourself.",
 
-    "Find a mathematical concept and discover its real-world applications.",
+    "Find out the history behind a place near your hometown.",
 
-    "Pick a random word and speak about it for two minutes without preparation.",
+    "Choose a random letter and name ten countries, cities or animals starting with it.",
 
-    "Write a short story with an unexpected ending in just 100 words.",
+    "Discover how an ancient civilization solved an everyday problem.",
 
-    "Learn an interesting psychological concept and find a real-life example of it.",
+    "Find out what was happening in the world exactly 100 years ago today.",
 
-    "Research an invention and imagine how the world would look without it.",
+    "Learn a simple mathematical trick and try it with different numbers.",
 
-    "Create something inspired by a random word.",
+    "Discover a building that seems impossible to construct and learn how it was built.",
 
-    "Find something you disagree with in an article and explain why.",
+    "Ask someone about an invention they wish existed.",
 
-    "Watch a short educational video and explain what you learned from memory.",
+    "Find out the real story behind a popular myth or legend.",
 
-    "Imagine an alternative ending to a movie, book, or series you've experienced.",
+    "Discover a profession you never knew existed.",
 
-    "Learn one interesting fact about space, science, or nature.",
+    "Choose something you can see and trace its journey back to its raw materials.",
 
-    "Explore a subject completely unrelated to your usual interests.",
+    "Find out how an animal communicates with others of its species.",
 
-    "Invent a new festival and imagine how people would celebrate it.",
+    "Discover a scientific discovery that changed the course of history.",
 
-    "Create a visual mind map connecting five unrelated subjects.",
+    "Pick a random destination and plan an imaginary one-day adventure there.",
 
-    "Pick an unfinished personal project and make one meaningful improvement.",
+    "Learn the meaning behind a country's flag.",
 
-    "Find a common myth or misconception and investigate whether it is true.",
+    "Discover a piece of ancient technology that was ahead of its time.",
 
-    "Teach someone one thing you learned recently.",
+    "Choose a famous painting and discover the story behind it.",
 
-    "Identify something that wastes your time and design a better system for it.",
+    "Find out what people in another country typically eat for breakfast.",
 
-    "Think of three original questions that could start an interesting conversation.",
-
-    "Work for 25 minutes without checking your phone.",
-
-    "Spend 10 minutes doing some gentle stretching.",
-
-    "Spend 15 minutes organizing your workspace.",
-
-    "Plan tomorrow before going to sleep.",
-
-    "Go outside and spend 20 minutes in fresh air.",
-
-    "Read one complete chapter of a book.",
-
-    "Keep your phone away for one hour.",
-
-    "Summarize something you learned today in your own words.",
-
-    "Spend 15 minutes sitting quietly without your phone.",
-
-    "Complete one important task before opening social media.",
-
-    "Spend 20 minutes learning something new.",
-
-    "Take 10 slow, deep breaths.",
-
-    "Write down 3 interesting things you learned today.",
-
-    "Spend 20 minutes outside without using your phone.",
-
-    "Spend 15 minutes doing a physical activity you enjoy.",
-
-    "Spend 20 minutes reading instead of scrolling.",
-
-    "Organize one drawer, shelf, or cupboard.",
-
-    "Think of 3 things you want to experience in your lifetime.",
-
-    "Turn off unnecessary notifications for the day.",
-
-    "Write down one thing you learned from a recent mistake.",
-
-    "Spend 10 minutes focusing on your breathing.",
-
-    "Read for 10 minutes before going to sleep.",
-
-    "Spend 10 minutes organizing your digital files.",
-
-    "Go one hour without social media.",
-
-    "Do something kind for someone today.",
-
-    "Eat one meal without using your phone.",
-
-    "Record a two-minute video explaining something you are passionate about.",
-
-    "Turn a boring everyday incident into an interesting story.",
-
-    "Combine two unrelated ideas to create something unique.",
-
-    "Invent a fictional character with a unique personality.",
-
-    "Create a comic strip using only four panels.",
-
-    "Invent a fictional civilization with its own traditions and culture.",
-
-    "Write a mystery story using only 10 sentences.",
-
-    "Write a conversation between your present self and your future self.",
-
-    "Spend 15 minutes expressing your thoughts in a journal."
+    "Discover something that was invented in the year you were born."
 
 ];
 
