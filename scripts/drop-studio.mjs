@@ -95,6 +95,26 @@ export function upgradeLegacyPowers(src){
  return upgradeWeeklyReward(src);
 }
 
+
+const cataloguePath='JS/features/treasures/model.js';
+const collections={frame:'FRAMES',banner:'BANNERS',title:'TITLES',portal:'PORTALS',accessory:'ACCESSORIES'};
+
+// Read literal ID/name pairs only. The browser model also contains unlock functions.
+export function cosmeticOptions(source){
+ const options={};
+ for(const [type,key] of Object.entries(collections)){
+  const section=source.split(new RegExp('export\\s+const\\s+'+key+'\\s*=\\s*\\['))[1]?.split(/\]\s*;/)[0] || '';
+  const rows=[];
+  const pair=/\[\s*(['"])([\w.-]+)\1\s*,\s*(['"])((?:\\.|(?!\3)[^\\\r\n])*)\3\s*,/g;
+  for(const match of section.replace(/^\s*\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,'').matchAll(pair)){
+   const id=match[2],title=match[4].replace(/\\(['"\\])/g,'$1');
+   rows.push({id,title});
+  }
+  options[type]=rows;
+ }
+ return options;
+}
+
 export async function plan(root,d){
  const month=str(d.month,'month',7);if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(month))fail('Choose a valid release month.');
  const [y,m]=month.split('-').map(Number),last=new Date(Date.UTC(y,m,0)).getUTCDate(),start=month+'-01T00:00:00+05:30',end=month+'-'+last+'T23:59:59+05:30';
@@ -106,6 +126,7 @@ export async function plan(root,d){
  if(!badgeOnly){const oldSeason=read('season').match(/(?:\bnumber|["']number["'])\s*:\s*(\d+)/),oldStart=read('season').match(/(?:\bstart|["']start["'])\s*:\s*["'](\d{4}-\d{2})/);
  if(!oldSeason||!oldStart||month<=oldStart[1])fail('This tool creates a new monthly release only. Choose a later month. Any season number from 1 to 999 is allowed; existing releases are not overwritten.');}
  const write=async(rel,b,fixed=false)=>{if(writes.has(rel))fail(`Duplicate path ${rel}`);const old=originals.has(rel)?originals.get(rel):await existing(root,rel);originals.set(rel,old);if(old&&!fixed)fail(`Asset already exists: ${rel}. Choose a new release.`);writes.set(rel,Buffer.isBuffer(b)?b:Buffer.from(b));};
+ const cosmeticPreview=[];
  const cards=[],musicAssets=[];let badgeSource=upgradeBadgeRenderer(read('badges'));
  // The original image whitelist omitted GIF although the release editor accepted it.
  badgeSource=badgeSource.replaceAll('(?:png|jpe?g|webp)', '(?:png|jpe?g|webp|gif)');
@@ -141,10 +162,29 @@ export async function plan(root,d){
  const xp=int(d.xp,'XP per level',1,100000);
  if(!Array.isArray(d.rewards)||d.rewards.length>21)fail('Invalid reward list');
  const rewards={},songs=[];
+ let options;
+ const used=new Set();
  for(const r of d.rewards){const level=r.completion===true?21:int(r.level,'Reward level',1,20);if(Object.hasOwn(rewards,level))fail('Duplicate reward level '+level);
  if(r.type==='ip'){const amount=int(r.amount,'IP reward',1);rewards[level]={type:'improvement-points',amount,title:`${amount} Improvement Points`};}
  else if(r.type==='card'){const c=await card(r.card,`${rewardPrefix}_reward_${level}`,true);rewards[level]={type:'card',id:c.id,title:c.title};}
  else if(r.type==='music'){const title=str(r.title,'Song title'),a=asset(r.audio,'reward song',['mp3']),id=`${rewardPrefix}_music_${level}`,song={id,title,file:`Music/${id}.mp3`};songs.push(song);await write(song.file,a.b);musicAssets.push('/'+song.file);rewards[level]={type:'music',id,title};}
+ else if(Object.hasOwn(collections,r.type)){
+   if(!options){
+    const bytes=await existing(root,cataloguePath);
+    if(!bytes)fail('Missing '+cataloguePath);
+    originals.set(cataloguePath,bytes);
+    options=cosmeticOptions(bytes.toString('utf8'));
+   }
+   const id=str(r.id??r.item,'item ID');
+   const matches=options[r.type].filter(x=>x.id===id);
+   if(matches.length!==1)fail('Unknown or duplicate '+r.type+' ID: '+id+'. Refresh Drop Studio.');
+   const key=r.type+':'+id;
+   if(used.has(key))fail('This item already has a reward slot: '+key);
+   used.add(key);
+   const title=matches[0].title;
+   rewards[level]={type:r.type,id,title};
+   cosmeticPreview.push({level,...rewards[level]});
+ }
  else fail('Invalid reward type');}
  if(songs.length){const registry='JS/features/music-disc/season-songs.js',bytes=await existing(root,registry);if(!bytes)fail('Install Season Music patch first.');let src=bytes.toString('utf8');for(const song of songs)if(src.includes(JSON.stringify(song.id)))fail('Duplicate song ID');src=one(src,/(export\s+const\s+SEASON_SONGS\s*=\s*\[)([\s\S]*?)(\]\s*;)/,(_,a,body,b)=>a+body.trimEnd()+(body.trim()&&!body.trimEnd().endsWith(',')?',':'')+'\n'+songs.map(js).join(',\n')+',\n'+b,'song registry');await write(registry,src,true);}
  for(const [field,rel,allowed] of [['banner','assets/drop-banner.jpeg',['jpg']],['welcome','welcome.mp4',['mp4']],['goalVideo','AchievedGoal.mp4',['mp4']]]){if(d[field])await write(rel,asset(d[field],field,allowed).b,true);else if(!await existing(root,rel))fail(`Choose ${field}; existing ${rel} is missing.`);}
@@ -161,7 +201,7 @@ export async function plan(root,d){
  const suffix=month+'-'+Date.now().toString(36);for(const [key,prefix] of [['CACHE_NAME','standout-drop-'],['BACKGROUND_CACHE','standout-background-drop-'],['WELCOME_CACHE','standout-welcome-drop-']])source=one(source,new RegExp(`(const\\s+${key}\\s*=\\s*)["'][^"']+["']`),(_,a)=>a+JSON.stringify(prefix+suffix),key);await write(FILES.sw,source,true);
  for(const [rel,b] of writes)if(rel.endsWith('.js'))assertSyntax(b.toString(),rel);
  const fingerprint=sha(JSON.stringify(d)+JSON.stringify([...originals].map(([k,v])=>[k,v?sha(v):null])));
- return {writes,originals,fingerprint,summary:{name,month,season:number,dates:[start,end],files:[...writes].map(([file,b])=>({file,bytes:b.length,action:originals.get(file)?'Update':'Add'})),cards:cards.map(c=>({id:c.id,title:c.title,specialPower:c.specialPower?POWERS[c.specialPower]:null})),badgeTitle,badgePath,completionMusic:null,mode:badgeOnly?'badge':'release',requirements}};
+ return {writes,originals,fingerprint,summary:{cosmeticPreview,name,month,season:number,dates:[start,end],files:[...writes].map(([file,b])=>({file,bytes:b.length,action:originals.get(file)?'Update':'Add'})),cards:cards.map(c=>({id:c.id,title:c.title,specialPower:c.specialPower?POWERS[c.specialPower]:null})),badgeTitle,badgePath,completionMusic:null,mode:badgeOnly?'badge':'release',requirements}};
 }
 export async function apply(root,p){
  // Fail closed if any input changed since validation; retain backups outside the repository.
@@ -179,7 +219,8 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
   const json=(status,v)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(v));};
   if(req.headers.host!==`127.0.0.1:${port}`)return json(403,{error:'Use the local address shown in the terminal.'});
-  if(req.method==='GET'&&req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(page.replace('__DROP_TOKEN__',token));}
+  if(req.method==='GET'&&req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});const options=cosmeticOptions((await existing(ROOT,cataloguePath))?.toString('utf8')||'');
+   return res.end(page.replace('__DROP_TOKEN__',token).replace('/*CATALOGUE*/{}',()=>JSON.stringify(options).replaceAll('<','\\u003c')));}
   if(req.method!=='POST'||!['/preview','/apply'].includes(req.url)||req.headers.origin!==origin||req.headers['x-drop-token']!==token)return json(403,{error:'Invalid local request.'});
   if(busy)return json(409,{error:'Another operation is running.'});busy=true;
   try{const chunks=[];let length=0;for await(const chunk of req){length+=chunk.length;if(length>260*1024*1024)fail('Total upload exceeds the local limit.');chunks.push(chunk);}const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));const p=await plan(ROOT,body.data);if(req.url==='/preview')json(200,{...p.summary,fingerprint:p.fingerprint});else{if(body.fingerprint!==p.fingerprint)fail('Inputs or files changed. Preview again before applying.');json(200,await apply(ROOT,p));}}catch(e){json(400,{error:String(e.message||e)});}finally{busy=false;}

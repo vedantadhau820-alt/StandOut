@@ -46,9 +46,19 @@ export function renderSeasonUI({
 
     for(const track of documentRef.querySelectorAll('.season-reward-track')){
         const levels=Object.keys(season.rewards||{}).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=season.maxLevel+1).sort((a,b)=>a-b);
-        const signature=levels.join(',');
+        const kind = {frame:'Frame',banner:'Banner',title:'Title',portal:'Portal',accessory:'Kitsune'};
+        const signature=JSON.stringify(levels.map(n=>[n,season.rewards[n].type,season.rewards[n].title]));
         if(track.dataset.rewardLayout!==signature){track.replaceChildren();track.dataset.rewardLayout=signature;track.style.flexWrap='wrap';track.style.gridTemplateColumns='repeat(auto-fit,minmax(54px,1fr))';
-            for(const level of levels){const btn=documentRef.createElement('button');btn.type='button';btn.className='season-milestone locked';btn.dataset.seasonPreviewLevel=level;btn.dataset.seasonClaim=level;const icon=documentRef.createElement('i');icon.className='fas fa-lock';icon.setAttribute('aria-hidden','true');const label=documentRef.createElement('span');label.textContent=level===season.maxLevel+1?'Finish':`Lv. ${level}`;btn.append(icon,label);track.append(btn);}
+            for(const level of levels){const btn=documentRef.createElement('button');btn.type='button';btn.className='season-milestone locked';btn.dataset.seasonPreviewLevel=level;btn.dataset.seasonClaim=level;const icon=documentRef.createElement('i');icon.className='fas fa-lock';icon.setAttribute('aria-hidden','true');const label=documentRef.createElement('span');label.textContent=level===season.maxLevel+1?'Finish':`Lv. ${level}`;btn.append(icon,label);
+                const item=season.rewards[level];
+                if(Object.hasOwn(kind,item.type)){
+                    const detail=documentRef.createElement('small');
+                    detail.textContent=kind[item.type]+' · '+(item.title||item.id||item.item);
+                    detail.style.cssText='font:inherit;font-size:10px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;max-width:100%';
+                    btn.append(detail);
+                    track.style.gridTemplateColumns='repeat(auto-fit,minmax(88px,1fr))';
+                }
+                track.append(btn);}
         }
     }
     // Direct claim buttons mirror actual saved reward state.

@@ -1,3 +1,30 @@
+import {KEY as treasureKey, FRAMES, BANNERS, TITLES, PORTALS, ACCESSORIES} from './features/treasures/model.js';
+
+const seasonItems = new Map([
+    ['frame', FRAMES], ['banner', BANNERS], ['title', TITLES],
+    ['portal', PORTALS], ['accessory', ACCESSORIES]
+]);
+
+// Grant directly to the shared inventory. No purchase, equipment change or IP cost.
+function grantSeasonItem(reward) {
+    if (window.reloadAfterAlert) throw Error('Wait for the restore to finish.');
+    const id = reward.id ?? reward.item;
+    const entry = seasonItems.get(reward.type).find(row => row[0] === id);
+    if (!entry) throw Error('Unknown season ' + reward.type + ' ID. Check the Treasures catalogue.');
+    const inventory = JSON.parse(localStorage.getItem(treasureKey) ?? '{}');
+    const record = obj => obj && typeof obj === 'object' && !Array.isArray(obj);
+    if (!record(inventory)) throw Error('Unable to read the Treasures collection.');
+    if (inventory.owned === undefined) inventory.owned = {};
+    if (!record(inventory.owned)) throw Error('Unable to read owned items.');
+    const key = reward.type + ':' + id;
+    const owned = !!inventory.owned[key];
+    if (!owned) {
+        inventory.owned[key] = new Date().toISOString();
+        localStorage.setItem(treasureKey, JSON.stringify(inventory));
+    }
+    return {name:entry[1], owned};
+}
+
 import { SEASON, calculateSeasonLevel } from "./features/season/season-core.js";
 import { loadSeasonState, saveSeasonState, resetSeasonState } from "./features/season/season-state.js";
 import { calculateSeasonXPProgression, getNewlyUnlockedSeasonRewards, calculateSeasonProgress } from "./features/season/season-progression.js";
@@ -11,6 +38,12 @@ import { initializeMonthlyResolution } from "./features/monthly-resolution/month
 (() => {
 
     "use strict";
+
+    // Supply catalogue names for manually configured rewards as well as Studio exports.
+    for (const reward of Object.values(SEASON.rewards)) {
+        const list = seasonItems.get(reward.type);
+        if (list && !reward.title) reward.title = list.find(x => x[0] === (reward.id ?? reward.item))?.[1] || 'Unknown ' + reward.type;
+    }
 
     // Optional music modules must never prevent core Season XP from starting.
     let musicAPI = null, completionMusicAPI = null;
@@ -334,7 +367,20 @@ import { initializeMonthlyResolution } from "./features/monthly-resolution/month
         /*
          * Improvement Points
          */
-        if (reward.type === "music") {
+        let cosmetic = null;
+        if (seasonItems.has(reward.type)) {
+            const finish = SEASON.maxLevel + 1;
+            if (!hasSeasonStarted() || (Number(level) === finish
+                ? state.xp < SEASON.maxLevel * SEASON.xpPerLevel
+                : Number(level) < 1 || Number(level) > state.level)) return false;
+            try {
+                cosmetic = grantSeasonItem(reward);
+            } catch (error) {
+                console.warn('[Season] Item grant failed', error);
+                window.customAlert?.(error.message || 'Item could not be saved. Try again.');
+                return false;
+            }
+        } else if (reward.type === "music") {
             if (!musicAPI?.awardSong?.(reward.id)) {
                 window.customAlert?.('Music reward unavailable. Check the Season Music files and try again.');
                 return false;
@@ -526,6 +572,9 @@ import { initializeMonthlyResolution } from "./features/monthly-resolution/month
             }
 
             window.unlockAchievement(reward.id);
+        } else {
+            window.customAlert?.('Unknown season reward type. Check the season configuration.');
+            return false;
         }
 
         /*
@@ -535,7 +584,11 @@ import { initializeMonthlyResolution } from "./features/monthly-resolution/month
         rewardState.claimedAt =
             rewardState.claimedAt || new Date().toISOString();
 
-        saveState(state);
+        const saved = saveState(state);
+        if (!saved && cosmetic) {
+            window.customAlert?.('Item owned. Claim status could not be saved. Free storage and retry.');
+            return false;
+        }
 
         renderSeason();
 
@@ -546,8 +599,8 @@ import { initializeMonthlyResolution } from "./features/monthly-resolution/month
 
         if (typeof window.showSmartNotification === "function") {
             window.showSmartNotification(
-                "🎁 Reward Claimed",
-                reward.title
+                cosmetic?.owned ? "Already in your collection" : "🎁 Reward Claimed",
+                cosmetic?.name || reward.title
             );
         }
 
